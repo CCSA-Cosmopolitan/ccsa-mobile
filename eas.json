@@ -18,7 +18,11 @@
       }
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://fims.cosmopolitan.edu.ng",
+        "NODE_ENV": "production"
+      }
     }
   },
   "submit": {

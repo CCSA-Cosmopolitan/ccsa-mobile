@@ -7,7 +7,9 @@ import {
   TouchableOpacity,
   Alert,
   Image,
+  Linking,
 } from 'react-native';
+import API_CONFIG from '../config/api';
 import { useAuth } from '../store/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -54,6 +56,33 @@ const ProfileScreen = ({ navigation }) => {
 
   const handleSupport = () => {
     Alert.alert('Support', 'For support, please contact: abdulrahman.dauda@cosmopolitan.edu.ng');
+  };
+
+  const handlePrivacyPolicy = () => {
+    const baseUrl = API_CONFIG.BASE_URL || 'https://fims.cosmopolitan.edu.ng';
+    Linking.openURL(`${baseUrl}/privacy`).catch(() => {
+      Alert.alert('Error', 'Could not open Privacy Policy link.');
+    });
+  };
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      'Delete Account',
+      'To request permanent deletion of your agent account and associated data, you will be redirected to our account deletion portal.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Continue',
+          style: 'destructive',
+          onPress: () => {
+            const baseUrl = API_CONFIG.BASE_URL || 'https://fims.cosmopolitan.edu.ng';
+            Linking.openURL(`${baseUrl}/delete-account`).catch(() => {
+              Alert.alert('Error', 'Could not open account deletion portal.');
+            });
+          },
+        },
+      ]
+    );
   };
 
   return (
@@ -111,6 +140,20 @@ const ProfileScreen = ({ navigation }) => {
           title="About"
           subtitle="App version and information"
           onPress={() => Alert.alert('About', 'FIMS v1.0.0\nFarmers Information Management System')}
+        />
+
+        <MenuOption
+          icon="shield-checkmark-outline"
+          title="Privacy Policy"
+          subtitle="View our data and privacy policy"
+          onPress={handlePrivacyPolicy}
+        />
+
+        <MenuOption
+          icon="trash-outline"
+          title="Delete Account"
+          subtitle="Request permanent account deletion"
+          onPress={handleDeleteAccount}
         />
       </View>
 

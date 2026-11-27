@@ -1,7 +1,9 @@
 import { create } from 'zustand';
+import NetInfo from '@react-native-community/netinfo';
 import { farmerService } from '../services/farmerService';
 import { auth } from '../services/firebase';
 import { offlineCacheService } from '../services/offlineCacheService';
+import { offlineSyncService } from '../services/offlineSyncService';
 
 export const useFarmerStore = create((set, get) => ({
   farmers: [],
@@ -35,21 +37,55 @@ export const useFarmerStore = create((set, get) => ({
   addFarmer: async (farmerData) => {
     try {
       set({ loading: true, error: null });
-      const newFarmer = await farmerService.createFarmer(farmerData);
+
+      let isConnected = false;
+      try {
+        const net = await NetInfo.fetch();
+        isConnected = Boolean(net.isConnected && net.isInternetReachable !== false);
+      } catch {
+        isConnected = false;
+      }
+
+      if (isConnected) {
+        try {
+          const newFarmer = await farmerService.createFarmer(farmerData);
+          set((state) => ({
+            farmers: [newFarmer, ...state.farmers.filter(f => f.id !== newFarmer.id)],
+            pagination: {
+              ...state.pagination,
+              total: state.pagination.total + 1,
+            },
+            loading: false,
+          }));
+
+          // Update cache
+          const currentFarmers = get().farmers;
+          await offlineCacheService.cacheFarmers(currentFarmers);
+
+          return { ...newFarmer, isOffline: false };
+        } catch (onlineError) {
+          console.warn('Direct online farmer submission failed, checking error:', onlineError);
+          // If it's a validation error (400) or conflict (409), rethrow so UI can notify user immediately
+          if (onlineError?.status === 400 || onlineError?.status === 409) {
+            set({ loading: false, error: onlineError.message });
+            throw onlineError;
+          }
+          // Otherwise network timeout or dropped connection: fall through to offline queue
+        }
+      }
+
+      // Offline fallback: save to offline queue
+      const offlineFarmer = await offlineSyncService.saveFarmerOffline(farmerData);
       set((state) => ({
-        farmers: [newFarmer, ...state.farmers], // Add to beginning
+        farmers: [offlineFarmer, ...state.farmers.filter(f => f.id !== offlineFarmer.id)],
         pagination: {
           ...state.pagination,
           total: state.pagination.total + 1,
         },
         loading: false,
       }));
-      
-      // Update cache
-      const currentFarmers = get().farmers;
-      await offlineCacheService.cacheFarmers(currentFarmers);
-      
-      return newFarmer;
+
+      return { ...offlineFarmer, isOffline: true };
     } catch (error) {
       set({ loading: false, error: error.message });
       throw error;

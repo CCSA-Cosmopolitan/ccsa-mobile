@@ -201,15 +201,72 @@ export default function FarmersListScreen({ navigation }) {
     return <LoadingScreen message="Loading farmers..." />;
   }
 
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const todayFarmersCount = (farmers || []).filter(
+    (f) => (f.createdAt || f.registrationDate) && new Date(f.createdAt || f.registrationDate) >= startOfToday
+  ).length;
+  const pendingFarmersCount = (farmers || []).filter((f) => f.isOffline || f.status === 'pending').length;
+
   return (
     <SafeAreaView style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>Registered Farmers</Text>
-        <Text style={styles.subtitle}>
-          {totalCount || farmers?.length || 0} farmer{(totalCount || farmers?.length || 0) !== 1 ? 's' : ''} registered
-          {farmers?.length > 0 && farmers.length < (totalCount || 0) && ` (Showing ${farmers.length})`}
-        </Text>
+        <View style={styles.headerTop}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title}>Registered Farmers</Text>
+            <Text style={styles.subtitle}>
+              {totalCount || farmers?.length || 0} farmer{(totalCount || farmers?.length || 0) !== 1 ? 's' : ''} registered
+              {farmers?.length > 0 && farmers.length < (totalCount || 0) && ` • Showing ${farmers.length}`}
+            </Text>
+          </View>
+          <TouchableOpacity
+            style={styles.enrollButton}
+            onPress={() => navigation.navigate('AddFarmer')}
+          >
+            <Ionicons name="add" size={18} color="#ffffff" />
+            <Text style={styles.enrollButtonText}>Enroll</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Mini Performance Header */}
+        <View style={styles.perfHeader}>
+          <View style={styles.perfCard}>
+            <View style={styles.perfIconBox}>
+              <Ionicons name="people" size={16} color="#013358" />
+            </View>
+            <View>
+              <Text style={styles.perfValue}>{totalCount || farmers?.length || 0}</Text>
+              <Text style={styles.perfLabel}>Total Enrolled</Text>
+            </View>
+          </View>
+
+          <View style={styles.perfCard}>
+            <View style={[styles.perfIconBox, { backgroundColor: '#ecfdf5' }]}>
+              <Ionicons name="today" size={16} color="#059669" />
+            </View>
+            <View>
+              <Text style={[styles.perfValue, { color: '#059669' }]}>{todayFarmersCount}</Text>
+              <Text style={styles.perfLabel}>Today</Text>
+            </View>
+          </View>
+
+          <View style={[styles.perfCard, pendingFarmersCount > 0 && { borderColor: '#fde68a', backgroundColor: '#fffbeb' }]}>
+            <View style={[styles.perfIconBox, pendingFarmersCount > 0 ? { backgroundColor: '#fef3c7' } : { backgroundColor: '#ecfdf5' }]}>
+              <Ionicons
+                name={pendingFarmersCount > 0 ? 'time-outline' : 'checkmark-circle'}
+                size={16}
+                color={pendingFarmersCount > 0 ? '#d97706' : '#059669'}
+              />
+            </View>
+            <View>
+              <Text style={[styles.perfValue, pendingFarmersCount > 0 ? { color: '#d97706' } : { color: '#059669' }]}>
+                {pendingFarmersCount > 0 ? pendingFarmersCount : 'Synced'}
+              </Text>
+              <Text style={styles.perfLabel}>{pendingFarmersCount > 0 ? 'Pending' : 'Cloud Synced'}</Text>
+            </View>
+          </View>
+        </View>
       </View>
 
       {/* Search Bar */}
@@ -300,8 +357,70 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: 14,
     color: '#6b7280',
+    marginTop: 2,
+  },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  enrollButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#013358',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 8,
+    gap: 4,
+  },
+  enrollButtonText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  perfHeader: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 14,
+  },
+  perfCard: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    gap: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+  perfIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: '#f1f5f9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  perfValue: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#0f172a',
+    lineHeight: 18,
+  },
+  perfLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#64748b',
+    marginTop: 1,
   },
   searchContainer: {
     paddingHorizontal: 24,

@@ -22,10 +22,10 @@ export default ({ config }) => {
       buildNumber: "1",
       icon: "./assets/icon.png",
       infoPlist: {
-        NSLocationWhenInUseUsageDescription: "This app uses location to capture farmer coordinates during registration.",
-        NSCameraUsageDescription: "This app uses camera to scan QR codes and take photos for farmer registration.",
-        NSPhotoLibraryUsageDescription: "This app accesses photo library to select images for farmer profiles.",
-        NSMicrophoneUsageDescription: "Allow $(PRODUCT_NAME) to access your microphone",
+        NSLocationWhenInUseUsageDescription: "This app uses your location to capture farm and household dwelling coordinates during enrollment.",
+        NSCameraUsageDescription: "This app uses your camera to scan QR codes and capture photos for farmer and household enrollment.",
+        NSPhotoLibraryUsageDescription: "This app accesses your photo library to attach images for farmer and household profiles.",
+        NSMicrophoneUsageDescription: "Allow $(PRODUCT_NAME) to access your microphone when recording media.",
         ITSAppUsesNonExemptEncryption: false
       }
     },
@@ -60,19 +60,20 @@ export default ({ config }) => {
       favicon: "./assets/favicon.png"
     },
     plugins: [
+      "./plugins/withOptionalFeatures",
       "expo-font",
       [
         "expo-camera",
         {
-          cameraPermission: "This app uses camera to scan QR codes and take photos for farmer registration."
+          "cameraPermission": "This app uses your camera to scan QR codes and capture photos for farmer and household enrollment."
         }
       ],
       [
         "expo-location", 
         {
-          locationAlwaysAndWhenInUsePermission: "This app uses location to capture farmer coordinates during registration.",
-          locationAlwaysPermission: "This app uses location to capture farmer coordinates during registration.",
-          locationWhenInUsePermission: "This app uses location to capture farmer coordinates during registration."
+          "locationAlwaysAndWhenInUsePermission": "This app uses your location to capture farm and household dwelling coordinates during enrollment.",
+          "locationAlwaysPermission": "This app uses your location to capture farm and household dwelling coordinates during enrollment.",
+          "locationWhenInUsePermission": "This app uses your location to capture farm and household dwelling coordinates during enrollment."
         }
       ]
     ],

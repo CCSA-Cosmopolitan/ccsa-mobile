@@ -21,34 +21,84 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
   const [households, setHouseholds] = useState<HouseholdRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [todayCount, setTodayCount] = useState(0);
+  const [pendingCount, setPendingCount] = useState(0);
   const [syncing, setSyncing] = useState(false);
   const [search, setSearch] = useState('');
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
-      loadHouseholds();
+      loadInitialHouseholds();
     });
     return unsubscribe;
   }, [navigation]);
 
-  const loadHouseholds = async (forceRefresh = false) => {
-    try {
-      // Show local storage instantly if list is empty so agent doesn't see a blank spinner
-      if (!forceRefresh && households.length === 0) {
-        const local = await householdService.getOfflineHouseholds();
-        if (local && local.length > 0) {
-          setHouseholds(local);
-          setLoading(false);
-        }
-      }
+  // Reload when search changes
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadInitialHouseholds();
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-      const data = await householdService.getCombinedHouseholds(forceRefresh);
-      setHouseholds(data);
+  const loadInitialHouseholds = async () => {
+    try {
+      setLoading(true);
+      const res = await householdService.getPaginatedHouseholds({
+        page: 1,
+        limit: 20,
+        search,
+        forceRefresh: true,
+      });
+
+      setHouseholds(res.households);
+      setTotalRecords(res.total);
+      setTodayCount(res.todayCount);
+      setPendingCount(res.pendingCount);
+      setHasMore(res.hasMore);
+      setPage(1);
     } catch (e) {
-      console.error(e);
+      console.error('Error loading initial households:', e);
     } finally {
       setLoading(false);
       setRefreshing(false);
+    }
+  };
+
+  const handleLoadMore = async () => {
+    if (loadingMore || !hasMore || loading || refreshing) return;
+
+    try {
+      setLoadingMore(true);
+      const nextPage = page + 1;
+      const res = await householdService.getPaginatedHouseholds({
+        page: nextPage,
+        limit: 20,
+        search,
+      });
+
+      if (res.households.length > 0) {
+        setHouseholds((prev) => {
+          const existingKeys = new Set(prev.map((h) => h.offlineId || h.id || h.houseNumber));
+          const newUnique = res.households.filter(
+            (h) => !existingKeys.has(h.offlineId || h.id || h.houseNumber)
+          );
+          return [...prev, ...newUnique];
+        });
+        setPage(nextPage);
+        setHasMore(res.hasMore);
+        setTotalRecords(res.total);
+      } else {
+        setHasMore(false);
+      }
+    } catch (e) {
+      console.error('Error loading more households:', e);
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -60,7 +110,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
         'Sync Complete',
         `Synced: ${result.synced} records${result.failed > 0 ? ` | Failed: ${result.failed}` : ''}`
       );
-      loadHouseholds(true);
+      loadInitialHouseholds();
     } catch (e: any) {
       Alert.alert('Sync Error', e.message || 'Could not sync records');
     } finally {
@@ -68,34 +118,16 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
     }
   };
 
-  const filtered = households.filter((h) => {
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return (
-      (h.houseNumber || '').toLowerCase().includes(q) ||
-      (h.headFirstName || '').toLowerCase().includes(q) ||
-      (h.headLastName || '').toLowerCase().includes(q) ||
-      (h.headNin && h.headNin.toLowerCase().includes(q)) ||
-      (h.ward || '').toLowerCase().includes(q) ||
-      (h.lga || '').toLowerCase().includes(q)
-    );
-  });
-
-  const pendingCount = households.filter((h) => h.status !== 'synced').length;
-
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" backgroundColor="#f9fafb" />
 
-      {/* ── Header matching FarmersListScreen ── */}
+      {/* ── Top App Bar ── */}
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.title}>Enrolled Households</Text>
-            <Text style={styles.subtitle}>
-              {households.length} household{households.length !== 1 ? 's' : ''} captured
-              {pendingCount > 0 ? ` • ${pendingCount} offline pending sync` : ' • All records synced'}
-            </Text>
+            <Text style={styles.title}>Household Registry</Text>
+            <Text style={styles.subtitle}>Field Operations & Dwelling Records</Text>
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity
@@ -121,6 +153,49 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
             </TouchableOpacity>
           </View>
         </View>
+
+        {/* ── Mini Performance Header ── */}
+        <View style={styles.perfHeader}>
+          <View style={styles.perfCard}>
+            <View style={styles.perfIconBox}>
+              <Ionicons name="home" size={16} color="#013358" />
+            </View>
+            <View>
+              <Text style={styles.perfValue}>{totalRecords}</Text>
+              <Text style={styles.perfLabel}>Total Enrolled</Text>
+            </View>
+          </View>
+
+          <View style={styles.perfCard}>
+            <View style={[styles.perfIconBox, { backgroundColor: '#ecfdf5' }]}>
+              <Ionicons name="today" size={16} color="#059669" />
+            </View>
+            <View>
+              <Text style={[styles.perfValue, { color: '#059669' }]}>{todayCount}</Text>
+              <Text style={styles.perfLabel}>Today</Text>
+            </View>
+          </View>
+
+          <TouchableOpacity
+            style={[styles.perfCard, pendingCount > 0 && { borderColor: '#fde68a', backgroundColor: '#fffbeb' }]}
+            onPress={pendingCount > 0 ? handleManualSync : undefined}
+            activeOpacity={pendingCount > 0 ? 0.7 : 1}
+          >
+            <View style={[styles.perfIconBox, pendingCount > 0 ? { backgroundColor: '#fef3c7' } : { backgroundColor: '#ecfdf5' }]}>
+              <Ionicons
+                name={pendingCount > 0 ? 'time-outline' : 'checkmark-circle'}
+                size={16}
+                color={pendingCount > 0 ? '#d97706' : '#059669'}
+              />
+            </View>
+            <View>
+              <Text style={[styles.perfValue, pendingCount > 0 ? { color: '#d97706' } : { color: '#059669' }]}>
+                {pendingCount > 0 ? pendingCount : 'Synced'}
+              </Text>
+              <Text style={styles.perfLabel}>{pendingCount > 0 ? 'Pending Sync' : 'All Cloud Synced'}</Text>
+            </View>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* ── Search Bar ── */}
@@ -142,8 +217,8 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
         </View>
       </View>
 
-      {/* ── List Content ── */}
-      {loading ? (
+      {/* ── List Content with Instagram-style Endless Scroll ── */}
+      {loading && households.length === 0 ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#013358" />
           <Text style={{ marginTop: 12, color: '#6b7280', fontSize: 14 }}>
@@ -152,21 +227,35 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
         </View>
       ) : (
         <FlatList
-          data={filtered}
+          data={households}
           keyExtractor={(item) => item.offlineId || item.id || item.houseNumber}
           contentContainerStyle={styles.listContent}
           initialNumToRender={10}
           maxToRenderPerBatch={10}
           windowSize={7}
           removeClippedSubviews={true}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.5}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => {
                 setRefreshing(true);
-                loadHouseholds(true);
+                loadInitialHouseholds();
               }}
             />
+          }
+          ListFooterComponent={
+            loadingMore ? (
+              <View style={styles.footerLoader}>
+                <ActivityIndicator size="small" color="#013358" />
+                <Text style={styles.footerLoaderText}>Loading more households...</Text>
+              </View>
+            ) : !hasMore && households.length > 0 ? (
+              <View style={styles.footerEnd}>
+                <Text style={styles.footerEndText}>✓ All {totalRecords} households loaded</Text>
+              </View>
+            ) : null
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
@@ -348,6 +437,70 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 14,
     fontWeight: '600',
+  },
+  perfHeader: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 14,
+  },
+  perfCard: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    gap: 8,
+    shadowColor: '#000',
+    shadowOpacity: 0.03,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+  perfIconBox: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: '#f1f5f9',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  perfValue: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#0f172a',
+    lineHeight: 18,
+  },
+  perfLabel: {
+    fontSize: 10,
+    fontWeight: '600',
+    color: '#64748b',
+    marginTop: 1,
+  },
+  footerLoader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 18,
+    gap: 8,
+  },
+  footerLoaderText: {
+    fontSize: 13,
+    color: '#64748b',
+    fontWeight: '500',
+  },
+  footerEnd: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 20,
+  },
+  footerEndText: {
+    fontSize: 12,
+    color: '#94a3b8',
+    fontWeight: '500',
   },
   searchContainer: {
     paddingHorizontal: 24,

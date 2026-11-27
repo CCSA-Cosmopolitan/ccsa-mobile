@@ -281,6 +281,143 @@ export const householdService = {
   },
 
   /**
+   * Fetch paginated households for endless scroll (like Instagram)
+   * Super fast: fetches limit=20 per chunk, merges with local pending records on page 1.
+   */
+  async getPaginatedHouseholds({
+    page = 1,
+    limit = 20,
+    search = '',
+    forceRefresh = false,
+  }: {
+    page?: number;
+    limit?: number;
+    search?: string;
+    forceRefresh?: boolean;
+  }): Promise<{
+    households: HouseholdRecord[];
+    total: number;
+    hasMore: boolean;
+    page: number;
+    pendingCount: number;
+    todayCount: number;
+  }> {
+    // 1. Read local storage for offline records and stats
+    const local = await this.getOfflineHouseholds();
+    const pendingItems = local.filter((h) => h.status !== 'synced');
+    const pendingCount = pendingItems.length;
+
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+
+    const net = await NetInfo.fetch();
+    const isOnline = Boolean(net.isConnected && net.isInternetReachable !== false);
+
+    // If offline, paginate purely from local storage
+    if (!isOnline) {
+      let filteredLocal = local;
+      if (search.trim()) {
+        const q = search.trim().toLowerCase();
+        filteredLocal = local.filter(
+          (h) =>
+            (h.houseNumber || '').toLowerCase().includes(q) ||
+            (h.headFirstName || '').toLowerCase().includes(q) ||
+            (h.headLastName || '').toLowerCase().includes(q) ||
+            (h.headNin && h.headNin.toLowerCase().includes(q)) ||
+            (h.ward || '').toLowerCase().includes(q)
+        );
+      }
+      const skip = (page - 1) * limit;
+      const sliced = filteredLocal.slice(skip, skip + limit);
+      const todayCount = local.filter(
+        (h) => h.timestamp && new Date(h.timestamp) >= startOfToday
+      ).length;
+
+      return {
+        households: sliced,
+        total: filteredLocal.length,
+        hasMore: skip + limit < filteredLocal.length,
+        page,
+        pendingCount,
+        todayCount,
+      };
+    }
+
+    try {
+      let token = await auth?.currentUser?.getIdToken();
+      if (!token && process.env.NODE_ENV === 'development') {
+        token = 'TEST_TOKEN_123';
+      }
+
+      const params = new URLSearchParams({
+        page: page.toString(),
+        limit: limit.toString(),
+      });
+      if (search.trim()) params.append('search', search.trim());
+
+      const res = await fetch(`${API_CONFIG.BASE_URL}/api/mobile/households?${params.toString()}`, {
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const remoteHouseholds: any[] = data.households || [];
+        const pagination = data.pagination || { page: 1, limit: 20, total: remoteHouseholds.length, pages: 1 };
+
+        let resultItems: HouseholdRecord[] = remoteHouseholds.map((r) => ({
+          ...r,
+          offlineId: r.offlineId || r.id,
+          id: r.id,
+          status: 'synced',
+          timestamp: r.createdAt || r.syncedAt || new Date().toISOString(),
+        }));
+
+        // On Page 1, pin pending offline items at the top so the agent sees un-synced work!
+        if (page === 1) {
+          const remoteOfflineIds = new Set(resultItems.map((h) => h.offlineId || h.id || h.houseNumber));
+          const unpostedPending = pendingItems.filter(
+            (h) => !remoteOfflineIds.has(h.offlineId) && !remoteOfflineIds.has(h.houseNumber)
+          );
+          resultItems = [...unpostedPending, ...resultItems];
+        }
+
+        const todayCount = resultItems.filter(
+          (h) => h.timestamp && new Date(h.timestamp) >= startOfToday
+        ).length;
+
+        return {
+          households: resultItems,
+          total: pagination.total + pendingCount,
+          hasMore: pagination.page < pagination.pages,
+          page,
+          pendingCount,
+          todayCount,
+        };
+      }
+    } catch (e) {
+      console.warn('Network error in getPaginatedHouseholds, falling back to local storage:', e);
+    }
+
+    // Fallback if remote request failed
+    const skip = (page - 1) * limit;
+    const sliced = local.slice(skip, skip + limit);
+    const todayCount = local.filter(
+      (h) => h.timestamp && new Date(h.timestamp) >= startOfToday
+    ).length;
+
+    return {
+      households: sliced,
+      total: local.length,
+      hasMore: skip + limit < local.length,
+      page,
+      pendingCount,
+      todayCount,
+    };
+  },
+
+  /**
    * Fetch remote households + robustly merge with local offline storage
    * High performance: in-memory cache, parallel I/O, O(N) hash indexes
    */
@@ -436,12 +573,154 @@ export const householdService = {
   },
 
   /**
+   * Lazy-load the heavy photo fields for one synced household (excluded from list payloads)
+   */
+  async fetchHouseholdPhotos(
+    id: string
+  ): Promise<{ headPhotoUrl?: string | null; houseFrontPhotoUrl?: string | null } | null> {
+    try {
+      let token = await auth?.currentUser?.getIdToken();
+      if (!token && process.env.NODE_ENV === 'development') token = 'TEST_TOKEN_123';
+      const res = await fetch(`${API_CONFIG.BASE_URL}/api/mobile/households/${id}`, {
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      });
+      if (!res.ok) return null;
+      const { household } = await res.json();
+      return {
+        headPhotoUrl: household?.headPhotoUrl ?? null,
+        houseFrontPhotoUrl: household?.houseFrontPhotoUrl ?? null,
+      };
+    } catch {
+      return null;
+    }
+  },
+
+  /**
    * Find a household by head NIN
    */
   async getHouseholdByNin(nin: string): Promise<HouseholdRecord | null> {
     const list = await this.getCombinedHouseholds();
     const clean = nin.trim();
     return list.find((h) => (h.headNin || '').trim() === clean) || null;
+  },
+
+  /**
+   * Submit household: Online-first with automatic offline fallback.
+   * If online, submits directly to the server and saves the confirmed synced record locally.
+   * If offline or request fails due to network outage, saves to local offline queue with status 'pending'.
+   */
+  async submitHousehold(data: Partial<HouseholdRecord>): Promise<{
+    success: boolean;
+    household: HouseholdRecord;
+    mode: 'online' | 'offline';
+  }> {
+    const offlineId = data.offlineId || `h_offline_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+    const preparedRecord: HouseholdRecord = {
+      ...data,
+      offlineId,
+      houseNumber: data.houseNumber || `NG-TEMP-${Date.now().toString().slice(-6)}`,
+      houseType: data.houseType || null,
+      state: data.state || '',
+      lga: data.lga || '',
+      ward: data.ward || '',
+      pollingUnit: data.pollingUnit || '',
+      headFirstName: data.headFirstName || '',
+      headLastName: data.headLastName || '',
+      headPhone: data.headPhone || '',
+      headPhoneVerified: Boolean(data.headPhoneVerified),
+      headGender: data.headGender || 'MALE',
+      headEmploymentStatus: data.headEmploymentStatus || null,
+      headOccupation: data.headOccupation || null,
+      wivesCount: Number(data.wivesCount) || 0,
+      childrenCount: Number(data.childrenCount) || 0,
+      otherDependentsCount: Number(data.otherDependentsCount) || 0,
+      totalHouseholdMembers: Number(data.totalHouseholdMembers) || 1,
+      hasLivestock: Boolean(data.hasLivestock),
+      cattleCount: Number(data.cattleCount) || 0,
+      horsesCount: Number(data.horsesCount) || 0,
+      sheepCount: Number(data.sheepCount) || 0,
+      goatsCount: Number(data.goatsCount) || 0,
+      poultryCount: Number(data.poultryCount) || 0,
+      donkeysCount: Number(data.donkeysCount) || 0,
+      otherAnimalsCount: Number(data.otherAnimalsCount) || 0,
+      livestockNotes: data.livestockNotes || null,
+      totalAnimalsCount: Number(data.totalAnimalsCount) || (
+        (Number(data.cattleCount) || 0) +
+        (Number(data.horsesCount) || 0) +
+        (Number(data.sheepCount) || 0) +
+        (Number(data.goatsCount) || 0) +
+        (Number(data.poultryCount) || 0) +
+        (Number(data.donkeysCount) || 0) +
+        (Number(data.otherAnimalsCount) || 0)
+      ),
+      telcoProviders: data.telcoProviders || [],
+      commercialCustomersCount: Number(data.commercialCustomersCount) || 0,
+      hasPUE: Boolean(data.hasPUE),
+      pueEquipment: data.pueEquipment || [],
+      primaryEnergySource: data.primaryEnergySource || null,
+      waterSource: data.waterSource || null,
+      interventionStatus: data.interventionStatus || 'Captured',
+      status: 'pending',
+      timestamp: new Date().toISOString(),
+    };
+
+    let isConnected = false;
+    try {
+      const net = await NetInfo.fetch();
+      isConnected = Boolean(net.isConnected && net.isInternetReachable !== false);
+    } catch {
+      isConnected = false;
+    }
+
+    if (isConnected) {
+      try {
+        let token = await auth?.currentUser?.getIdToken();
+        if (!token && process.env.NODE_ENV === 'development') {
+          token = 'TEST_TOKEN_123';
+        }
+
+        const res = await fetch(`${API_CONFIG.BASE_URL}/api/mobile/households`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          body: JSON.stringify([preparedRecord]),
+        });
+
+        if (res.ok) {
+          const respData = await res.json();
+          const serverHousehold = respData.households?.[0];
+          const syncedRecord: HouseholdRecord = {
+            ...preparedRecord,
+            id: serverHousehold?.id || preparedRecord.id,
+            houseNumber: serverHousehold?.houseNumber || preparedRecord.houseNumber,
+            status: 'synced',
+            lastSyncAttempt: new Date().toISOString(),
+            syncError: null,
+          };
+
+          // Save directly into local storage as synced
+          const existing = await this.getOfflineHouseholds();
+          const updated = [
+            syncedRecord,
+            ...existing.filter(
+              (h) => h.offlineId !== offlineId && h.houseNumber !== syncedRecord.houseNumber
+            ),
+          ];
+          await AsyncStorage.setItem(getHouseholdsKey(), JSON.stringify(updated));
+          _memCache = null;
+
+          return { success: true, household: syncedRecord, mode: 'online' };
+        }
+      } catch (onlineErr) {
+        console.warn('Online direct submission failed, falling back to offline queue:', onlineErr);
+      }
+    }
+
+    // Fallback: save to offline queue
+    const offlineRecord = await this.saveHouseholdOffline(preparedRecord);
+    return { success: true, household: offlineRecord, mode: 'offline' };
   },
 };
 

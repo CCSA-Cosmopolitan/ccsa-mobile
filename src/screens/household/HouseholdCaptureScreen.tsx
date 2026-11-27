@@ -169,7 +169,7 @@ const labelFor = (options: { label: string; value: string }[], value?: string | 
 
 const norm = (s?: string | null) => (s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
-export default function HouseholdCaptureScreen({ navigation }: { navigation: any }) {
+export default function HouseholdCaptureScreen({ navigation, route }: { navigation: any; route?: any }) {
   const [currentStep, setCurrentStep] = useState(1);
 
   // ── Step 1: NIN ──
@@ -391,7 +391,7 @@ export default function HouseholdCaptureScreen({ navigation }: { navigation: any
         return;
       }
       const result = await ImagePicker.launchCameraAsync({
-        quality: 0.6,
+        quality: 0.3,
         base64: true,
         allowsEditing: false,
       });
@@ -559,6 +559,14 @@ export default function HouseholdCaptureScreen({ navigation }: { navigation: any
     setCurrentStep(1);
   };
 
+  // Reset form when navigated to with reset param
+  useEffect(() => {
+    if (route?.params?.reset) {
+      resetForm();
+      navigation.setParams({ reset: undefined });
+    }
+  }, [route?.params?.reset]);
+
   const handleSubmit = async () => {
     for (const s of [1, 2, 3]) {
       if (!validateStep(s)) {
@@ -572,7 +580,7 @@ export default function HouseholdCaptureScreen({ navigation }: { navigation: any
       const effectiveHouseType =
         houseType === 'Other' && customHouseType.trim() ? customHouseType.trim() : houseType;
 
-      await householdService.saveHouseholdOffline({
+      const result = await householdService.submitHousehold({
         houseNumber,
         state,
         lga,
@@ -629,12 +637,31 @@ export default function HouseholdCaptureScreen({ navigation }: { navigation: any
         interventionStatus: 'Captured',
       });
 
+      const assignedHouseNumber = result.household?.houseNumber || houseNumber;
+      const isOnline = result.mode === 'online';
+
+      // Immediately reset the entire form state back to Step 1 (fresh slate)
+      resetForm();
+
       Alert.alert(
-        'Household Registered',
-        `House number:\n${houseNumber}\n\nRecord saved and queued for synchronization.`,
+        isOnline ? 'Household Registered' : 'Household Saved Offline',
+        isOnline
+          ? `House number:\n${assignedHouseNumber}\n\nSubmitted and synced with server successfully.`
+          : `House number:\n${assignedHouseNumber}\n\nNo internet connection. Record saved locally on device and queued for automatic sync.`,
         [
-          { text: 'View Household List', onPress: () => navigation.navigate('HouseholdList') },
-          { text: 'Capture Another', onPress: resetForm },
+          {
+            text: 'Capture Another',
+            onPress: () => {
+              resetForm();
+            },
+          },
+          {
+            text: 'View Household List',
+            onPress: () => {
+              resetForm();
+              navigation.navigate('HouseholdList');
+            },
+          },
         ]
       );
     } catch (e: any) {

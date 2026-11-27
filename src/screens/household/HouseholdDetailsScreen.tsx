@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -36,6 +36,20 @@ export default function HouseholdDetailsScreen({ route, navigation }: { route: a
   const household: HouseholdRecord = route.params?.household;
   const [syncing, setSyncing] = useState(false);
   const [currentRecord, setCurrentRecord] = useState<HouseholdRecord>(household);
+
+  // List payloads exclude heavy base64 photos; lazy-load them for synced records
+  useEffect(() => {
+    const id = household?.id;
+    if (!id || household?.status !== 'synced') return;
+    if (household.headPhotoUrl && household.houseFrontPhotoUrl) return;
+    let cancelled = false;
+    householdService.fetchHouseholdPhotos(id).then((photos) => {
+      if (!cancelled && photos) setCurrentRecord((prev) => ({ ...prev, ...photos }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [household?.id]);
 
   if (!currentRecord) {
     return (

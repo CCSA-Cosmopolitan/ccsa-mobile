@@ -7,508 +7,514 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Dimensions,
+  RefreshControl,
+  SafeAreaView,
+  StatusBar,
 } from 'react-native';
-import { useFarmerStore } from '../store/farmerStore';
 import { Ionicons } from '@expo/vector-icons';
+import { useFarmerStore } from '../store/farmerStore';
+import { householdService } from '../services/householdService';
+import API_CONFIG from '../config/api';
+import { auth } from '../services/firebase';
 
 const { width } = Dimensions.get('window');
 
 const AnalyticsScreen = ({ navigation }) => {
-  const { farmers, loading, fetchFarmers } = useFarmerStore();
+  const { farmers } = useFarmerStore();
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
   const [analytics, setAnalytics] = useState({
+    agentName: '',
+    agentRole: '',
+    totalEnrollments: 0,
     totalFarmers: 0,
-    genderDistribution: { male: 0, female: 0 },
-    ageGroups: { '18-30': 0, '31-45': 0, '46-60': 0, '60+': 0 },
-    stateDistribution: {},
-    cropDistribution: {},
-    monthlyRegistrations: {},
-    averageFarmSize: 0,
-    bankDistribution: {},
+    totalHouseholds: 0,
+    todayTotal: 0,
+    todayFarmers: 0,
+    todayHouseholds: 0,
+    thisWeekTotal: 0,
+    thisMonthTotal: 0,
+    pendingSyncCount: 0,
+    genderDistribution: {},
+    recentActivity: [],
   });
 
   useEffect(() => {
-    if (farmers.length === 0) {
-      fetchFarmers();
-    } else {
-      calculateAnalytics();
+    loadAnalytics();
+  }, []);
+
+  const loadAnalytics = async () => {
+    try {
+      setLoading(true);
+      let token = await auth?.currentUser?.getIdToken();
+      if (!token && process.env.NODE_ENV === 'development') {
+        token = 'TEST_TOKEN_123';
+      }
+
+      // 1. Also fetch offline households to compute pending local count
+      const localHouseholds = await householdService.getOfflineHouseholds();
+      const offlinePending = localHouseholds.filter((h) => h.status !== 'synced').length;
+
+      // 2. Fetch server-aggregated performance analytics
+      const res = await fetch(`${API_CONFIG.BASE_URL}/api/mobile/analytics`, {
+        headers: {
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        setAnalytics({
+          agentName: data.agent?.name || 'Field Agent',
+          agentRole: data.agent?.role || 'Agent',
+          totalEnrollments: data.overview?.totalEnrollments || 0,
+          totalFarmers: data.overview?.totalFarmers || 0,
+          totalHouseholds: data.overview?.totalHouseholds || 0,
+          todayTotal: data.overview?.todayTotal || 0,
+          todayFarmers: data.overview?.todayFarmers || 0,
+          todayHouseholds: data.overview?.todayHouseholds || 0,
+          thisWeekTotal: data.overview?.thisWeekTotal || 0,
+          thisMonthTotal: data.overview?.thisMonthTotal || 0,
+          pendingSyncCount: offlinePending,
+          genderDistribution: data.genderDistribution || {},
+          recentActivity: data.recentActivity || [],
+        });
+      } else {
+        // Fallback calculation from local data
+        computeLocalAnalytics(localHouseholds, offlinePending);
+      }
+    } catch (e) {
+      console.warn('Could not fetch remote analytics, using local data:', e);
+      const localHouseholds = await householdService.getOfflineHouseholds();
+      computeLocalAnalytics(localHouseholds, localHouseholds.filter((h) => h.status !== 'synced').length);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
     }
-  }, [farmers]);
+  };
 
-  const calculateAnalytics = () => {
-    const totalFarmers = farmers.length;
-    
-    // Gender distribution
-    const genderDistribution = farmers.reduce((acc, farmer) => {
-      const gender = farmer.gender?.toLowerCase() || 'unknown';
-      acc[gender] = (acc[gender] || 0) + 1;
-      return acc;
-    }, {});
-
-    // Age groups
-    const ageGroups = farmers.reduce((acc, farmer) => {
-      if (farmer.dateOfBirth) {
-        const age = new Date().getFullYear() - new Date(farmer.dateOfBirth).getFullYear();
-        if (age >= 18 && age <= 30) acc['18-30']++;
-        else if (age >= 31 && age <= 45) acc['31-45']++;
-        else if (age >= 46 && age <= 60) acc['46-60']++;
-        else if (age > 60) acc['60+']++;
-      }
-      return acc;
-    }, { '18-30': 0, '31-45': 0, '46-60': 0, '60+': 0 });
-
-    // State distribution
-    const stateDistribution = farmers.reduce((acc, farmer) => {
-      const state = farmer.state || 'Unknown';
-      acc[state] = (acc[state] || 0) + 1;
-      return acc;
-    }, {});
-
-    // Crop distribution
-    const cropDistribution = farmers.reduce((acc, farmer) => {
-      if (farmer.farmInfo?.primaryCrop) {
-        const crop = farmer.farmInfo.primaryCrop;
-        acc[crop] = (acc[crop] || 0) + 1;
-      }
-      return acc;
-    }, {});
-
-    // Monthly registrations
-    const monthlyRegistrations = farmers.reduce((acc, farmer) => {
-      if (farmer.createdAt) {
-        const month = new Date(farmer.createdAt).toLocaleString('default', { month: 'short' });
-        acc[month] = (acc[month] || 0) + 1;
-      }
-      return acc;
-    }, {});
-
-    // Daily registrations (last 7 days)
-    const dailyRegistrations = farmers.reduce((acc, farmer) => {
-      if (farmer.createdAt) {
-        const date = new Date(farmer.createdAt);
-        const today = new Date();
-        const diffTime = Math.abs(today - date);
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-        
-        if (diffDays <= 7) {
-          const dayName = date.toLocaleDateString('en', { weekday: 'short' });
-          acc[dayName] = (acc[dayName] || 0) + 1;
-        }
-      }
-      return acc;
-    }, {});
-
-    // Weekly registrations (last 8 weeks)
-    const weeklyRegistrations = farmers.reduce((acc, farmer) => {
-      if (farmer.createdAt) {
-        const date = new Date(farmer.createdAt);
-        const today = new Date();
-        const diffTime = Math.abs(today - date);
-        const diffWeeks = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 7));
-        
-        if (diffWeeks <= 8) {
-          const weekStart = new Date(date);
-          weekStart.setDate(date.getDate() - date.getDay());
-          const weekLabel = `Week ${weekStart.getDate()}/${weekStart.getMonth() + 1}`;
-          acc[weekLabel] = (acc[weekLabel] || 0) + 1;
-        }
-      }
-      return acc;
-    }, {});
-
-    // Time-based stats
+  const computeLocalAnalytics = (localHouseholds, pendingCount) => {
     const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const weekStart = new Date(todayStart);
-    weekStart.setDate(weekStart.getDate() - 7);
-    const monthStart = new Date(todayStart);
-    monthStart.setDate(monthStart.getDate() - 30);
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfWeek = new Date(startOfToday.getTime() - 7 * 24 * 60 * 60 * 1000);
+    const startOfMonth = new Date(startOfToday.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-    const todayCount = farmers.filter(farmer => 
-      farmer.createdAt && new Date(farmer.createdAt) >= todayStart
-    ).length;
+    const todayH = localHouseholds.filter((h) => h.timestamp && new Date(h.timestamp) >= startOfToday).length;
+    const todayF = farmers.filter((f) => f.createdAt && new Date(f.createdAt) >= startOfToday).length;
 
-    const thisWeekCount = farmers.filter(farmer => 
-      farmer.createdAt && new Date(farmer.createdAt) >= weekStart
-    ).length;
+    const weekH = localHouseholds.filter((h) => h.timestamp && new Date(h.timestamp) >= startOfWeek).length;
+    const weekF = farmers.filter((f) => f.createdAt && new Date(f.createdAt) >= startOfWeek).length;
 
-    const thisMonthCount = farmers.filter(farmer => 
-      farmer.createdAt && new Date(farmer.createdAt) >= monthStart
-    ).length;
-
-    // Average farm size
-    const farmSizes = farmers
-      .filter(farmer => farmer.farmInfo?.farmSize)
-      .map(farmer => parseFloat(farmer.farmInfo.farmSize));
-    const averageFarmSize = farmSizes.length > 0 
-      ? farmSizes.reduce((sum, size) => sum + size, 0) / farmSizes.length 
-      : 0;
-
-    // Bank distribution
-    const bankDistribution = farmers.reduce((acc, farmer) => {
-      if (farmer.bankName) {
-        acc[farmer.bankName] = (acc[farmer.bankName] || 0) + 1;
-      }
-      return acc;
-    }, {});
+    const monthH = localHouseholds.filter((h) => h.timestamp && new Date(h.timestamp) >= startOfMonth).length;
+    const monthF = farmers.filter((f) => f.createdAt && new Date(f.createdAt) >= startOfMonth).length;
 
     setAnalytics({
-      totalFarmers,
-      genderDistribution,
-      ageGroups,
-      stateDistribution,
-      cropDistribution,
-      monthlyRegistrations,
-      dailyRegistrations,
-      weeklyRegistrations,
-      todayCount,
-      thisWeekCount,
-      thisMonthCount,
-      averageFarmSize: averageFarmSize.toFixed(2),
-      bankDistribution,
+      agentName: auth?.currentUser?.displayName || auth?.currentUser?.email || 'Agent',
+      agentRole: 'Field Agent',
+      totalEnrollments: localHouseholds.length + farmers.length,
+      totalFarmers: farmers.length,
+      totalHouseholds: localHouseholds.length,
+      todayTotal: todayH + todayF,
+      todayFarmers: todayF,
+      todayHouseholds: todayH,
+      thisWeekTotal: weekH + weekF,
+      thisMonthTotal: monthH + monthF,
+      pendingSyncCount: pendingCount,
+      genderDistribution: {},
+      recentActivity: [],
     });
   };
 
-  if (loading) {
+  const onRefresh = () => {
+    setRefreshing(true);
+    loadAnalytics();
+  };
+
+  if (loading && !refreshing) {
     return (
       <View style={styles.loadingContainer}>
-        <ActivityIndicator size="large" color="#28a745" />
-        <Text style={styles.loadingText}>Loading analytics...</Text>
+        <ActivityIndicator size="large" color="#013358" />
+        <Text style={styles.loadingText}>Loading agent performance...</Text>
       </View>
     );
   }
 
   return (
-    <ScrollView style={styles.container}>
-      {/* Summary Cards */}
-      <View style={styles.summarySection}>
-        <Text style={styles.sectionTitle}>Overview</Text>
-        <View style={styles.summaryGrid}>
-          <SummaryCard
-            title="Total Farmers"
-            value={analytics.totalFarmers}
-            icon="people-outline"
-            color="#28a745"
-          />
-          <SummaryCard
-            title="Today"
-            value={analytics.todayCount || 0}
-            icon="today-outline"
-            color="#17a2b8"
-          />
-          <SummaryCard
-            title="This Week"
-            value={analytics.thisWeekCount || 0}
-            icon="calendar-outline"
-            color="#ffc107"
-          />
-          <SummaryCard
-            title="This Month"
-            value={analytics.thisMonthCount || 0}
-            icon="trending-up-outline"
-            color="#fd7e14"
-          />
-          <SummaryCard
-            title="Average Farm Size"
-            value={`${analytics.averageFarmSize} ha`}
-            icon="leaf-outline"
-            color="#6f42c1"
-          />
-          <SummaryCard
-            title="States Covered"
-            value={Object.keys(analytics.stateDistribution || {}).length}
-            icon="location-outline"
-            color="#e83e8c"
-          />
+    <SafeAreaView style={styles.safeContainer}>
+      <StatusBar barStyle="dark-content" backgroundColor="#f8fafc" />
+      <ScrollView
+        style={styles.container}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+      >
+        {/* ── Agent Header ── */}
+        <View style={styles.profileHeader}>
+          <View style={styles.avatarBox}>
+            <Ionicons name="shield-checkmark" size={24} color="#ffffff" />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.agentName}>{analytics.agentName}</Text>
+            <Text style={styles.agentBadge}>
+              {analytics.agentRole.toUpperCase()} • CCSA ENROLLMENT
+            </Text>
+          </View>
         </View>
-      </View>
 
-      {/* Gender Distribution */}
-      <AnalyticsCard title="Gender Distribution" icon="people-outline">
-        <DistributionChart data={analytics.genderDistribution} />
-      </AnalyticsCard>
-
-      {/* Age Groups */}
-      <AnalyticsCard title="Age Groups" icon="person-outline">
-        <DistributionChart data={analytics.ageGroups} />
-      </AnalyticsCard>
-
-      {/* Top States */}
-      <AnalyticsCard title="Top States" icon="location-outline">
-        <TopItemsList 
-          data={analytics.stateDistribution} 
-          limit={5}
-          total={analytics.totalFarmers}
-        />
-      </AnalyticsCard>
-
-      {/* Top Crops */}
-      <AnalyticsCard title="Popular Crops" icon="leaf-outline">
-        <TopItemsList 
-          data={analytics.cropDistribution} 
-          limit={5}
-          total={analytics.totalFarmers}
-        />
-      </AnalyticsCard>
-
-      {/* Monthly Registrations */}
-      <AnalyticsCard title="Monthly Registrations" icon="calendar-outline">
-        <DistributionChart data={analytics.monthlyRegistrations} />
-      </AnalyticsCard>
-
-      {/* Weekly Registrations */}
-      <AnalyticsCard title="Weekly Registrations (Last 8 Weeks)" icon="stats-chart-outline">
-        <DistributionChart data={analytics.weeklyRegistrations || {}} />
-      </AnalyticsCard>
-
-      {/* Daily Registrations */}
-      <AnalyticsCard title="Daily Registrations (Last 7 Days)" icon="today-outline">
-        <DistributionChart data={analytics.dailyRegistrations || {}} />
-      </AnalyticsCard>
-
-      {/* Top Banks */}
-      <AnalyticsCard title="Top Banks" icon="card-outline">
-        <TopItemsList 
-          data={analytics.bankDistribution} 
-          limit={5}
-          total={analytics.totalFarmers}
-        />
-      </AnalyticsCard>
-    </ScrollView>
-  );
-};
-
-const SummaryCard = ({ title, value, icon, color }) => (
-  <View style={styles.summaryCard}>
-    <View style={[styles.summaryIcon, { backgroundColor: color }]}>
-      <Ionicons name={icon} size={24} color="#fff" />
-    </View>
-    <Text style={styles.summaryValue}>{value}</Text>
-    <Text style={styles.summaryTitle}>{title}</Text>
-  </View>
-);
-
-const AnalyticsCard = ({ title, icon, children }) => (
-  <View style={styles.analyticsCard}>
-    <View style={styles.cardHeader}>
-      <Ionicons name={icon} size={20} color="#28a745" />
-      <Text style={styles.cardTitle}>{title}</Text>
-    </View>
-    {children}
-  </View>
-);
-
-const DistributionChart = ({ data }) => {
-  const total = Object.values(data).reduce((sum, value) => sum + value, 0);
-  
-  return (
-    <View style={styles.chartContainer}>
-      {Object.entries(data).map(([key, value]) => {
-        const percentage = total > 0 ? (value / total) * 100 : 0;
-        return (
-          <View key={key} style={styles.chartItem}>
-            <View style={styles.chartLabel}>
-              <Text style={styles.chartKey}>{key}</Text>
-              <Text style={styles.chartValue}>{value}</Text>
+        {/* ── Key Metrics Banner ── */}
+        <View style={styles.heroBanner}>
+          <View style={styles.heroTop}>
+            <View>
+              <Text style={styles.heroLabel}>TOTAL ENROLLMENTS</Text>
+              <Text style={styles.heroValue}>{analytics.totalEnrollments}</Text>
             </View>
-            <View style={styles.chartBar}>
-              <View 
-                style={[
-                  styles.chartFill, 
-                  { width: `${percentage}%` }
-                ]} 
+            <View style={styles.heroSyncBadge}>
+              <Ionicons
+                name={analytics.pendingSyncCount > 0 ? 'time-outline' : 'checkmark-circle'}
+                size={16}
+                color={analytics.pendingSyncCount > 0 ? '#d97706' : '#10b981'}
               />
-            </View>
-            <Text style={styles.chartPercentage}>{percentage.toFixed(1)}%</Text>
-          </View>
-        );
-      })}
-    </View>
-  );
-};
-
-const TopItemsList = ({ data, limit, total }) => {
-  const sortedData = Object.entries(data)
-    .sort(([, a], [, b]) => b - a)
-    .slice(0, limit);
-
-  return (
-    <View style={styles.topItemsContainer}>
-      {sortedData.map(([key, value], index) => {
-        const percentage = total > 0 ? (value / total) * 100 : 0;
-        return (
-          <View key={key} style={styles.topItem}>
-            <View style={styles.topItemRank}>
-              <Text style={styles.rankNumber}>{index + 1}</Text>
-            </View>
-            <View style={styles.topItemContent}>
-              <Text style={styles.topItemName}>{key}</Text>
-              <Text style={styles.topItemCount}>{value} farmers ({percentage.toFixed(1)}%)</Text>
+              <Text
+                style={[
+                  styles.heroSyncText,
+                  { color: analytics.pendingSyncCount > 0 ? '#d97706' : '#10b981' },
+                ]}
+              >
+                {analytics.pendingSyncCount > 0
+                  ? `${analytics.pendingSyncCount} Offline`
+                  : 'All Synced'}
+              </Text>
             </View>
           </View>
-        );
-      })}
-    </View>
+
+          <View style={styles.heroDivider} />
+
+          <View style={styles.heroSubGrid}>
+            <View style={styles.heroSubItem}>
+              <Text style={styles.heroSubValue}>{analytics.totalHouseholds}</Text>
+              <Text style={styles.heroSubLabel}>Households</Text>
+            </View>
+            <View style={styles.heroSubDivider} />
+            <View style={styles.heroSubItem}>
+              <Text style={styles.heroSubValue}>{analytics.totalFarmers}</Text>
+              <Text style={styles.heroSubLabel}>Farmers</Text>
+            </View>
+            <View style={styles.heroSubDivider} />
+            <View style={styles.heroSubItem}>
+              <Text style={[styles.heroSubValue, { color: '#059669' }]}>
+                {analytics.todayTotal}
+              </Text>
+              <Text style={styles.heroSubLabel}>Today</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* ── Performance Cadence Grid ── */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Performance Cadence</Text>
+          <View style={styles.summaryGrid}>
+            <View style={styles.summaryCard}>
+              <View style={[styles.iconBox, { backgroundColor: '#ecfdf5' }]}>
+                <Ionicons name="today" size={20} color="#059669" />
+              </View>
+              <Text style={styles.cardValue}>{analytics.todayTotal}</Text>
+              <Text style={styles.cardTitle}>Today's Capture</Text>
+              <Text style={styles.cardSub}>
+                {analytics.todayHouseholds} households • {analytics.todayFarmers} farmers
+              </Text>
+            </View>
+
+            <View style={styles.summaryCard}>
+              <View style={[styles.iconBox, { backgroundColor: '#eff6ff' }]}>
+                <Ionicons name="calendar" size={20} color="#2563eb" />
+              </View>
+              <Text style={styles.cardValue}>{analytics.thisWeekTotal}</Text>
+              <Text style={styles.cardTitle}>Last 7 Days</Text>
+              <Text style={styles.cardSub}>Rolling weekly output</Text>
+            </View>
+
+            <View style={styles.summaryCard}>
+              <View style={[styles.iconBox, { backgroundColor: '#fdf4ff' }]}>
+                <Ionicons name="trending-up" size={20} color="#c026d3" />
+              </View>
+              <Text style={styles.cardValue}>{analytics.thisMonthTotal}</Text>
+              <Text style={styles.cardTitle}>Last 30 Days</Text>
+              <Text style={styles.cardSub}>Monthly quota progress</Text>
+            </View>
+
+            <View style={styles.summaryCard}>
+              <View style={[styles.iconBox, { backgroundColor: '#fef3c7' }]}>
+                <Ionicons name="cloud-done" size={20} color="#d97706" />
+              </View>
+              <Text style={styles.cardValue}>
+                {Math.max(0, analytics.totalEnrollments - analytics.pendingSyncCount)}
+              </Text>
+              <Text style={styles.cardTitle}>Cloud Synced</Text>
+              <Text style={styles.cardSub}>Verified in Registry</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* ── Recent Activity Feed ── */}
+        {analytics.recentActivity && analytics.recentActivity.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Recent Enrollments</Text>
+            <View style={styles.activityCard}>
+              {analytics.recentActivity.map((item, idx) => (
+                <View
+                  key={item.id || idx}
+                  style={[
+                    styles.activityRow,
+                    idx === analytics.recentActivity.length - 1 && { borderBottomWidth: 0 },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.activityIconBox,
+                      item.type === 'household'
+                        ? { backgroundColor: '#e0f2fe' }
+                        : { backgroundColor: '#dcfce7' },
+                    ]}
+                  >
+                    <Ionicons
+                      name={item.type === 'household' ? 'home' : 'person'}
+                      size={16}
+                      color={item.type === 'household' ? '#0284c7' : '#16a34a'}
+                    />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.activityTitle}>{item.title}</Text>
+                    <Text style={styles.activitySub}>
+                      {item.subtitle} • {item.location}
+                    </Text>
+                  </View>
+                  <Text style={styles.activityTime}>
+                    {new Date(item.timestamp).toLocaleDateString([], {
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </View>
+        )}
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
+  safeContainer: {
+    flex: 1,
+    backgroundColor: '#f8fafc',
+  },
   container: {
     flex: 1,
-    backgroundColor: '#f5f5f5',
   },
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#f5f5f5',
+    backgroundColor: '#f8fafc',
   },
   loadingText: {
-    marginTop: 16,
-    fontSize: 16,
-    color: '#666',
+    marginTop: 14,
+    fontSize: 15,
+    color: '#64748b',
+    fontWeight: '500',
   },
-  summarySection: {
+  profileHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 12,
+    gap: 12,
+  },
+  avatarBox: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#013358',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  agentName: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#0f172a',
+  },
+  agentBadge: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#64748b',
+    marginTop: 2,
+    letterSpacing: 0.5,
+  },
+  heroBanner: {
+    marginHorizontal: 20,
+    marginTop: 8,
+    marginBottom: 20,
+    backgroundColor: '#013358',
+    borderRadius: 16,
     padding: 20,
+    shadowColor: '#013358',
+    shadowOpacity: 0.2,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  heroTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+  },
+  heroLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#94a3b8',
+    letterSpacing: 0.8,
+  },
+  heroValue: {
+    fontSize: 36,
+    fontWeight: '900',
+    color: '#ffffff',
+    marginTop: 4,
+  },
+  heroSyncBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 20,
+    gap: 5,
+  },
+  heroSyncText: {
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  heroDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    marginVertical: 16,
+  },
+  heroSubGrid: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  heroSubItem: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  heroSubValue: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#ffffff',
+  },
+  heroSubLabel: {
+    fontSize: 11,
+    color: '#cbd5e1',
+    marginTop: 2,
+  },
+  heroSubDivider: {
+    width: 1,
+    height: 24,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+  },
+  section: {
+    marginHorizontal: 20,
+    marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 16,
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#0f172a',
+    marginBottom: 12,
   },
   summaryGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
+    gap: 12,
   },
   summaryCard: {
-    backgroundColor: '#fff',
-    width: '48%',
+    backgroundColor: '#ffffff',
+    width: (width - 52) / 2,
+    borderRadius: 14,
     padding: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.02,
     shadowRadius: 4,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 1,
   },
-  summaryIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+  iconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 10,
   },
-  summaryValue: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 4,
-  },
-  summaryTitle: {
-    fontSize: 12,
-    color: '#666',
-    textAlign: 'center',
-  },
-  analyticsCard: {
-    backgroundColor: '#fff',
-    marginHorizontal: 20,
-    marginBottom: 16,
-    borderRadius: 8,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
+  cardValue: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#0f172a',
   },
   cardTitle: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    color: '#333',
-    marginLeft: 8,
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#334155',
+    marginTop: 4,
   },
-  chartContainer: {
-    marginTop: 8,
+  cardSub: {
+    fontSize: 11,
+    color: '#64748b',
+    marginTop: 2,
   },
-  chartItem: {
+  activityCard: {
+    backgroundColor: '#ffffff',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    overflow: 'hidden',
+  },
+  activityRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f1f5f9',
+    gap: 12,
   },
-  chartLabel: {
-    width: 80,
-    marginRight: 12,
-  },
-  chartKey: {
-    fontSize: 14,
-    color: '#333',
-    fontWeight: '600',
-  },
-  chartValue: {
-    fontSize: 12,
-    color: '#666',
-  },
-  chartBar: {
-    flex: 1,
-    height: 6,
-    backgroundColor: '#e9ecef',
-    borderRadius: 3,
-    marginRight: 8,
-  },
-  chartFill: {
-    height: '100%',
-    backgroundColor: '#28a745',
-    borderRadius: 3,
-  },
-  chartPercentage: {
-    fontSize: 12,
-    color: '#666',
-    width: 40,
-    textAlign: 'right',
-  },
-  topItemsContainer: {
-    marginTop: 8,
-  },
-  topItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  topItemRank: {
+  activityIconBox: {
     width: 32,
     height: 32,
-    borderRadius: 16,
-    backgroundColor: '#28a745',
-    justifyContent: 'center',
+    borderRadius: 8,
     alignItems: 'center',
-    marginRight: 12,
+    justifyContent: 'center',
   },
-  rankNumber: {
+  activityTitle: {
     fontSize: 14,
-    fontWeight: 'bold',
-    color: '#fff',
+    fontWeight: '700',
+    color: '#0f172a',
   },
-  topItemContent: {
-    flex: 1,
+  activitySub: {
+    fontSize: 12,
+    color: '#64748b',
+    marginTop: 1,
   },
-  topItemName: {
-    fontSize: 16,
+  activityTime: {
+    fontSize: 11,
+    color: '#94a3b8',
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 2,
-  },
-  topItemCount: {
-    fontSize: 14,
-    color: '#666',
   },
 });
 

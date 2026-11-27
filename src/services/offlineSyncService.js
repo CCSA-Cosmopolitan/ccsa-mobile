@@ -1,8 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { farmService } from './farmService';
+import { farmerService } from './farmerService';
 import { auth } from './firebase';
 
+const getFarmersKey = () => {
+  const uid = auth?.currentUser?.uid;
+  return uid ? `@offline_farmers_${uid}` : '@offline_farmers';
+};
 const getFarmsKey = () => {
   const uid = auth?.currentUser?.uid;
   return uid ? `@offline_farms_${uid}` : '@offline_farms';
@@ -372,15 +377,26 @@ export const offlineSyncService = {
       // If network becomes available, attempt sync
       if (state.isConnected && state.isInternetReachable) {
         console.log('Network available - attempting auto-sync');
-        const pendingCount = await this.getPendingCount();
+        const [pendingFarms, pendingFarmers] = await Promise.all([
+          this.getPendingCount(),
+          this.getPendingFarmersCount(),
+        ]);
         
-        if (pendingCount > 0) {
-          console.log(`Found ${pendingCount} pending farms - starting sync`);
-          const result = await this.syncAllFarms();
-          
-          if (onSync) {
-            onSync(result);
-          }
+        let farmResult = null;
+        let farmerResult = null;
+
+        if (pendingFarmers > 0) {
+          console.log(`Found ${pendingFarmers} pending farmers - starting sync`);
+          farmerResult = await this.syncAllFarmers();
+        }
+
+        if (pendingFarms > 0) {
+          console.log(`Found ${pendingFarms} pending farms - starting sync`);
+          farmResult = await this.syncAllFarms();
+        }
+        
+        if (onSync && (farmResult || farmerResult)) {
+          onSync({ farms: farmResult, farmers: farmerResult });
         }
       }
     });
@@ -421,11 +437,13 @@ export const offlineSyncService = {
    */
   async clearAllOfflineData() {
     try {
+      await AsyncStorage.removeItem(getFarmersKey());
       await AsyncStorage.removeItem(getFarmsKey());
       await AsyncStorage.removeItem(getOperationsKey());
       await AsyncStorage.removeItem(getSyncStatusKey());
       await AsyncStorage.removeItem(getLastSyncKey());
       // Also clean up any legacy global keys
+      await AsyncStorage.removeItem('@offline_farmers');
       await AsyncStorage.removeItem('@offline_farms');
       await AsyncStorage.removeItem('@offline_operations');
       await AsyncStorage.removeItem('@sync_status');
@@ -434,6 +452,144 @@ export const offlineSyncService = {
     } catch (error) {
       console.error('Error clearing offline data:', error);
       throw error;
+    }
+  },
+
+  /**
+   * Save farmer data to offline queue
+   */
+  async saveFarmerOffline(farmerData) {
+    try {
+      const offlineId = `offline_farmer_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      const offlineFarmer = {
+        id: offlineId,
+        offlineId,
+        ...farmerData,
+        // Flat convenience fields for UI lists
+        firstName: farmerData.personalInfo?.firstName || '',
+        lastName: farmerData.personalInfo?.lastName || '',
+        phone: farmerData.contactInfo?.phoneNumber || '',
+        state: farmerData.contactInfo?.state || '',
+        lga: farmerData.contactInfo?.localGovernment || '',
+        status: 'pending',
+        isOffline: true,
+        timestamp: new Date().toISOString(),
+        retryCount: 0,
+        lastError: null,
+      };
+
+      const existingFarmers = await this.getOfflineFarmers();
+      const updatedFarmers = [offlineFarmer, ...existingFarmers.filter(f => f.offlineId !== offlineId)];
+      await AsyncStorage.setItem(getFarmersKey(), JSON.stringify(updatedFarmers));
+      
+      console.log('Farmer saved offline:', offlineId);
+      return offlineFarmer;
+    } catch (error) {
+      console.error('Error saving farmer offline:', error);
+      throw new Error('Failed to save farmer offline');
+    }
+  },
+
+  /**
+   * Get all offline farmers
+   */
+  async getOfflineFarmers() {
+    try {
+      const key = getFarmersKey();
+      let farmersJson = await AsyncStorage.getItem(key);
+
+      if (!farmersJson && key !== '@offline_farmers') {
+        const legacyJson = await AsyncStorage.getItem('@offline_farmers');
+        if (legacyJson) {
+          farmersJson = legacyJson;
+          await AsyncStorage.setItem(key, legacyJson);
+          await AsyncStorage.removeItem('@offline_farmers');
+        }
+      }
+
+      return farmersJson ? JSON.parse(farmersJson) : [];
+    } catch (error) {
+      console.error('Error getting offline farmers:', error);
+      return [];
+    }
+  },
+
+  /**
+   * Get count of pending offline farmers
+   */
+  async getPendingFarmersCount() {
+    try {
+      const farmers = await this.getOfflineFarmers();
+      return farmers.filter(f => f.status === 'pending' || f.status === 'failed').length;
+    } catch (error) {
+      console.error('Error getting pending farmers count:', error);
+      return 0;
+    }
+  },
+
+  /**
+   * Remove synced farmer from offline queue
+   */
+  async removeOfflineFarmer(offlineId) {
+    try {
+      const key = getFarmersKey();
+      const farmers = await this.getOfflineFarmers();
+      const updated = farmers.filter(f => f.id !== offlineId && f.offlineId !== offlineId);
+      await AsyncStorage.setItem(key, JSON.stringify(updated));
+    } catch (error) {
+      console.error('Error removing offline farmer:', error);
+    }
+  },
+
+  /**
+   * Sync a single farmer
+   */
+  async syncSingleFarmer(offlineFarmer) {
+    try {
+      const farmerData = offlineFarmer.farmerData || offlineFarmer;
+      const createdFarmer = await farmerService.createFarmer(farmerData);
+      await this.removeOfflineFarmer(offlineFarmer.id || offlineFarmer.offlineId);
+      return { success: true, farmerId: createdFarmer.id };
+    } catch (error) {
+      console.error(`Error syncing farmer ${offlineFarmer.id}:`, error);
+      // If error is 409 (already exists), remove from queue since it was already registered
+      if (error?.status === 409 || error?.message?.includes('already exists')) {
+        await this.removeOfflineFarmer(offlineFarmer.id || offlineFarmer.offlineId);
+        return { success: true, farmerId: offlineFarmer.id, note: 'Already registered on server' };
+      }
+      return { success: false, farmerId: offlineFarmer.id, error: error.message };
+    }
+  },
+
+  /**
+   * Sync all pending offline farmers
+   */
+  async syncAllFarmers() {
+    try {
+      const connected = await this.isConnected();
+      if (!connected) return { synced: 0, failed: 0 };
+
+      const farmers = await this.getOfflineFarmers();
+      const pending = farmers.filter(f => (f.status === 'pending' || f.status === 'failed') && (f.retryCount || 0) < 5);
+      if (pending.length === 0) return { synced: 0, failed: 0 };
+
+      let synced = 0;
+      let failed = 0;
+
+      for (const f of pending) {
+        const res = await this.syncSingleFarmer(f);
+        if (res.success) {
+          synced++;
+        } else {
+          failed++;
+        }
+      }
+
+      return { synced, failed };
+    } catch (error) {
+      console.error('Error syncing all farmers:', error);
+      return { synced: 0, failed: 0 };
     }
   },
 

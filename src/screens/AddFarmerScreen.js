@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -38,7 +38,7 @@ const STEPS = [
   { id: 5, title: 'Referees', component: RefereeInfoStep },
 ];
 
-export default function AddFarmerScreen({ navigation }) {
+export default function AddFarmerScreen({ navigation, route }) {
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
   const [ninData, setNinData] = useState(null);
@@ -93,6 +93,56 @@ export default function AddFarmerScreen({ navigation }) {
       ],
     },
   });
+
+  const resetAllForm = () => {
+    console.log('Resetting farmer form completely to Step 1');
+    setCurrentStep(1);
+    setNinValidated(false);
+    setNinData(null);
+    reset({
+      nin: '',
+      personalInfo: {
+        firstName: '',
+        middleName: '',
+        lastName: '',
+        dateOfBirth: '',
+        gender: '',
+        maritalStatus: '',
+        employmentStatus: '',
+        state: '',
+        lga: '',
+        photoUrl: '',
+      },
+      contactInfo: {
+        phoneNumber: '',
+        whatsAppNumber: '',
+        email: '',
+        address: '',
+        state: '',
+        localGovernment: '',
+        ward: '',
+        pollingUnit: '',
+        cluster: '',
+        coordinates: null,
+      },
+      bankInfo: {
+        bvn: '',
+        bankName: '',
+        accountNumber: '',
+        accountName: '',
+      },
+      referees: [
+        { fullName: '', phoneNumber: '', relation: '' },
+      ],
+    });
+  };
+
+  useEffect(() => {
+    if (route?.params?.reset) {
+      resetAllForm();
+      navigation.setParams({ reset: undefined });
+    }
+  }, [route?.params?.reset]);
 
   const nextStep = async () => {
     // Special validation for NIN step - must be validated before proceeding
@@ -261,77 +311,42 @@ export default function AddFarmerScreen({ navigation }) {
         keys: Object.keys(farmer || {})
       });
       
+      const isOffline = farmer?.isOffline === true;
+      const createdFarmerId = farmer?.id;
+      const createdFarmerObj = farmer;
+
+      // Immediately reset all form state back to Step 1 (fresh slate for next enrollment)
+      resetAllForm();
+
       Alert.alert(
-        'Success', 
-        'Farmer registered successfully!',
+        isOffline ? 'Farmer Saved Offline' : 'Farmer Registered Successfully', 
+        isOffline
+          ? 'No active internet connection. Farmer details have been saved locally on this device and queued for automatic sync.'
+          : 'Farmer details have been submitted directly to the server and synced successfully!',
         [
           { 
             text: 'Add Farm', 
             onPress: () => {
-              console.log('Navigating to AddFarm with farmer:', farmer?.id);
-              console.log('Farmer data for navigation:', {
-                id: farmer?.id,
-                firstName: farmer?.firstName,
-                lastName: farmer?.lastName,
-                nin: farmer?.nin
-              });
+              resetAllForm();
+              console.log('Navigating to AddFarm with farmer:', createdFarmerId);
               navigation.navigate('AddFarm', { 
-                farmerId: farmer?.id, 
-                farmer: farmer 
+                farmerId: createdFarmerId, 
+                farmer: createdFarmerObj 
               });
             }
           },
           { 
             text: 'Add Another Farmer', 
             onPress: () => {
-              // Reset form and go back to step 1
-              console.log('Resetting form for new farmer');
-              setCurrentStep(1);
-              setNinValidated(false);
-              setNinData(null);
-              
-              // Reset all form values
-              reset({
-                nin: '',
-                personalInfo: {
-                  firstName: '',
-                  middleName: '',
-                  lastName: '',
-                  dateOfBirth: '',
-                  gender: '',
-                  maritalStatus: '',
-                  employmentStatus: '',
-                  state: '',
-                  lga: '',
-                  photoUrl: '', // Add photoUrl to reset
-                },
-                contactInfo: {
-                  phoneNumber: '',
-                  whatsAppNumber: '',
-                  email: '',
-                  address: '',
-                  state: '',
-                  localGovernment: '',
-                  ward: '',
-                  pollingUnit: '',
-                  cluster: '',
-                  coordinates: null,
-                },
-                bankInfo: {
-                  bvn: '',
-                  bankName: '',
-                  accountNumber: '',
-                  accountName: '',
-                },
-                referees: [
-                  { fullName: '', phoneNumber: '', relation: '' }
-                ]
-              });
+              resetAllForm();
             }
           },
           { 
             text: 'View Farmers', 
-            onPress: () => navigation.navigate('FarmersList')
+            onPress: () => {
+              resetAllForm();
+              navigation.navigate('FarmersList');
+            }
           }
         ]
       );
