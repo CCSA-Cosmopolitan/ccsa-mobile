@@ -1,5 +1,6 @@
+import brand from '../theme/brand';
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createDrawerNavigator } from '@react-navigation/drawer';
@@ -34,59 +35,51 @@ import HouseholdNavigator from './HouseholdNavigator';
 import HouseholdDetailsScreen from '../screens/household/HouseholdDetailsScreen';
 import HouseholdSlipScreen from '../screens/household/HouseholdSlipScreen';
 import BrandedSplashScreen from '../screens/BrandedSplashScreen';
+import WorkspaceMoreScreen from '../screens/WorkspaceMoreScreen';
+import SyncCentreScreen from '../screens/SyncCentreScreen';
+import { defaultModule } from './workspace-model';
 
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 const Drawer = createDrawerNavigator();
+const EnrollmentStack = createStackNavigator();
+const WorkspaceTab = createBottomTabNavigator();
 
-// Bottom Tab Navigator for main screens
+function RecordsScreen() {
+  const { user } = useAuth();
+  const module = defaultModule(user?.role);
+  if (module?.id === 'farmers') return <MainTabNavigator />;
+  if (module?.id === 'households') return <HouseholdNavigator />;
+  if (module?.id === 'surveys') return <SurveyNavigator />;
+  if (module?.id === 'corrections') return <CorrectionNavigator />;
+  if (module?.id === 'businesses') return <AgriBusinessNavigator />;
+  return <View style={{ padding: 24 }}><Text style={{ color: brand.colors.darkGray }}>No field module is assigned to this account.</Text></View>;
+}
+
+function WorkspaceTabs() {
+  return <WorkspaceTab.Navigator screenOptions={({ route }) => ({
+    headerTitle: 'CCSA FIMS', headerTitleStyle: { fontWeight: '600', fontSize: 17 },
+    headerStyle: { backgroundColor: brand.colors.white }, headerTintColor: brand.colors.text,
+    tabBarActiveTintColor: brand.colors.primary, tabBarInactiveTintColor: brand.colors.darkGray,
+    tabBarLabelStyle: { fontSize: 12, fontWeight: '600' }, tabBarItemStyle: { minHeight: 48 },
+    tabBarIcon: ({ color, size }) => <Ionicons name={({ Home: 'home-outline', Records: 'folder-open-outline', Activity: 'bar-chart-outline', More: 'grid-outline' })[route.name]} color={color} size={size} />,
+  })}>
+    <WorkspaceTab.Screen name="Home" component={HomeScreen} />
+    <WorkspaceTab.Screen name="Records" component={RecordsScreen} />
+    <WorkspaceTab.Screen name="Activity" component={AnalyticsScreen} />
+    <WorkspaceTab.Screen name="More" component={WorkspaceMoreScreen} />
+  </WorkspaceTab.Navigator>;
+}
+
+// Existing route names are retained so record actions and incoming module links keep working.
 function MainTabNavigator() {
-  return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        tabBarIcon: ({ focused, color, size }) => {
-          let iconName;
-
-          if (route.name === 'AddFarmer') {
-            iconName = focused ? 'person-add' : 'person-add-outline';
-          } else if (route.name === 'FarmersList') {
-            iconName = focused ? 'people' : 'people-outline';
-          } else if (route.name === 'Search') {
-            iconName = focused ? 'search' : 'search-outline';
-          } else if (route.name === 'Certificate') {
-            iconName = focused ? 'document' : 'document-outline';
-          }
-
-          return <Ionicons name={iconName} size={size} color={color} />;
-        },
-        tabBarActiveTintColor: '#013358',
-        tabBarInactiveTintColor: 'gray',
-        headerShown: false,
-      })}
-    >
-      <Tab.Screen 
-        name="AddFarmer" 
-        component={AddFarmerScreen} 
-        options={{ title: 'Add Farmer' }}
-      />
-      <Tab.Screen 
-        name="FarmersList" 
-        component={FarmersListScreen} 
-        options={{ title: 'View Farmers' }}
-      />
-      <Tab.Screen 
-        name="Search" 
-        component={SearchFarmerScreen} 
-        options={{ title: 'Search' }}
-      />
-      <Tab.Screen 
-        name="Certificate" 
-        component={CertificateScreen} 
-        options={{ title: 'Certificate' }}
-      />
-    </Tab.Navigator>
-  );
+  return <EnrollmentStack.Navigator initialRouteName="FarmersList" screenOptions={{ headerShown: false, cardStyle: { backgroundColor: brand.colors.offWhite } }}>
+    <EnrollmentStack.Screen name="FarmersList" component={FarmersListScreen} />
+    <EnrollmentStack.Screen name="AddFarmer" component={AddFarmerScreen} />
+    <EnrollmentStack.Screen name="Search" component={SearchFarmerScreen} />
+    <EnrollmentStack.Screen name="Certificate" component={CertificateScreen} />
+  </EnrollmentStack.Navigator>;
 }
 
 import AgriBusinessNavigator from './AgriBusinessNavigator';
@@ -97,16 +90,7 @@ function DrawerNavigator() {
   const role = user?.role;
   const isSuper = role === 'admin' || role === 'manager';
 
-  const initialRoute =
-    role === 'household_agent'
-      ? 'HouseholdApp'
-      : role === 'agri_business_agent'
-      ? 'AgriBusinessApp'
-      : role === 'survey_agent'
-      ? 'SurveyApp'
-      : role === 'data_correction_agent'
-      ? 'CorrectionApp'
-      : 'MainTabs';
+  const initialRoute = 'Workspace';
 
   const canAccessFarmers = isSuper || role === 'agent' || !role;
   const canAccessHouseholds = isSuper || role === 'household_agent';
@@ -117,15 +101,19 @@ function DrawerNavigator() {
   return (
     <Drawer.Navigator
       initialRouteName={initialRoute}
-      screenOptions={{
-        drawerActiveTintColor: '#013358',
+      screenOptions={({ navigation }) => ({
+        drawerActiveTintColor: brand.colors.primary,
         drawerInactiveTintColor: 'gray',
         headerStyle: {
-          backgroundColor: '#013358',
+          backgroundColor: brand.colors.white,
         },
-        headerTintColor: '#fff',
-      }}
+        headerTintColor: brand.colors.text,
+        headerTitle: 'CCSA FIMS',
+        headerLeft: () => <Pressable accessibilityRole="button" accessibilityLabel="Back to workspace" hitSlop={12} onPress={() => navigation.navigate('Workspace', { screen: 'Home' })} style={{ minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="arrow-back" color={brand.colors.text} size={24} /></Pressable>,
+      })}
     >
+      <Drawer.Screen name="Workspace" component={WorkspaceTabs} options={{ title: 'Workspace', headerShown: false, drawerIcon: ({ color }) => <Ionicons name="home-outline" size={22} color={color} /> }} />
+      <Drawer.Screen name="SyncCentre" component={SyncCentreScreen} options={{ title: 'Device sync status' }} />
       {canAccessFarmers && (
         <Drawer.Screen 
           name="MainTabs" 
@@ -181,7 +169,7 @@ function DrawerNavigator() {
         component={ZoraScreen} 
         options={{ 
           title: 'Zora AI Agronomist',
-          drawerIcon: ({ color }) => <Ionicons name="sparkles" size={22} color="#059669" />
+          drawerIcon: ({ color }) => <Ionicons name="sparkles" size={22} color={brand.colors.success} />
         }}
       />
       <Drawer.Screen 
@@ -212,11 +200,11 @@ function DrawerNavigator() {
 // Temporary placeholder — replaced in later sprints when module navigators are built
 function ComingSoonScreen({ route }) {
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#f1f5f9' }}>
-      <Text style={{ fontSize: 18, fontWeight: '600', color: '#475569' }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: brand.colors.infoSoft }}>
+      <Text style={{ fontSize: 18, fontWeight: '600', color: brand.colors.darkGray }}>
         {route.params?.title ?? 'Coming Soon'}
       </Text>
-      <Text style={{ fontSize: 14, color: '#94a3b8', marginTop: 8 }}>
+      <Text style={{ fontSize: 14, color: brand.colors.gray, marginTop: 8 }}>
         This module is being prepared
       </Text>
     </View>
@@ -251,7 +239,7 @@ export default function AppNavigator() {
   // }
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator screenOptions={{ headerShown: false, headerStyle: { backgroundColor: brand.colors.white }, headerTintColor: brand.colors.text, cardStyle: { backgroundColor: brand.colors.offWhite } }}>
       {user ? (
         // Authenticated screens
         <>

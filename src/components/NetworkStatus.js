@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,14 +45,14 @@ const NetworkStatus = ({ onRetry, style }) => {
   return (
     <View style={[styles.container, style]}>
       <View style={styles.content}>
-        <Ionicons name="wifi-off" size={20} color="#ef4444" />
+        <Ionicons name="wifi-off" size={20} color={brand.colors.error} />
         <View style={styles.textContainer}>
           <Text style={styles.title}>No Internet Connection</Text>
           <Text style={styles.subtitle}>
             Check your network and try again
           </Text>
         </View>
-        <TouchableOpacity 
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           style={styles.retryButton} 
           onPress={handleRetry}
           disabled={isRetrying}
@@ -67,7 +68,7 @@ const NetworkStatus = ({ onRetry, style }) => {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#fee2e2',
+    backgroundColor: brand.colors.errorSoft,
     borderBottomWidth: 1,
     borderBottomColor: '#fecaca',
   },
@@ -83,22 +84,22 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#dc2626',
+    color: brand.colors.error,
   },
   subtitle: {
-    fontSize: 12,
-    color: '#ef4444',
+    fontSize: 13,
+    color: brand.colors.error,
     marginTop: 2,
   },
   retryButton: {
-    backgroundColor: '#ef4444',
+    backgroundColor: brand.colors.error,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 4,
   },
   retryText: {
     color: 'white',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
   },
 });

@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -116,19 +117,19 @@ const FarmerDetailsScreen = ({ route, navigation }) => {
         </View>
         
         <View style={styles.actionButtons}>
-          <TouchableOpacity style={styles.addFarmButton} onPress={handleAddFarm}>
-            <Ionicons name="add-circle-outline" size={20} color="#fff" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.addFarmButton} onPress={handleAddFarm}>
+            <Ionicons name="add-circle-outline" size={20} color={brand.colors.white} />
             <Text style={styles.buttonText}>Add Farm</Text>
           </TouchableOpacity>
           
-          <TouchableOpacity style={styles.certificateButton} onPress={handleGenerateCertificate}>
-            <Ionicons name="document-text-outline" size={20} color="#fff" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.certificateButton} onPress={handleGenerateCertificate}>
+            <Ionicons name="document-text-outline" size={20} color={brand.colors.white} />
             <Text style={styles.buttonText}>View Certificate</Text>
           </TouchableOpacity>
         </View>
 
         {/* Zora AI Quick Action */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           style={styles.zoraBar}
           onPress={() =>
             navigation.navigate('ZoraApp', {
@@ -138,13 +139,13 @@ const FarmerDetailsScreen = ({ route, navigation }) => {
           }
         >
           <View style={styles.zoraIconWrapper}>
-            <Ionicons name="sparkles" size={16} color="#ffffff" />
+            <Ionicons name="sparkles" size={16} color={brand.colors.white} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.zoraBarTitle}>Consult Zora AI on this Farmer&apos;s Field</Text>
             <Text style={styles.zoraBarSubtitle}>Voice & leaf disease diagnosis in 5 languages</Text>
           </View>
-          <Ionicons name="chevron-forward" size={16} color="#059669" />
+          <Ionicons name="chevron-forward" size={16} color={brand.colors.success} />
         </TouchableOpacity>
       </View>
 
@@ -187,7 +188,7 @@ const FarmerDetailsScreen = ({ route, navigation }) => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Farms ({farmerFarms.length})</Text>
-            <TouchableOpacity style={styles.addFarmButtonSmall} onPress={handleAddFarm}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.addFarmButtonSmall} onPress={handleAddFarm}>
               <Ionicons name="add" size={20} color="#28a745" />
               <Text style={styles.addFarmButtonText}>Add Farm</Text>
             </TouchableOpacity>
@@ -320,7 +321,7 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   header: {
-    backgroundColor: '#fff',
+    backgroundColor: brand.colors.white,
     padding: 20,
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
@@ -342,7 +343,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#fff',
+    color: brand.colors.white,
   },
   nameSection: {
     flex: 1,
@@ -402,7 +403,7 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   buttonText: {
-    color: '#fff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
     marginLeft: 4,
@@ -410,7 +411,7 @@ const styles = StyleSheet.create({
   zoraBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ecfdf5',
+    backgroundColor: brand.colors.successSoft,
     borderWidth: 1,
     borderColor: '#a7f3d0',
     borderRadius: 10,
@@ -422,7 +423,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#059669',
+    backgroundColor: brand.colors.success,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 10,
@@ -433,7 +434,7 @@ const styles = StyleSheet.create({
     color: '#065f46',
   },
   zoraBarSubtitle: {
-    fontSize: 11,
+    fontSize: 13,
     color: '#047857',
     marginTop: 1,
   },
@@ -441,7 +442,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   section: {
-    backgroundColor: '#fff',
+    backgroundColor: brand.colors.white,
     borderRadius: 8,
     padding: 16,
     marginBottom: 16,
@@ -551,7 +552,7 @@ const styles = StyleSheet.create({
   polygonLabel: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 8,
   },
   polygonMapContainer: {

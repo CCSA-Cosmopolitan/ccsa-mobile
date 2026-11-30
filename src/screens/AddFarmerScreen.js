@@ -1,16 +1,10 @@
+import ReviewSheet from '../components/ui/ReviewSheet';
+import { useFormDraft } from '../hooks/useFormDraft';
+import DraftBanner from '../components/ui/DraftBanner';
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { SafeAreaView } from '../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -40,6 +34,7 @@ const STEPS = [
 
 export default function AddFarmerScreen({ navigation, route }) {
   const [currentStep, setCurrentStep] = useState(1);
+  const [reviewData, setReviewData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [ninData, setNinData] = useState(null);
   const [ninValidated, setNinValidated] = useState(false);
@@ -93,6 +88,8 @@ export default function AddFarmerScreen({ navigation, route }) {
       ],
     },
   });
+
+  const draft = useFormDraft('farmer-capture', watch(), values => { reset(values); setCurrentStep(1); setNinValidated(false); setNinData(null); });
 
   const resetAllForm = () => {
     console.log('Resetting farmer form completely to Step 1');
@@ -233,7 +230,8 @@ export default function AddFarmerScreen({ navigation, route }) {
     }
   };
 
-  const onSubmit = async (data) => {
+  const onSubmit = data => setReviewData(data);
+  const submitConfirmed = async (data) => {
     try {
       setLoading(true);
       
@@ -315,6 +313,7 @@ export default function AddFarmerScreen({ navigation, route }) {
       const createdFarmerId = farmer?.id;
       const createdFarmerObj = farmer;
 
+      void draft.clear();
       // Immediately reset all form state back to Step 1 (fresh slate for next enrollment)
       resetAllForm();
 
@@ -484,10 +483,12 @@ export default function AddFarmerScreen({ navigation, route }) {
 
   return (
     <SafeAreaView style={styles.container}>
+      <ReviewSheet visible={!!reviewData} title="Review farmer" rows={[['Name', [reviewData?.personalInfo?.firstName, reviewData?.personalInfo?.lastName].filter(Boolean).join(' ')], ['Phone', reviewData?.contactInfo?.phoneNumber], ['Location', [reviewData?.contactInfo?.localGovernment, reviewData?.contactInfo?.state].filter(Boolean).join(', ')], ['NIN', reviewData?.nin]]} busy={loading} onCancel={() => setReviewData(null)} onConfirm={() => { const values = reviewData; setReviewData(null); void submitConfirmed(values); }} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
+        <DraftBanner draft={draft} />
         {/* Header with Progress */}
         <View style={styles.header}>
           <Text style={styles.title}>Add New Farmer</Text>
@@ -525,20 +526,20 @@ export default function AddFarmerScreen({ navigation, route }) {
         {/* Navigation Buttons */}
         <View style={styles.navigation}>
           {currentStep > 1 && (
-            <TouchableOpacity style={styles.backButton} onPress={prevStep}>
-              <Ionicons name="arrow-back" size={20} color="#6b7280" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" style={styles.backButton} onPress={prevStep}>
+              <Ionicons name="arrow-back" size={20} color={brand.colors.darkGray} />
               <Text style={styles.backButtonText}>Back</Text>
             </TouchableOpacity>
           )}
           
           <View style={styles.navigationRight}>
             {currentStep < STEPS.length ? (
-              <TouchableOpacity style={styles.nextButton} onPress={nextStep}>
+              <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.nextButton} onPress={nextStep}>
                 <Text style={styles.nextButtonText}>Next</Text>
-                <Ionicons name="arrow-forward" size={20} color="#ffffff" />
+                <Ionicons name="arrow-forward" size={20} color={brand.colors.white} />
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 style={styles.submitButton}
                 onPress={handleSubmit(onSubmit)}
                 disabled={loading}
@@ -560,7 +561,7 @@ export default function AddFarmerScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
   },
   keyboardView: {
     flex: 1,
@@ -569,18 +570,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
+    borderBottomColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.offWhite,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   stepText: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 16,
   },
   progressContainer: {
@@ -588,13 +589,13 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: 6,
-    backgroundColor: '#e5e7eb',
+    backgroundColor: brand.colors.lightGray,
     borderRadius: 3,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     borderRadius: 3,
   },
   content: {
@@ -609,8 +610,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 20,
     borderTopWidth: 1,
-    borderTopColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
+    borderTopColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.white,
   },
   backButton: {
     flexDirection: 'row',
@@ -620,7 +621,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginLeft: 8,
     fontWeight: '500',
   },
@@ -631,26 +632,26 @@ const styles = StyleSheet.create({
   nextButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 8,
   },
   nextButtonText: {
     fontSize: 16,
-    color: '#ffffff',
+    color: brand.colors.white,
     marginRight: 8,
     fontWeight: '600',
   },
   submitButton: {
-    backgroundColor: '#059669',
+    backgroundColor: brand.colors.success,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 8,
   },
   submitButtonText: {
     fontSize: 16,
-    color: '#ffffff',
+    color: brand.colors.white,
     fontWeight: '600',
   },
 });

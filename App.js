@@ -1,6 +1,6 @@
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Platform, StyleSheet, View } from 'react-native';
 import 'react-native-url-polyfill/auto';
@@ -8,6 +8,9 @@ import AppNavigator from './src/navigation/AppNavigator';
 import { AuthProvider } from './src/store/AuthContext';
 import ErrorBoundary from './src/components/ErrorBoundary';
 import NetworkStatusBanner from './src/components/NetworkStatusBanner';
+import brand from './src/theme/brand';
+
+const navigationTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: brand.colors.primary, background: brand.colors.offWhite, card: brand.colors.white, text: brand.colors.text, border: brand.colors.lightGray, notification: brand.colors.error } };
 
 export default function App() {
   return (
@@ -15,9 +18,11 @@ export default function App() {
       <SafeAreaProvider>
         <View style={styles.container}>
           <AuthProvider>
-            <NavigationContainer>
-              <AppNavigator />
-              <NetworkStatusBanner />
+            <NavigationContainer theme={navigationTheme}>
+              <View style={styles.container}>
+                <NetworkStatusBanner />
+                <AppNavigator />
+              </View>
               <StatusBar 
                 style="dark" 
                 backgroundColor="transparent"
@@ -34,6 +39,6 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.offWhite,
   },
 });

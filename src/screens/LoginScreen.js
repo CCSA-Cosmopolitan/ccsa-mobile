@@ -23,28 +23,28 @@ import brand from '../theme/brand';
 const MODULE_CONFIG = {
   agribusiness: {
     icon: 'business-outline',
-    iconBg: '#DCEAF3',
-    iconColor: '#013358',
+    iconBg: brand.colors.primaryLight,
+    iconColor: brand.colors.primary,
     title: 'Agri-Business',
     subtitle: 'Sign in to capture partner leads and KYB readiness',
   },
   enrollment: {
     icon: 'leaf',
     iconBg: '#dbeafe',
-    iconColor: '#013358',
+    iconColor: brand.colors.primary,
     title: 'Farm Enrollment',
     subtitle: 'Sign in to register farmers and capture farm data',
   },
   correction: {
     icon: 'create-outline',
-    iconBg: '#fef3c7',
+    iconBg: brand.colors.warningSoft,
     iconColor: '#92400e',
     title: 'Data Correction',
     subtitle: 'Sign in to review and update farmer records',
   },
   survey: {
     icon: 'clipboard-outline',
-    iconBg: '#d1fae5',
+    iconBg: brand.colors.successSoft,
     iconColor: '#065f46',
     title: 'Surveys',
     subtitle: 'Sign in to conduct field questionnaires',
@@ -61,8 +61,8 @@ const MODULE_ROLES = {
 
 const DEFAULT_CONFIG = {
   icon: 'leaf',
-  iconBg: '#F3F8FC',
-  iconColor: '#013358',
+  iconBg: brand.colors.primaryExtraLight,
+  iconColor: brand.colors.primary,
   title: 'Welcome Back',
   subtitle: 'Sign in to access your FIMS dashboard',
 };
@@ -155,11 +155,11 @@ export default function LoginScreen({ navigation, route }) {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back"
               style={styles.backButton}
               onPress={() => navigation.goBack()}
             >
-              <Ionicons name="arrow-back" size={24} color="#374151" />
+              <Ionicons name="arrow-back" size={24} color={brand.colors.text} />
             </TouchableOpacity>
             
             <View style={[styles.logoContainer, { backgroundColor: headerCfg.iconBg }]}>
@@ -180,7 +180,7 @@ export default function LoginScreen({ navigation, route }) {
                 name="email"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="mail-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="mail-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[styles.input, errors.email && styles.inputError]}
                       placeholder="Enter your email"
@@ -207,7 +207,7 @@ export default function LoginScreen({ navigation, route }) {
                 name="password"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="lock-closed-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="lock-closed-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[styles.input, errors.password && styles.inputError]}
                       placeholder="Enter your password"
@@ -216,14 +216,16 @@ export default function LoginScreen({ navigation, route }) {
                       onBlur={onBlur}
                       secureTextEntry={!showPassword}
                     />
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" hitSlop={12}
+                      accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                      accessibilityState={{ checked: showPassword }}
                       style={styles.eyeButton}
                       onPress={() => setShowPassword(!showPassword)}
                     >
                       <Ionicons
                         name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                         size={20}
-                        color="#9ca3af"
+                        color={brand.colors.gray}
                       />
                     </TouchableOpacity>
                   </View>
@@ -235,7 +237,7 @@ export default function LoginScreen({ navigation, route }) {
             </View>
 
             {/* Login Button */}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.loginButton}
               onPress={handleSubmit(onSubmit)}
               disabled={loading}
@@ -244,7 +246,7 @@ export default function LoginScreen({ navigation, route }) {
             </TouchableOpacity>
 
             {/* Forgot Password Link */}
-            <TouchableOpacity 
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.forgotPasswordContainer}
               onPress={handleResetPassword}
               disabled={loading}
@@ -284,7 +286,7 @@ const styles = StyleSheet.create({
     backgroundColor: brand.colors.primaryExtraLight,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
   },
   logoContainer: {
     width: 80,
@@ -366,7 +368,7 @@ const styles = StyleSheet.create({
   },
   forgotPasswordText: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textDecorationLine: 'underline',
   },
 });

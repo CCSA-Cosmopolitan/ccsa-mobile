@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState } from 'react';
 import {
   View,
@@ -20,7 +21,7 @@ import WardSelect from '../../components/common/WardSelect';
 import PollingUnitSelect from '../../components/common/PollingUnitSelect';
 import type { EditableFields } from '../../types/correction';
 
-const PRIMARY = '#013358';
+const PRIMARY = brand.colors.primary;
 
 // ─── Field input ──────────────────────────────────────────────────────────────
 
@@ -41,24 +42,24 @@ function EditField({
 }) {
   return (
     <View style={{ marginBottom: 14 }}>
-      <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>
+      <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>
         {label}
       </Text>
       <TextInput
         style={{
-          backgroundColor: '#fff',
+          backgroundColor: brand.colors.white,
           borderRadius: 10,
           borderWidth: 1,
-          borderColor: '#e2e8f0',
+          borderColor: brand.colors.lightGray,
           paddingHorizontal: 14,
           paddingVertical: 11,
           fontSize: 14,
-          color: '#0f172a',
+          color: brand.colors.text,
         }}
         value={value}
         onChangeText={onChange}
         placeholder={placeholder ?? label}
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={brand.colors.gray}
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
       />
@@ -72,9 +73,9 @@ function SectionHeader({ title }: { title: string }) {
   return (
     <Text
       style={{
-        fontSize: 11,
+        fontSize: 13,
         fontWeight: '700',
-        color: '#94a3b8',
+        color: brand.colors.gray,
         letterSpacing: 1,
         textTransform: 'uppercase',
         marginTop: 20,
@@ -202,37 +203,37 @@ export default function FarmerEditScreen({
   if (!f) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Text style={{ color: '#94a3b8' }}>No farmer loaded</Text>
+        <Text style={{ color: brand.colors.gray }}>No farmer loaded</Text>
       </View>
     );
   }
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: '#f1f5f9' }}
+      style={{ flex: 1, backgroundColor: brand.colors.infoSoft }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar barStyle="light-content" backgroundColor={PRIMARY} />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
       {/* Header */}
       <View
         style={{
           backgroundColor: PRIMARY,
-          paddingTop: 52,
+          paddingTop: 16,
           paddingBottom: 16,
           paddingHorizontal: 20,
           flexDirection: 'row',
           alignItems: 'center',
         }}
       >
-        <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
-          <Ionicons name="arrow-back" size={22} color="#fff" />
+        <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
+          <Ionicons name="arrow-back" size={22} color={brand.colors.white} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: '#fff', fontSize: 17, fontWeight: '700' }}>
+          <Text style={{ color: brand.colors.white, fontSize: 17, fontWeight: '700' }}>
             Edit Farmer Record
           </Text>
-          <Text style={{ color: '#93c5fd', fontSize: 12, marginTop: 1 }} numberOfLines={1}>
+          <Text style={{ color: brand.colors.primaryLight, fontSize: 13, marginTop: 1 }} numberOfLines={1}>
             NIN: {f.nin}
           </Text>
         </View>
@@ -251,7 +252,7 @@ export default function FarmerEditScreen({
         }}
       >
         <Ionicons name="lock-closed-outline" size={14} color="#92400e" style={{ marginRight: 6 }} />
-        <Text style={{ color: '#92400e', fontSize: 12 }}>
+        <Text style={{ color: '#92400e', fontSize: 13 }}>
           NIN cannot be edited. All changes are logged.
         </Text>
       </View>
@@ -288,7 +289,7 @@ export default function FarmerEditScreen({
         {/* ── Location ── */}
         <SectionHeader title="Location" />
         <View style={{ marginBottom: 14 }}>
-          <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>State</Text>
+          <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>State</Text>
           <StateSelect
             selectedValue={form.state ?? ''}
             onValueChange={(v: string) => setForm((p) => ({ ...p, state: v, lga: '', ward: '', pollingUnit: '' }))}
@@ -297,7 +298,7 @@ export default function FarmerEditScreen({
           />
         </View>
         <View style={{ marginBottom: 14 }}>
-          <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>LGA</Text>
+          <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>LGA</Text>
           <LGASelect
             selectedState={form.state ?? ''}
             selectedValue={form.lga ?? ''}
@@ -307,7 +308,7 @@ export default function FarmerEditScreen({
           />
         </View>
         <View style={{ marginBottom: 14 }}>
-          <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>Ward</Text>
+          <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Ward</Text>
           <WardSelect
             selectedState={form.state ?? ''}
             selectedLGA={form.lga ?? ''}
@@ -318,7 +319,7 @@ export default function FarmerEditScreen({
           />
         </View>
         <View style={{ marginBottom: 14 }}>
-          <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>Polling Unit</Text>
+          <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Polling Unit</Text>
           <PollingUnitSelect
             selectedState={form.state ?? ''}
             selectedLGA={form.lga ?? ''}
@@ -333,12 +334,12 @@ export default function FarmerEditScreen({
         {/* ── GPS Coordinates ── */}
         <SectionHeader title="GPS Coordinates" />
         <View style={{
-          backgroundColor: '#fff', borderRadius: 12,
+          backgroundColor: brand.colors.white, borderRadius: 12,
           padding: 14, marginBottom: 14,
           shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
           shadowOpacity: 0.05, shadowRadius: 3, elevation: 1,
         }}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             onPress={captureGPS}
             disabled={gpsLoading}
             activeOpacity={0.85}
@@ -349,26 +350,26 @@ export default function FarmerEditScreen({
             }}
           >
             {gpsLoading
-              ? <ActivityIndicator color="#fff" size="small" />
-              : <Ionicons name="location-outline" size={18} color="#fff" style={{ marginRight: 8 }} />}
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14, marginLeft: gpsLoading ? 8 : 0 }}>
+              ? <ActivityIndicator color={brand.colors.white} size="small" />
+              : <Ionicons name="location-outline" size={18} color={brand.colors.white} style={{ marginRight: 8 }} />}
+            <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 14, marginLeft: gpsLoading ? 8 : 0 }}>
               {gpsLoading ? 'Getting Location…' : 'Capture GPS Coordinates'}
             </Text>
           </TouchableOpacity>
 
           {typeof form.latitude === 'number' && typeof form.longitude === 'number' ? (
             <View style={{
-              backgroundColor: '#dcfce7', borderRadius: 8,
+              backgroundColor: brand.colors.successSoft, borderRadius: 8,
               padding: 10, marginTop: 10,
               flexDirection: 'row', alignItems: 'center',
             }}>
-              <Ionicons name="checkmark-circle" size={16} color="#16a34a" style={{ marginRight: 6 }} />
-              <Text style={{ color: '#15803d', fontSize: 13, fontWeight: '500' }}>
+              <Ionicons name="checkmark-circle" size={16} color={brand.colors.success} style={{ marginRight: 6 }} />
+              <Text style={{ color: brand.colors.success, fontSize: 13, fontWeight: '500' }}>
                 {`Lat: ${(form.latitude as number).toFixed(6)}   Lng: ${(form.longitude as number).toFixed(6)}`}
               </Text>
             </View>
           ) : (
-            <Text style={{ color: '#94a3b8', fontSize: 12, marginTop: 8, textAlign: 'center' }}>
+            <Text style={{ color: brand.colors.gray, fontSize: 13, marginTop: 8, textAlign: 'center' }}>
               No GPS coordinates captured
             </Text>
           )}
@@ -382,7 +383,7 @@ export default function FarmerEditScreen({
         <EditField label="BVN"            value={form.bvn           ?? ''} onChange={set('bvn')} keyboardType="number-pad" autoCapitalize="none" />
 
         {saveError ? (
-          <View style={{ backgroundColor: '#fee2e2', borderRadius: 10, padding: 12, marginTop: 8 }}>
+          <View style={{ backgroundColor: brand.colors.errorSoft, borderRadius: 10, padding: 12, marginTop: 8 }}>
             <Text style={{ color: '#991b1b', fontSize: 13 }}>{saveError}</Text>
           </View>
         ) : null}
@@ -395,14 +396,14 @@ export default function FarmerEditScreen({
           bottom: 0,
           left: 0,
           right: 0,
-          backgroundColor: '#fff',
+          backgroundColor: brand.colors.white,
           borderTopWidth: 1,
-          borderTopColor: '#e2e8f0',
+          borderTopColor: brand.colors.lightGray,
           padding: 16,
           paddingBottom: Platform.OS === 'ios' ? 32 : 16,
         }}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           onPress={handleSave}
           disabled={saving}
           style={{
@@ -416,11 +417,11 @@ export default function FarmerEditScreen({
           }}
         >
           {saving ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={brand.colors.white} />
           ) : (
             <>
-              <Ionicons name="checkmark-circle-outline" size={18} color="#fff" style={{ marginRight: 8 }} />
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>Save Correction</Text>
+              <Ionicons name="checkmark-circle-outline" size={18} color={brand.colors.white} style={{ marginRight: 8 }} />
+              <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 15 }}>Save Correction</Text>
             </>
           )}
         </TouchableOpacity>

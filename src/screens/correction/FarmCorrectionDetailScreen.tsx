@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useEffect } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
@@ -6,20 +7,20 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useCorrectionStore } from '../../store/correctionStore';
 
-const PRIMARY = '#013358';
-const BG = '#f1f5f9';
+const PRIMARY = brand.colors.primary;
+const BG = brand.colors.infoSoft;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={{ marginBottom: 16 }}>
       <Text style={{
-        fontSize: 11, fontWeight: '700', color: '#94a3b8', letterSpacing: 1,
+        fontSize: 13, fontWeight: '700', color: brand.colors.gray, letterSpacing: 1,
         textTransform: 'uppercase', marginBottom: 8, marginLeft: 4,
       }}>
         {title}
       </Text>
       <View style={{
-        backgroundColor: '#fff', borderRadius: 12, overflow: 'hidden',
+        backgroundColor: brand.colors.white, borderRadius: 12, overflow: 'hidden',
         shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
       }}>
@@ -34,11 +35,11 @@ function Field({ label, value, last = false }: { label: string; value: string | 
   return (
     <View style={{
       paddingHorizontal: 16, paddingVertical: 13,
-      borderBottomWidth: last ? 0 : 1, borderBottomColor: '#f1f5f9',
+      borderBottomWidth: last ? 0 : 1, borderBottomColor: brand.colors.infoSoft,
     }}>
-      <Text style={{ fontSize: 11, color: '#94a3b8', marginBottom: 2 }}>{label}</Text>
+      <Text style={{ fontSize: 13, color: brand.colors.gray, marginBottom: 2 }}>{label}</Text>
       <Text style={{
-        fontSize: 14, color: display === '—' ? '#cbd5e1' : '#0f172a',
+        fontSize: 14, color: display === '—' ? brand.colors.lightGray : brand.colors.text,
         fontWeight: display === '—' ? '400' : '500',
       }}>
         {display}
@@ -60,7 +61,7 @@ export default function FarmCorrectionDetailScreen({ route, navigation }: { rout
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: BG }}>
         <ActivityIndicator size="large" color={PRIMARY} />
-        <Text style={{ color: '#64748b', marginTop: 12 }}>Loading farm record…</Text>
+        <Text style={{ color: brand.colors.darkGray, marginTop: 12 }}>Loading farm record…</Text>
       </View>
     );
   }
@@ -69,12 +70,12 @@ export default function FarmCorrectionDetailScreen({ route, navigation }: { rout
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: BG }}>
         <Ionicons name="warning-outline" size={48} color="#f87171" />
-        <Text style={{ color: '#ef4444', fontSize: 15, marginTop: 12, textAlign: 'center' }}>
+        <Text style={{ color: brand.colors.error, fontSize: 15, marginTop: 12, textAlign: 'center' }}>
           {farmError ?? 'Farm not found'}
         </Text>
-        <TouchableOpacity onPress={() => navigation.goBack()}
+        <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => navigation.goBack()}
           style={{ marginTop: 20, paddingHorizontal: 24, paddingVertical: 10, backgroundColor: PRIMARY, borderRadius: 8 }}>
-          <Text style={{ color: '#fff', fontWeight: '600' }}>Go Back</Text>
+          <Text style={{ color: brand.colors.white, fontWeight: '600' }}>Go Back</Text>
         </TouchableOpacity>
       </View>
     );
@@ -84,15 +85,15 @@ export default function FarmCorrectionDetailScreen({ route, navigation }: { rout
 
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
-      <StatusBar barStyle="light-content" backgroundColor={PRIMARY} />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
       {/* Header */}
-      <View style={{ backgroundColor: PRIMARY, paddingTop: 52, paddingBottom: 20, paddingHorizontal: 20 }}>
+      <View style={{ backgroundColor: PRIMARY, paddingTop: 16, paddingBottom: 20, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
-            <Ionicons name="arrow-back" size={22} color="#fff" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
+            <Ionicons name="arrow-back" size={22} color={brand.colors.white} />
           </TouchableOpacity>
-          <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700', flex: 1 }}>Farm Record</Text>
+          <Text style={{ color: brand.colors.white, fontSize: 18, fontWeight: '700', flex: 1 }}>Farm Record</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <View style={{
@@ -100,17 +101,17 @@ export default function FarmCorrectionDetailScreen({ route, navigation }: { rout
             backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center',
             marginRight: 14,
           }}>
-            <Ionicons name="leaf" size={26} color="#fff" />
+            <Ionicons name="leaf" size={26} color={brand.colors.white} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+            <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 16 }}>
               {farm.primaryCrop ?? 'Unspecified Crop'}
             </Text>
-            <Text style={{ color: '#93c5fd', fontSize: 12, marginTop: 2 }}>
+            <Text style={{ color: brand.colors.primaryLight, fontSize: 13, marginTop: 2 }}>
               {farm.farmState ?? '—'}{farm.farmLocalGovernment ? ` · ${farm.farmLocalGovernment}` : ''}
             </Text>
             {farm.farmSize != null && (
-              <Text style={{ color: '#bfdbfe', fontSize: 12, marginTop: 1 }}>
+              <Text style={{ color: '#bfdbfe', fontSize: 13, marginTop: 1 }}>
                 {farm.farmSize} ha
               </Text>
             )}
@@ -160,7 +161,7 @@ export default function FarmCorrectionDetailScreen({ route, navigation }: { rout
       </ScrollView>
 
       {/* Edit FAB */}
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         onPress={() => navigation.navigate('FarmEdit', { farmId: farm.id })}
         style={{
           position: 'absolute', bottom: 32, right: 24, backgroundColor: PRIMARY,
@@ -171,8 +172,8 @@ export default function FarmCorrectionDetailScreen({ route, navigation }: { rout
         }}
         activeOpacity={0.85}
       >
-        <Ionicons name="create-outline" size={18} color="#fff" style={{ marginRight: 6 }} />
-        <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>Edit Farm</Text>
+        <Ionicons name="create-outline" size={18} color={brand.colors.white} style={{ marginRight: 6 }} />
+        <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 14 }}>Edit Farm</Text>
       </TouchableOpacity>
     </View>
   );

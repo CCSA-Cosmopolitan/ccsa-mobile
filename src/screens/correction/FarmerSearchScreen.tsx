@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState } from 'react';
 import {
   View,
@@ -18,17 +19,17 @@ import WardSelect from '../../components/common/WardSelect';
 import PollingUnitSelect from '../../components/common/PollingUnitSelect';
 import type { CorrectionFarmerSummary } from '../../types/correction';
 
-const PRIMARY = '#013358';
-const CARD_BG = '#ffffff';
+const PRIMARY = brand.colors.primary;
+const CARD_BG = brand.colors.white;
 
 // ─── Status badge ─────────────────────────────────────────────────────────────
 
 function StatusBadge({ status }: { status: string }) {
   const colour =
     status === 'Verified'
-      ? { bg: '#dcfce7', text: '#166534' }
+      ? { bg: brand.colors.successSoft, text: '#166534' }
       : status === 'Rejected'
-      ? { bg: '#fee2e2', text: '#991b1b' }
+      ? { bg: brand.colors.errorSoft, text: '#991b1b' }
       : { bg: '#dbeafe', text: '#1e40af' };
   return (
     <View
@@ -40,7 +41,7 @@ function StatusBadge({ status }: { status: string }) {
         alignSelf: 'flex-start',
       }}
     >
-      <Text style={{ color: colour.text, fontSize: 11, fontWeight: '600' }}>
+      <Text style={{ color: colour.text, fontSize: 13, fontWeight: '600' }}>
         {status}
       </Text>
     </View>
@@ -62,7 +63,7 @@ function FarmerCard({
   const location = [item.lga, item.state].filter(Boolean).join(', ');
 
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button" hitSlop={12}
       onPress={onPress}
       activeOpacity={0.75}
       style={{
@@ -99,25 +100,25 @@ function FarmerCard({
       {/* Info */}
       <View style={{ flex: 1 }}>
         <Text
-          style={{ fontWeight: '700', fontSize: 15, color: '#0f172a', marginBottom: 2 }}
+          style={{ fontWeight: '700', fontSize: 15, color: brand.colors.text, marginBottom: 2 }}
           numberOfLines={1}
         >
           {name}
         </Text>
-        <Text style={{ fontSize: 12, color: '#64748b', marginBottom: 4 }} numberOfLines={1}>
+        <Text style={{ fontSize: 13, color: brand.colors.darkGray, marginBottom: 4 }} numberOfLines={1}>
           NIN: {item.nin} · {item.phone}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <StatusBadge status={item.status} />
           {location ? (
-            <Text style={{ fontSize: 11, color: '#94a3b8' }} numberOfLines={1}>
+            <Text style={{ fontSize: 13, color: brand.colors.gray }} numberOfLines={1}>
               {location}
             </Text>
           ) : null}
         </View>
       </View>
 
-      <Ionicons name="chevron-forward" size={16} color="#cbd5e1" style={{ marginLeft: 6 }} />
+      <Ionicons name="chevron-forward" size={16} color={brand.colors.lightGray} style={{ marginLeft: 6 }} />
     </TouchableOpacity>
   );
 }
@@ -141,21 +142,21 @@ function FilterPanel() {
           height: 44,
           marginBottom: 8,
           borderWidth: 1,
-          borderColor: '#e2e8f0',
+          borderColor: brand.colors.lightGray,
         }}
       >
-        <Ionicons name="search-outline" size={18} color="#94a3b8" style={{ marginRight: 8 }} />
+        <Ionicons name="search-outline" size={18} color={brand.colors.gray} style={{ marginRight: 8 }} />
         <TextInput
-          style={{ flex: 1, fontSize: 14, color: '#0f172a' }}
+          style={{ flex: 1, fontSize: 14, color: brand.colors.text }}
           placeholder="Search by name or phone…"
-          placeholderTextColor="#94a3b8"
+          placeholderTextColor={brand.colors.gray}
           value={filter.search}
           onChangeText={(v) => setFilter({ search: v })}
           returnKeyType="search"
         />
         {filter.search ? (
-          <TouchableOpacity onPress={() => setFilter({ search: '' })}>
-            <Ionicons name="close-circle" size={18} color="#94a3b8" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Clear search" onPress={() => setFilter({ search: '' })}>
+            <Ionicons name="close-circle" size={18} color={brand.colors.gray} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -174,21 +175,21 @@ function FilterPanel() {
               paddingHorizontal: 10,
               height: 44,
               borderWidth: 1,
-              borderColor: '#e2e8f0',
+              borderColor: brand.colors.lightGray,
             }}
           >
             <TextInput
-              style={{ flex: 1, fontSize: 13, color: '#0f172a' }}
+              style={{ flex: 1, fontSize: 13, color: brand.colors.text }}
               placeholder={field.toUpperCase()}
-              placeholderTextColor="#94a3b8"
+              placeholderTextColor={brand.colors.gray}
               value={filter[field]}
               onChangeText={(v) => setFilter({ [field]: v })}
               keyboardType="number-pad"
               autoCapitalize="none"
             />
             {filter[field] ? (
-              <TouchableOpacity onPress={() => setFilter({ [field]: '' })}>
-                <Ionicons name="close-circle" size={16} color="#94a3b8" />
+              <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Clear search" onPress={() => setFilter({ [field]: '' })}>
+                <Ionicons name="close-circle" size={16} color={brand.colors.gray} />
               </TouchableOpacity>
             ) : null}
           </View>
@@ -196,7 +197,7 @@ function FilterPanel() {
       </View>
 
       {/* Advanced toggle */}
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         onPress={() => setShowAdvanced((v) => !v)}
         style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}
         activeOpacity={0.7}
@@ -206,7 +207,7 @@ function FilterPanel() {
           size={14}
           color="#4f46e5"
         />
-        <Text style={{ fontSize: 12, color: '#4f46e5', fontWeight: '600', marginLeft: 4 }}>
+        <Text style={{ fontSize: 13, color: '#4f46e5', fontWeight: '600', marginLeft: 4 }}>
           {showAdvanced ? 'Hide location filters' : 'Filter by location'}
         </Text>
       </TouchableOpacity>
@@ -269,16 +270,16 @@ export default function FarmerSearchScreen({ navigation }: { navigation: any }) 
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: '#f1f5f9' }}
+      style={{ flex: 1, backgroundColor: brand.colors.infoSoft }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar barStyle="light-content" backgroundColor={PRIMARY} />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
       {/* Header */}
       <View
         style={{
           backgroundColor: PRIMARY,
-          paddingTop: 52,
+          paddingTop: 16,
           paddingBottom: 16,
           paddingHorizontal: 20,
           flexDirection: 'row',
@@ -287,18 +288,18 @@ export default function FarmerSearchScreen({ navigation }: { navigation: any }) 
         }}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
-            <Ionicons name="arrow-back" size={22} color="#fff" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
+            <Ionicons name="arrow-back" size={22} color={brand.colors.white} />
           </TouchableOpacity>
-          <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>
+          <Text style={{ color: brand.colors.white, fontSize: 18, fontWeight: '700' }}>
             Data Correction
           </Text>
         </View>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           onPress={() => navigation.navigate('AgentProfile')}
           style={{ padding: 4 }}
         >
-          <Ionicons name="person-circle-outline" size={26} color="#fff" />
+          <Ionicons name="person-circle-outline" size={26} color={brand.colors.white} />
         </TouchableOpacity>
       </View>
 
@@ -306,7 +307,7 @@ export default function FarmerSearchScreen({ navigation }: { navigation: any }) 
 
       {/* Search / Reset row */}
       <View style={{ flexDirection: 'row', paddingHorizontal: 16, gap: 8, marginBottom: 12 }}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           onPress={handleSearch}
           disabled={searching}
           style={{
@@ -321,27 +322,27 @@ export default function FarmerSearchScreen({ navigation }: { navigation: any }) 
           }}
         >
           {searching ? (
-            <ActivityIndicator color="#fff" size="small" />
+            <ActivityIndicator color={brand.colors.white} size="small" />
           ) : (
             <>
-              <Ionicons name="search" size={16} color="#fff" style={{ marginRight: 6 }} />
-              <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14 }}>Search</Text>
+              <Ionicons name="search" size={16} color={brand.colors.white} style={{ marginRight: 6 }} />
+              <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 14 }}>Search</Text>
             </>
           )}
         </TouchableOpacity>
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           onPress={resetFilter}
           style={{
             width: 44,
             height: 44,
-            backgroundColor: '#e2e8f0',
+            backgroundColor: brand.colors.lightGray,
             borderRadius: 10,
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <Ionicons name="refresh" size={18} color="#475569" />
+          <Ionicons name="refresh" size={18} color={brand.colors.darkGray} />
         </TouchableOpacity>
       </View>
 
@@ -349,7 +350,7 @@ export default function FarmerSearchScreen({ navigation }: { navigation: any }) 
       {searchError ? (
         <View style={{ alignItems: 'center', paddingTop: 40, paddingHorizontal: 32 }}>
           <Ionicons name="warning-outline" size={40} color="#f87171" />
-          <Text style={{ color: '#ef4444', fontSize: 14, marginTop: 10, textAlign: 'center' }}>
+          <Text style={{ color: brand.colors.error, fontSize: 14, marginTop: 10, textAlign: 'center' }}>
             {searchError}
           </Text>
         </View>
@@ -371,15 +372,15 @@ export default function FarmerSearchScreen({ navigation }: { navigation: any }) 
           ListEmptyComponent={
             hasSearched && !searching ? (
               <View style={{ alignItems: 'center', paddingTop: 60 }}>
-                <Ionicons name="people-outline" size={48} color="#cbd5e1" />
-                <Text style={{ color: '#94a3b8', fontSize: 14, marginTop: 12 }}>
+                <Ionicons name="people-outline" size={48} color={brand.colors.lightGray} />
+                <Text style={{ color: brand.colors.gray, fontSize: 14, marginTop: 12 }}>
                   No farmers found
                 </Text>
               </View>
             ) : !hasSearched ? (
               <View style={{ alignItems: 'center', paddingTop: 60 }}>
-                <Ionicons name="search-outline" size={48} color="#cbd5e1" />
-                <Text style={{ color: '#94a3b8', fontSize: 14, marginTop: 12, textAlign: 'center' }}>
+                <Ionicons name="search-outline" size={48} color={brand.colors.lightGray} />
+                <Text style={{ color: brand.colors.gray, fontSize: 14, marginTop: 12, textAlign: 'center' }}>
                   Set filters above and tap Search
                 </Text>
               </View>
@@ -391,7 +392,7 @@ export default function FarmerSearchScreen({ navigation }: { navigation: any }) 
       {/* Result count */}
       {pagination && results.length > 0 && (
         <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
-          <Text style={{ fontSize: 12, color: '#94a3b8' }}>
+          <Text style={{ fontSize: 13, color: brand.colors.gray }}>
             Showing {results.length} of {pagination.total} farmers
           </Text>
         </View>

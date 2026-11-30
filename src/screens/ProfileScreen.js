@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React from 'react';
 import {
   View,
@@ -104,7 +105,7 @@ const ProfileScreen = ({ navigation }) => {
           </View>
         </View>
         
-        <TouchableOpacity style={styles.editButton} onPress={handleEditProfile}>
+        <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.editButton} onPress={handleEditProfile}>
           <Ionicons name="create-outline" size={20} color="#007bff" />
           <Text style={styles.editButtonText}>Edit Profile</Text>
         </TouchableOpacity>
@@ -159,7 +160,7 @@ const ProfileScreen = ({ navigation }) => {
 
       {/* Sign Out Button */}
       <View style={styles.signOutSection}>
-        <TouchableOpacity style={styles.signOutButton} onPress={handleSignOut}>
+        <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Sign out" style={styles.signOutButton} onPress={handleSignOut}>
           <Ionicons name="log-out-outline" size={24} color="#dc3545" />
           <Text style={styles.signOutText}>Sign Out</Text>
         </TouchableOpacity>
@@ -169,7 +170,7 @@ const ProfileScreen = ({ navigation }) => {
 };
 
 const MenuOption = ({ icon, title, subtitle, onPress }) => (
-  <TouchableOpacity style={styles.menuOption} onPress={onPress}>
+  <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.menuOption} onPress={onPress}>
     <View style={styles.menuIcon}>
       <Ionicons name={icon} size={24} color="#666" />
     </View>
@@ -198,7 +199,7 @@ const styles = StyleSheet.create({
     color: '#666',
   },
   header: {
-    backgroundColor: '#fff',
+    backgroundColor: brand.colors.white,
     padding: 20,
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
@@ -220,7 +221,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#fff',
+    color: brand.colors.white,
   },
   userInfo: {
     flex: 1,
@@ -272,7 +273,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   menuSection: {
-    backgroundColor: '#fff',
+    backgroundColor: brand.colors.white,
     marginHorizontal: 20,
     borderRadius: 8,
     overflow: 'hidden',
@@ -318,7 +319,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#fff',
+    backgroundColor: brand.colors.white,
     paddingVertical: 16,
     borderRadius: 8,
     borderWidth: 1,

@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -54,9 +55,9 @@ export default function HouseholdDetailsScreen({ route, navigation }: { route: a
   if (!currentRecord) {
     return (
       <View style={styles.center}>
-        <Ionicons name="alert-circle-outline" size={48} color="#9ca3af" />
+        <Ionicons name="alert-circle-outline" size={48} color={brand.colors.gray} />
         <Text style={styles.notFoundText}>Household record not found</Text>
-        <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
+        <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.backBtn} onPress={() => navigation.goBack()}>
           <Text style={styles.backBtnText}>Return</Text>
         </TouchableOpacity>
       </View>
@@ -153,7 +154,7 @@ export default function HouseholdDetailsScreen({ route, navigation }: { route: a
             <Ionicons
               name={isSynced ? 'checkmark-circle' : 'time-outline'}
               size={14}
-              color={isSynced ? '#059669' : '#d97706'}
+              color={isSynced ? brand.colors.success : brand.colors.warning}
             />
             <Text style={[styles.badgeText, isSynced ? styles.badgeTextSynced : styles.badgeTextPending]}>
               {isSynced ? 'Synced to Cloud' : 'Offline Pending'}
@@ -162,7 +163,7 @@ export default function HouseholdDetailsScreen({ route, navigation }: { route: a
 
           {currentRecord.headNinVerified && (
             <View style={styles.verifiedBadge}>
-              <Ionicons name="shield-checkmark" size={14} color="#013358" />
+              <Ionicons name="shield-checkmark" size={14} color={brand.colors.primary} />
               <Text style={styles.verifiedBadgeText}>NIMC Verified</Text>
             </View>
           )}
@@ -170,22 +171,22 @@ export default function HouseholdDetailsScreen({ route, navigation }: { route: a
 
         {/* Action Buttons */}
         <View style={styles.actionButtons}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.actionBtnPrimary}
             onPress={() => navigation.navigate('HouseholdSlip', { household: currentRecord })}
           >
-            <Ionicons name="document-text-outline" size={18} color="#ffffff" style={{ marginRight: 6 }} />
+            <Ionicons name="document-text-outline" size={18} color={brand.colors.white} style={{ marginRight: 6 }} />
             <Text style={styles.actionBtnPrimaryText}>Dwelling Slip</Text>
           </TouchableOpacity>
 
           {currentRecord.latitude && currentRecord.longitude ? (
-            <TouchableOpacity style={styles.actionBtnSecondary} onPress={handleOpenMap}>
-              <Ionicons name="navigate-outline" size={18} color="#013358" style={{ marginRight: 6 }} />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.actionBtnSecondary} onPress={handleOpenMap}>
+              <Ionicons name="navigate-outline" size={18} color={brand.colors.primary} style={{ marginRight: 6 }} />
               <Text style={styles.actionBtnSecondaryText}>View GPS</Text>
             </TouchableOpacity>
           ) : !isSynced ? (
-            <TouchableOpacity style={styles.actionBtnSecondary} onPress={handleSyncThis} disabled={syncing}>
-              <Ionicons name="cloud-upload-outline" size={18} color="#013358" style={{ marginRight: 6 }} />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.actionBtnSecondary} onPress={handleSyncThis} disabled={syncing}>
+              <Ionicons name="cloud-upload-outline" size={18} color={brand.colors.primary} style={{ marginRight: 6 }} />
               <Text style={styles.actionBtnSecondaryText}>{syncing ? 'Syncing...' : 'Sync Now'}</Text>
             </TouchableOpacity>
           ) : null}
@@ -358,15 +359,15 @@ export default function HouseholdDetailsScreen({ route, navigation }: { route: a
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
   },
   header: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     paddingHorizontal: 24,
     paddingTop: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: brand.colors.lightGray,
   },
   profileSection: {
     flexDirection: 'row',
@@ -376,7 +377,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 16,
@@ -387,12 +388,12 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     marginRight: 16,
     borderWidth: 2,
-    borderColor: '#013358',
+    borderColor: brand.colors.primary,
   },
   avatarText: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#ffffff',
+    color: brand.colors.white,
   },
   nameSection: {
     flex: 1,
@@ -400,18 +401,18 @@ const styles = StyleSheet.create({
   houseNumberText: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#013358',
+    color: brand.colors.primary,
     letterSpacing: 0.5,
   },
   fullName: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 2,
   },
   subText: {
     fontSize: 13,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 2,
   },
   pillsRow: {
@@ -428,13 +429,13 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   badgeSynced: {
-    backgroundColor: '#d1fae5',
+    backgroundColor: brand.colors.successSoft,
   },
   badgePending: {
-    backgroundColor: '#fef3c7',
+    backgroundColor: brand.colors.warningSoft,
   },
   badgeText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
   },
   badgeTextSynced: {
@@ -446,14 +447,14 @@ const styles = StyleSheet.create({
   verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#e0f2fe',
+    backgroundColor: brand.colors.infoSoft,
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 8,
     gap: 4,
   },
   verifiedBadgeText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '700',
     color: '#0369a1',
   },
@@ -467,12 +468,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     borderRadius: 8,
   },
   actionBtnPrimaryText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -481,14 +482,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f1f5f9',
+    backgroundColor: brand.colors.infoSoft,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
+    borderColor: brand.colors.lightGray,
     paddingVertical: 12,
     borderRadius: 8,
   },
   actionBtnSecondaryText: {
-    color: '#013358',
+    color: brand.colors.primary,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -502,7 +503,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 10,
   },
   frontPhoto: {
@@ -510,14 +511,14 @@ const styles = StyleSheet.create({
     height: 190,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-    backgroundColor: '#f1f5f9',
+    borderColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.infoSoft,
   },
   infoCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: brand.colors.lightGray,
     paddingHorizontal: 16,
   },
   infoRow: {
@@ -530,18 +531,18 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     flex: 1,
   },
   infoValue: {
     fontSize: 14,
-    color: '#111827',
+    color: brand.colors.text,
     fontWeight: '600',
     flex: 1.2,
     textAlign: 'right',
   },
   infoValueHighlight: {
-    color: '#013358',
+    color: brand.colors.primary,
     fontWeight: '700',
   },
   center: {
@@ -549,22 +550,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
   },
   notFoundText: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 12,
     marginBottom: 16,
   },
   backBtn: {
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 8,
   },
   backBtnText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },

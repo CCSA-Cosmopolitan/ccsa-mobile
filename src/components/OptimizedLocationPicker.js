@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -288,7 +289,7 @@ const LocationPicker = ({
 
       {/* Reset Button */}
       {(selectedState || selectedLGA || selectedWard || selectedPollingUnit) && (
-        <TouchableOpacity style={styles.resetButton} onPress={resetLocation}>
+        <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.resetButton} onPress={resetLocation}>
           <Text style={styles.resetButtonText}>Reset Location</Text>
         </TouchableOpacity>
       )}
@@ -324,7 +325,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#666',
   },
   pickerContainer: {
@@ -343,7 +344,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#E1E1E1',
     borderRadius: 8,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: brand.colors.white,
     position: 'relative',
   },
   disabled: {
@@ -368,7 +369,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   resetButtonText: {
-    color: '#FFFFFF',
+    color: brand.colors.white,
     fontWeight: '600',
     fontSize: 16,
   },

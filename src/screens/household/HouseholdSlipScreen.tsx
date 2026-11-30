@@ -1,17 +1,7 @@
+import brand from '../../theme/brand';
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  ScrollView,
-  Alert,
-  ActivityIndicator,
-  Image,
-  Linking,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Alert, ActivityIndicator, Image, Linking } from 'react-native';
+import { SafeAreaView } from '../../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
 import * as Print from 'expo-print';
@@ -461,7 +451,7 @@ export default function HouseholdSlipScreen({ route, navigation }: { route: any;
                 <tbody>
                   <tr>
                     <td class="cell-label">Primary Electricity Source</td>
-                    <td class="cell-val">${household.primaryEnergySource || 'Grid / Standalone Solar / None'}</td>
+                    <td class="cell-val">${household.primaryEnergySource || 'Not recorded'}</td>
                   </tr>
                   <tr>
                     <td class="cell-label">Primary Water Source</td>
@@ -532,19 +522,19 @@ export default function HouseholdSlipScreen({ route, navigation }: { route: any;
         {/* Lookup Bar */}
         <View style={styles.searchBar}>
           <View style={styles.searchInputWrap}>
-            <Ionicons name="search" size={20} color="#9ca3af" style={{ marginRight: 8 }} />
+            <Ionicons name="search" size={20} color={brand.colors.gray} style={{ marginRight: 8 }} />
             <TextInput
               style={styles.searchInput}
               placeholder="Enter House Code or Head NIN..."
-              placeholderTextColor="#9ca3af"
+              placeholderTextColor={brand.colors.gray}
               value={query}
               onChangeText={setQuery}
               onSubmitEditing={handleLookup}
             />
           </View>
-          <TouchableOpacity style={styles.searchBtn} onPress={handleLookup} disabled={loading}>
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.searchBtn} onPress={handleLookup} disabled={loading}>
             {loading ? (
-              <ActivityIndicator size="small" color="#ffffff" />
+              <ActivityIndicator size="small" color={brand.colors.white} />
             ) : (
               <Text style={styles.searchBtnText}>Lookup</Text>
             )}
@@ -580,26 +570,26 @@ export default function HouseholdSlipScreen({ route, navigation }: { route: any;
                 <QRCode
                   value={verifyUrl}
                   size={100}
-                  color="#081B33"
+                  color={brand.colors.text}
                   getRef={(c) => (qrSvgRef.current = c)}
                 />
               </View>
 
               <View style={styles.qrDetails}>
                 <Text style={styles.qrHeadName}>{fullName}</Text>
-                <Text style={styles.qrNinText}>NIN: {household.headNin || 'Verified'}</Text>
+                <Text style={styles.qrNinText}>NIN: {household.headNin || 'Not recorded'}</Text>
                 <Text style={styles.qrLocationText}>
                   {[household.ward, household.lga, household.state].filter(Boolean).join(', ')}
                 </Text>
                 <View style={styles.verifiedTag}>
-                  <Ionicons name="shield-checkmark" size={14} color="#059669" />
-                  <Text style={styles.verifiedTagText}>Registry Verified</Text>
+                  <Ionicons name="shield-checkmark" size={14} color={brand.colors.success} />
+                  <Text style={styles.verifiedTagText}>{household.status === 'synced' ? 'Recorded in registry' : 'Saved on device'}</Text>
                 </View>
               </View>
             </View>
 
             {/* Public URL Notice */}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.verifyUrlBox}
               onPress={() => Linking.openURL(verifyUrl)}
               activeOpacity={0.7}
@@ -619,7 +609,7 @@ export default function HouseholdSlipScreen({ route, navigation }: { route: any;
                   <Text style={styles.itemValue}>{household.headPhone || 'N/A'}</Text>
                   <View
                     style={{
-                      backgroundColor: household.headPhoneVerified ? '#dcfce7' : '#fef3c7',
+                      backgroundColor: household.headPhoneVerified ? brand.colors.successSoft : brand.colors.warningSoft,
                       paddingHorizontal: 6,
                       paddingVertical: 2,
                       borderRadius: 4,
@@ -627,9 +617,9 @@ export default function HouseholdSlipScreen({ route, navigation }: { route: any;
                   >
                     <Text
                       style={{
-                        fontSize: 10,
+                        fontSize: 13,
                         fontWeight: '700',
-                        color: household.headPhoneVerified ? '#15803d' : '#b45309',
+                        color: household.headPhoneVerified ? brand.colors.success : brand.colors.warning,
                       }}
                     >
                       {household.headPhoneVerified ? 'Validated' : 'Not Validated'}
@@ -648,7 +638,7 @@ export default function HouseholdSlipScreen({ route, navigation }: { route: any;
                     {[household.ward, household.lga, household.state].filter(Boolean).join(', ')}
                   </Text>
                   {household.gpsAddress ? (
-                    <Text style={{ fontSize: 11, color: '#6b7280', textAlign: 'right', marginTop: 2 }}>
+                    <Text style={{ fontSize: 13, color: brand.colors.darkGray, textAlign: 'right', marginTop: 2 }}>
                       GPS: {household.gpsAddress}
                     </Text>
                   ) : null}
@@ -711,30 +701,30 @@ export default function HouseholdSlipScreen({ route, navigation }: { route: any;
 
             {/* Action Buttons */}
             <View style={styles.slipActions}>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 style={styles.printBtn}
                 onPress={handleGeneratePDF}
                 disabled={generating}
               >
                 {generating ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
+                  <ActivityIndicator size="small" color={brand.colors.white} />
                 ) : (
                   <>
-                    <Ionicons name="share-outline" size={18} color="#ffffff" style={{ marginRight: 6 }} />
+                    <Ionicons name="share-outline" size={18} color={brand.colors.white} style={{ marginRight: 6 }} />
                     <Text style={styles.printBtnText}>Generate / Share PDF Slip</Text>
                   </>
                 )}
               </TouchableOpacity>
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 style={styles.onlineVerifyBtn}
                 onPress={() => Linking.openURL(verifyUrl)}
               >
-                <Ionicons name="shield-checkmark-outline" size={16} color="#013358" style={{ marginRight: 6 }} />
+                <Ionicons name="shield-checkmark-outline" size={16} color={brand.colors.primary} style={{ marginRight: 6 }} />
                 <Text style={styles.onlineVerifyBtnText}>Open Public Verification URL</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 style={styles.detailsBtn}
                 onPress={() => navigation.navigate('HouseholdDetails', { household })}
               >
@@ -744,12 +734,12 @@ export default function HouseholdSlipScreen({ route, navigation }: { route: any;
           </View>
         ) : (
           <View style={styles.emptyWrap}>
-            <Ionicons name="document-text-outline" size={68} color="#cbd5e1" />
+            <Ionicons name="document-text-outline" size={68} color={brand.colors.lightGray} />
             <Text style={styles.emptyTitle}>No Dwelling Selected</Text>
             <Text style={styles.emptyDesc}>
               Enter a House Code or Head of Household NIN above, or choose a dwelling from the &quot;View Households&quot; tab.
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.browseBtn}
               onPress={() => navigation.navigate('HouseholdList')}
             >
@@ -765,24 +755,24 @@ export default function HouseholdSlipScreen({ route, navigation }: { route: any;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
   },
   header: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e2e8f0',
+    borderBottomColor: brand.colors.lightGray,
   },
   title: {
     fontSize: 22,
     fontWeight: '800',
-    color: '#081B33',
+    color: brand.colors.text,
   },
   subtitle: {
     fontSize: 13,
-    color: '#64748b',
+    color: brand.colors.darkGray,
     marginTop: 4,
   },
   content: {
@@ -798,9 +788,9 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
     paddingHorizontal: 14,
     height: 48,
@@ -808,25 +798,25 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: '#1e293b',
+    color: brand.colors.text,
   },
   searchBtn: {
-    backgroundColor: '#081B33',
+    backgroundColor: brand.colors.text,
     paddingHorizontal: 18,
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   searchBtnText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '700',
   },
   slipCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     borderWidth: 2,
-    borderColor: '#081B33',
+    borderColor: brand.colors.text,
     padding: 20,
     marginBottom: 24,
     shadowColor: '#000',
@@ -838,7 +828,7 @@ const styles = StyleSheet.create({
   slipHeader: {
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: '#e2e8f0',
+    borderBottomColor: brand.colors.lightGray,
     paddingBottom: 14,
     marginBottom: 16,
   },
@@ -850,7 +840,7 @@ const styles = StyleSheet.create({
   emblemText: {
     fontSize: 13,
     fontWeight: '900',
-    color: '#081B33',
+    color: brand.colors.text,
     letterSpacing: 0.8,
     textAlign: 'center',
   },
@@ -862,9 +852,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   initiativeText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '800',
-    color: '#b45309',
+    color: brand.colors.warning,
     letterSpacing: 0.8,
     marginTop: 2,
     textAlign: 'center',
@@ -879,29 +869,29 @@ const styles = StyleSheet.create({
   slipTitle: {
     fontSize: 17,
     fontWeight: '800',
-    color: '#081B33',
+    color: brand.colors.text,
     marginTop: 2,
     textTransform: 'uppercase',
   },
   slipSub: {
-    fontSize: 11,
-    color: '#64748b',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     marginTop: 2,
     fontWeight: '600',
   },
   houseCodeBox: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
     borderWidth: 1.5,
-    borderColor: '#081B33',
+    borderColor: brand.colors.text,
     borderRadius: 10,
     padding: 12,
     alignItems: 'center',
     marginBottom: 16,
   },
   houseCodeLabel: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '800',
-    color: '#64748b',
+    color: brand.colors.darkGray,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
   },
@@ -909,7 +899,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Courier New',
     fontSize: 21,
     fontWeight: '900',
-    color: '#081B33',
+    color: brand.colors.text,
     letterSpacing: 1,
     marginTop: 3,
   },
@@ -919,14 +909,14 @@ const styles = StyleSheet.create({
     gap: 16,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: brand.colors.infoSoft,
   },
   qrBox: {
     padding: 6,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 8,
     borderWidth: 1.5,
-    borderColor: '#081B33',
+    borderColor: brand.colors.text,
   },
   qrDetails: {
     flex: 1,
@@ -934,17 +924,17 @@ const styles = StyleSheet.create({
   qrHeadName: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#0f172a',
+    color: brand.colors.text,
   },
   qrNinText: {
     fontSize: 13,
-    color: '#475569',
+    color: brand.colors.darkGray,
     marginTop: 2,
     fontWeight: '600',
   },
   qrLocationText: {
-    fontSize: 12,
-    color: '#64748b',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     marginTop: 2,
   },
   verifiedTag: {
@@ -952,7 +942,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     marginTop: 6,
-    backgroundColor: '#ecfdf5',
+    backgroundColor: brand.colors.successSoft,
     alignSelf: 'flex-start',
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -961,9 +951,9 @@ const styles = StyleSheet.create({
     borderColor: '#a7f3d0',
   },
   verifiedTagText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '800',
-    color: '#059669',
+    color: brand.colors.success,
   },
   verifyUrlBox: {
     flexDirection: 'row',
@@ -981,7 +971,7 @@ const styles = StyleSheet.create({
   verifyUrlText: {
     flex: 1,
     fontFamily: 'Courier New',
-    fontSize: 10.5,
+    fontSize: 13,
     fontWeight: '700',
     color: '#0369a1',
   },
@@ -993,17 +983,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: brand.colors.infoSoft,
   },
   itemLabel: {
     fontSize: 13,
-    color: '#64748b',
+    color: brand.colors.darkGray,
     fontWeight: '600',
   },
   itemValue: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#0f172a',
+    color: brand.colors.text,
   },
   slipActions: {
     gap: 10,
@@ -1013,17 +1003,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#081B33',
+    backgroundColor: brand.colors.text,
     paddingVertical: 14,
     borderRadius: 10,
-    shadowColor: '#081B33',
+    shadowColor: brand.colors.text,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
     elevation: 2,
   },
   printBtnText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -1038,7 +1028,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   onlineVerifyBtnText: {
-    color: '#081B33',
+    color: brand.colors.text,
     fontSize: 13.5,
     fontWeight: '700',
   },
@@ -1047,10 +1037,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingVertical: 12,
     borderRadius: 10,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: brand.colors.infoSoft,
   },
   detailsBtnText: {
-    color: '#475569',
+    color: brand.colors.darkGray,
     fontSize: 13.5,
     fontWeight: '700',
   },
@@ -1063,25 +1053,25 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#374151',
+    color: brand.colors.text,
     marginTop: 16,
   },
   emptyDesc: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     lineHeight: 20,
     marginTop: 6,
     marginBottom: 20,
   },
   browseBtn: {
-    backgroundColor: '#081B33',
+    backgroundColor: brand.colors.text,
     paddingHorizontal: 18,
     paddingVertical: 12,
     borderRadius: 8,
   },
   browseBtnText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },

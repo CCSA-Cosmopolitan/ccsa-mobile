@@ -1,3 +1,8 @@
+import { SafeAreaView } from '../../components/ui/SafeArea';
+import { Button } from '../../components/ui/kit';
+import { useFormDraft } from '../../hooks/useFormDraft';
+import DraftBanner from '../../components/ui/DraftBanner';
+import brand from '../../theme/brand';
 import React, { useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
@@ -21,12 +26,12 @@ function TextQuestion({
   return (
     <TextInput
       style={{
-        backgroundColor: '#f8fafc', borderWidth: 1, borderColor: '#e2e8f0',
-        borderRadius: 10, padding: 12, fontSize: 14, color: '#1e293b', minHeight: 80,
+        backgroundColor: brand.colors.offWhite, borderWidth: 1, borderColor: brand.colors.lightGray,
+        borderRadius: 10, padding: 12, fontSize: 14, color: brand.colors.text, minHeight: 80,
         textAlignVertical: 'top',
       }}
       placeholder="Type your answer…"
-      placeholderTextColor="#94a3b8"
+      placeholderTextColor={brand.colors.gray}
       multiline
       value={value}
       onChangeText={onChange}
@@ -46,11 +51,11 @@ function NumberQuestion({
   return (
     <TextInput
       style={{
-        backgroundColor: '#f8fafc', borderWidth: 1, borderColor: '#e2e8f0',
-        borderRadius: 10, padding: 12, fontSize: 14, color: '#1e293b',
+        backgroundColor: brand.colors.offWhite, borderWidth: 1, borderColor: brand.colors.lightGray,
+        borderRadius: 10, padding: 12, fontSize: 14, color: brand.colors.text,
       }}
       placeholder="Enter a number…"
-      placeholderTextColor="#94a3b8"
+      placeholderTextColor={brand.colors.gray}
       keyboardType="numeric"
       value={value}
       onChangeText={onChange}
@@ -86,20 +91,20 @@ function DateQuestion({ value, onChange }: { value: string; onChange: (v: string
   const Picker = ({ items, selected, onSelect }: { items: (number | string)[]; selected: number; onSelect: (v: number) => void }) => (
     <Modal transparent animationType="slide" visible>
       <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' }}>
-        <View style={{ backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: 380 }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#f1f5f9' }}>
-            <TouchableOpacity onPress={() => setPicking(null)}><Text style={{ color: '#64748b', fontWeight: '600' }}>Cancel</Text></TouchableOpacity>
-            <TouchableOpacity onPress={() => setPicking(null)}><Text style={{ color: '#013358', fontWeight: '700' }}>Done</Text></TouchableOpacity>
+        <View style={{ backgroundColor: brand.colors.white, borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: 380 }}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: brand.colors.infoSoft }}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => setPicking(null)}><Text style={{ color: brand.colors.darkGray, fontWeight: '600' }}>Cancel</Text></TouchableOpacity>
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => setPicking(null)}><Text style={{ color: brand.colors.primary, fontWeight: '700' }}>Done</Text></TouchableOpacity>
           </View>
           <FlatList
             data={items}
             keyExtractor={(i) => String(i)}
             renderItem={({ item }) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 onPress={() => { onSelect(typeof item === 'string' ? months.indexOf(item as string) + 1 : item as number); setPicking(null); }}
-                style={{ paddingHorizontal: 24, paddingVertical: 14, backgroundColor: (typeof item === 'string' ? months.indexOf(item as string) + 1 : item) === selected ? '#eff6ff' : '#fff' }}
+                style={{ paddingHorizontal: 24, paddingVertical: 14, backgroundColor: (typeof item === 'string' ? months.indexOf(item as string) + 1 : item) === selected ? brand.colors.infoSoft : brand.colors.white }}
               >
-                <Text style={{ fontSize: 15, color: (typeof item === 'string' ? months.indexOf(item as string) + 1 : item) === selected ? '#013358' : '#0f172a', fontWeight: (typeof item === 'string' ? months.indexOf(item as string) + 1 : item) === selected ? '700' : '400' }}>
+                <Text style={{ fontSize: 15, color: (typeof item === 'string' ? months.indexOf(item as string) + 1 : item) === selected ? brand.colors.primary : brand.colors.text, fontWeight: (typeof item === 'string' ? months.indexOf(item as string) + 1 : item) === selected ? '700' : '400' }}>
                   {item}
                 </Text>
               </TouchableOpacity>
@@ -111,11 +116,11 @@ function DateQuestion({ value, onChange }: { value: string; onChange: (v: string
   );
 
   const DisplayBtn = ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button" hitSlop={12}
       onPress={onPress}
-      style={{ flex: 1, backgroundColor: '#f8fafc', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 10, paddingVertical: 13, alignItems: 'center' }}
+      style={{ flex: 1, backgroundColor: brand.colors.offWhite, borderWidth: 1, borderColor: brand.colors.lightGray, borderRadius: 10, paddingVertical: 13, alignItems: 'center' }}
     >
-      <Text style={{ fontSize: 14, color: '#0f172a', fontWeight: '600' }}>{label}</Text>
+      <Text style={{ fontSize: 14, color: brand.colors.text, fontWeight: '600' }}>{label}</Text>
     </TouchableOpacity>
   );
 
@@ -127,9 +132,9 @@ function DateQuestion({ value, onChange }: { value: string; onChange: (v: string
         <DisplayBtn label={String(year)} onPress={() => setPicking('year')} />
       </View>
       {value ? (
-        <Text style={{ fontSize: 11, color: '#94a3b8', marginTop: 6 }}>Selected: {value}</Text>
+        <Text style={{ fontSize: 13, color: brand.colors.gray, marginTop: 6 }}>Selected: {value}</Text>
       ) : (
-        <Text style={{ fontSize: 11, color: '#94a3b8', marginTop: 6 }}>Tap Day / Month / Year to select</Text>
+        <Text style={{ fontSize: 13, color: brand.colors.gray, marginTop: 6 }}>Tap Day / Month / Year to select</Text>
       )}
       {picking === 'day'   && <Picker items={days}   selected={day}   onSelect={(v) => { setDay(v);   emit(year, month, v); }} />}
       {picking === 'month' && <Picker items={months} selected={month} onSelect={(v) => { setMonth(v); emit(year, v, day); }} />}
@@ -149,17 +154,17 @@ function YesNoQuestion({
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
       {['Yes', 'No'].map((opt) => (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           key={opt}
           onPress={() => onChange(opt)}
           style={{
             flex: 1, paddingVertical: 14, borderRadius: 12, alignItems: 'center',
             borderWidth: 2,
-            borderColor: value === opt ? '#013358' : '#e2e8f0',
-            backgroundColor: value === opt ? '#013358' : '#fff',
+            borderColor: value === opt ? brand.colors.primary : brand.colors.lightGray,
+            backgroundColor: value === opt ? brand.colors.primary : brand.colors.white,
           }}
         >
-          <Text style={{ fontWeight: '700', color: value === opt ? '#fff' : '#94a3b8' }}>
+          <Text style={{ fontWeight: '700', color: value === opt ? brand.colors.white : brand.colors.gray }}>
             {opt}
           </Text>
         </TouchableOpacity>
@@ -184,15 +189,15 @@ function ChoiceQuestion({
       {question.options.map((opt) => {
         const selected = selectedIds.includes(opt.id);
         return (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             key={opt.id}
             onPress={() => onToggle(opt.id)}
             activeOpacity={0.8}
             style={{
               flexDirection: 'row', alignItems: 'center', padding: 14,
               borderRadius: 12, borderWidth: 2,
-              borderColor: selected ? '#013358' : '#e2e8f0',
-              backgroundColor: selected ? '#eff6ff' : '#fff',
+              borderColor: selected ? brand.colors.primary : brand.colors.lightGray,
+              backgroundColor: selected ? brand.colors.infoSoft : brand.colors.white,
             }}
           >
             <View
@@ -200,14 +205,14 @@ function ChoiceQuestion({
                 width: 20, height: 20,
                 borderRadius: multi ? 4 : 10,
                 borderWidth: 2,
-                borderColor: selected ? '#013358' : '#cbd5e1',
-                backgroundColor: selected ? '#013358' : 'transparent',
+                borderColor: selected ? brand.colors.primary : brand.colors.lightGray,
+                backgroundColor: selected ? brand.colors.primary : 'transparent',
                 marginRight: 12, alignItems: 'center', justifyContent: 'center',
               }}
             >
-              {selected && <Ionicons name="checkmark" size={12} color="#fff" />}
+              {selected && <Ionicons name="checkmark" size={12} color={brand.colors.white} />}
             </View>
-            <Text style={{ fontSize: 14, color: '#1e293b', flex: 1 }}>{opt.optionText}</Text>
+            <Text style={{ fontSize: 14, color: brand.colors.text, flex: 1 }}>{opt.optionText}</Text>
           </TouchableOpacity>
         );
       })}
@@ -220,13 +225,18 @@ function ChoiceQuestion({
 export default function QuestionnaireScreen({ navigation }: { navigation: any }) {
   const { selectedSurvey, selectedFarmer, answers, setAnswer } = useSurveyStore();
   const [currentIndex, setCurrentIndex] = useState(0);
+  const draftName = selectedSurvey && selectedFarmer ? 'survey-' + selectedSurvey.id + '-' + selectedFarmer.id : '';
+  const formDraft = useFormDraft(draftName, answers, (saved: any) => {
+    selectedSurvey?.questions.forEach(question => { if (saved[question.id]) setAnswer(question.id, saved[question.id]); });
+    setCurrentIndex(0);
+  });
 
   if (!selectedSurvey || !selectedFarmer) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-        <Text style={{ color: '#64748b' }}>Session expired. Please go back.</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('SurveyList')}>
-          <Text style={{ color: '#013358', marginTop: 12, fontWeight: '600' }}>Back to surveys</Text>
+        <Text style={{ color: brand.colors.darkGray }}>Session expired. Please go back.</Text>
+        <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => navigation.navigate('SurveyList')}>
+          <Text style={{ color: brand.colors.primary, marginTop: 12, fontWeight: '600' }}>Back to surveys</Text>
         </TouchableOpacity>
       </View>
     );
@@ -238,9 +248,9 @@ export default function QuestionnaireScreen({ navigation }: { navigation: any })
   if (!questions.length || !question) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-        <Text style={{ color: '#64748b' }}>This survey has no questions.</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('SurveyList')}>
-          <Text style={{ color: '#013358', marginTop: 12, fontWeight: '600' }}>Back to surveys</Text>
+        <Text style={{ color: brand.colors.darkGray }}>This survey has no questions.</Text>
+        <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => navigation.navigate('SurveyList')}>
+          <Text style={{ color: brand.colors.primary, marginTop: 12, fontWeight: '600' }}>Back to surveys</Text>
         </TouchableOpacity>
       </View>
     );
@@ -291,10 +301,12 @@ export default function QuestionnaireScreen({ navigation }: { navigation: any })
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#f1f5f9' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: brand.colors.infoSoft }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 8 }}><Button title="Back to surveys" variant="secondary" icon="arrow-back-outline" onPress={() => navigation.navigate('SurveyList')} /></View>
+      <DraftBanner draft={formDraft} />
       {/* Progress bar */}
       <View style={{ backgroundColor: '#dbeafe', height: 4 }}>
-        <View style={{ height: 4, backgroundColor: '#013358', width: `${progress}%` }} />
+        <View style={{ height: 4, backgroundColor: brand.colors.primary, width: `${progress}%` }} />
       </View>
 
       {/* Question counter */}
@@ -304,12 +316,12 @@ export default function QuestionnaireScreen({ navigation }: { navigation: any })
           flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
         }}
       >
-        <Text style={{ fontSize: 12, color: '#94a3b8' }}>
+        <Text style={{ fontSize: 13, color: brand.colors.gray }}>
           Question {currentIndex + 1} of {total}
         </Text>
         {question.isRequired && (
-          <View style={{ backgroundColor: '#fee2e2', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
-            <Text style={{ fontSize: 11, color: '#ef4444', fontWeight: '600' }}>Required</Text>
+          <View style={{ backgroundColor: brand.colors.errorSoft, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 }}>
+            <Text style={{ fontSize: 13, color: brand.colors.error, fontWeight: '600' }}>Required</Text>
           </View>
         )}
       </View>
@@ -319,18 +331,18 @@ export default function QuestionnaireScreen({ navigation }: { navigation: any })
         <View
           style={{
             flexDirection: 'row', alignItems: 'center', marginBottom: 18,
-            backgroundColor: '#eff6ff', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
+            backgroundColor: brand.colors.infoSoft, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8,
             alignSelf: 'flex-start',
           }}
         >
-          <Ionicons name="person-outline" size={14} color="#013358" style={{ marginRight: 6 }} />
-          <Text style={{ fontSize: 12, color: '#013358', fontWeight: '600' }}>
+          <Ionicons name="person-outline" size={14} color={brand.colors.primary} style={{ marginRight: 6 }} />
+          <Text style={{ fontSize: 13, color: brand.colors.primary, fontWeight: '600' }}>
             {selectedFarmer.firstName} {selectedFarmer.lastName}
           </Text>
         </View>
 
         {/* Question text */}
-        <Text style={{ fontSize: 17, fontWeight: '700', color: '#0f172a', marginBottom: 20, lineHeight: 24 }}>
+        <Text style={{ fontSize: 17, fontWeight: '700', color: brand.colors.text, marginBottom: 20, lineHeight: 24 }}>
           {question.questionText}
         </Text>
 
@@ -375,38 +387,38 @@ export default function QuestionnaireScreen({ navigation }: { navigation: any })
       <View
         style={{
           position: 'absolute', bottom: 0, left: 0, right: 0,
-          backgroundColor: '#fff', paddingHorizontal: 20, paddingVertical: 16,
+          backgroundColor: brand.colors.white, paddingHorizontal: 20, paddingVertical: 16,
           flexDirection: 'row', gap: 12,
-          borderTopWidth: 1, borderTopColor: '#f1f5f9',
+          borderTopWidth: 1, borderTopColor: brand.colors.infoSoft,
           shadowColor: '#000', shadowOffset: { width: 0, height: -2 },
           shadowOpacity: 0.04, shadowRadius: 6, elevation: 4,
         }}
       >
         {currentIndex > 0 && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             onPress={() => setCurrentIndex((n) => n - 1)}
             style={{
               flex: 1, paddingVertical: 14, borderRadius: 12,
-              backgroundColor: '#f1f5f9', alignItems: 'center',
+              backgroundColor: brand.colors.infoSoft, alignItems: 'center',
             }}
           >
-            <Text style={{ fontWeight: '600', color: '#64748b' }}>Back</Text>
+            <Text style={{ fontWeight: '600', color: brand.colors.darkGray }}>Back</Text>
           </TouchableOpacity>
         )}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           onPress={goNext}
           disabled={!canAdvance()}
           style={{
             flex: 2, paddingVertical: 14, borderRadius: 12,
-            backgroundColor: canAdvance() ? '#013358' : '#cbd5e1',
+            backgroundColor: canAdvance() ? brand.colors.primary : brand.colors.lightGray,
             alignItems: 'center',
           }}
         >
-          <Text style={{ fontWeight: '700', color: '#fff', fontSize: 15 }}>
+          <Text style={{ fontWeight: '700', color: brand.colors.white, fontSize: 15 }}>
             {currentIndex < total - 1 ? 'Next' : 'Review Answers'}
           </Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }

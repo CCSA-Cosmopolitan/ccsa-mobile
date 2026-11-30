@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -313,7 +314,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             const canSelect = !isSelected && (!Array.isArray(selectedValues) || selectedValues.length < maxSelections);
             
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 key={index}
                 style={[
                   styles.optionChip,
@@ -345,7 +346,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
                   {option}
                 </Text>
                 {isSelected && (
-                  <Ionicons name="checkmark-circle" size={16} color="#ffffff" style={styles.checkIcon} />
+                  <Ionicons name="checkmark-circle" size={16} color={brand.colors.white} style={styles.checkIcon} />
                 )}
               </TouchableOpacity>
             );
@@ -366,7 +367,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
     <View style={styles.container}>
       {showTitle && (
         <View style={styles.header}>
-          <Ionicons name="leaf-outline" size={48} color="#10b981" />
+          <Ionicons name="leaf-outline" size={48} color={brand.colors.success} />
           <Text style={styles.title}>Farm Information</Text>
           <Text style={styles.description}>
             Add farm details (Optional - can be completed later)
@@ -468,7 +469,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             name="farmInfo.farmLocation"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="location-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="location-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Additional location details (optional)"
@@ -515,25 +516,25 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             name="farmInfo.landforms"
             render={({ field: { onChange, value } }) => (
               <View style={styles.radioContainer}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   style={[styles.radioOption, value === 'lowland' && styles.radioSelected]}
                   onPress={() => onChange('lowland')}
                 >
                   <Ionicons
                     name={value === 'lowland' ? 'radio-button-on' : 'radio-button-off'}
                     size={20}
-                    color={value === 'lowland' ? '#013358' : '#9ca3af'}
+                    color={value === 'lowland' ? brand.colors.primary : brand.colors.gray}
                   />
                   <Text style={styles.radioText}>Lowland</Text>
                 </TouchableOpacity>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   style={[styles.radioOption, value === 'highland' && styles.radioSelected]}
                   onPress={() => onChange('highland')}
                 >
                   <Ionicons
                     name={value === 'highland' ? 'radio-button-on' : 'radio-button-off'}
                     size={20}
-                    color={value === 'highland' ? '#013358' : '#9ca3af'}
+                    color={value === 'highland' ? brand.colors.primary : brand.colors.gray}
                   />
                   <Text style={styles.radioText}>Highland</Text>
                 </TouchableOpacity>
@@ -641,7 +642,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
         {/* GPS Coordinates */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>GPS Coordinates *</Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.locationButton}
             onPress={getCurrentLocation}
             disabled={loadingLocation}
@@ -649,7 +650,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             <Ionicons
               name={loadingLocation ? "sync" : "location"}
               size={20}
-              color="#ffffff"
+              color={brand.colors.white}
             />
             <Text style={styles.locationButtonText}>
               {loadingLocation ? 'Getting Location...' : 'Use My Location'}
@@ -698,7 +699,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             name="farmInfo.farmSize"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="resize-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="resize-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Enter farm size in hectares (auto-calculated from boundary)"
@@ -726,7 +727,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             name="farmInfo.farmingExperience"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="time-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="time-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Enter years of farming experience"
@@ -774,7 +775,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             name="soilPH"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="flask-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="flask-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Enter soil pH level (0-14)"
@@ -825,7 +826,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             name="year"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="calendar-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="calendar-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Enter production year (e.g., 2024)"
@@ -873,7 +874,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             name="quantity"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="scale-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="scale-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Enter expected quantity (in tons/kg/bags)"
@@ -901,7 +902,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             name="crop"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="leaf-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="leaf-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Additional crop information (variety, seed type, etc.)"
@@ -926,13 +927,13 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
 
       <View style={styles.info}>
         <View style={styles.infoItem}>
-          <Ionicons name="information-circle-outline" size={20} color="#10b981" />
+          <Ionicons name="information-circle-outline" size={20} color={brand.colors.success} />
           <Text style={styles.infoText}>
             Farm information is optional and can be added or updated later
           </Text>
         </View>
         <View style={styles.infoItem}>
-          <Ionicons name="location-outline" size={20} color="#10b981" />
+          <Ionicons name="location-outline" size={20} color={brand.colors.success} />
           <Text style={styles.infoText}>
             GPS coordinates help with precision agriculture and farm mapping
           </Text>
@@ -953,13 +954,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   description: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
   },
   form: {
@@ -971,16 +972,16 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 8,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   inputIcon: {
     marginLeft: 16,
@@ -991,13 +992,13 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 12,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   pickerContainer: {
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   picker: {
     height: 50,
@@ -1015,7 +1016,7 @@ const styles = StyleSheet.create({
   },
   radioText: {
     fontSize: 16,
-    color: '#374151',
+    color: brand.colors.text,
     marginLeft: 8,
   },
   cropSuggestions: {
@@ -1025,13 +1026,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   cropButton: {
-    backgroundColor: '#dcfce7',
+    backgroundColor: brand.colors.successSoft,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
   },
   cropButtonText: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#166534',
     fontWeight: '500',
   },
@@ -1039,13 +1040,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 12,
   },
   locationButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
@@ -1065,29 +1066,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#013358',
+    borderColor: brand.colors.primary,
     borderStyle: 'dashed',
   },
   polygonButtonText: {
-    color: '#013358',
+    color: brand.colors.primary,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
   },
   helperText: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 4,
     fontStyle: 'italic',
   },
   errorText: {
     fontSize: 14,
-    color: '#ef4444',
+    color: brand.colors.error,
     marginTop: 4,
   },
   info: {
@@ -1111,9 +1112,9 @@ const styles = StyleSheet.create({
   // Multi-select styles
   multiSelectContainer: {
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     padding: 16,
   },
   multiSelectHeader: {
@@ -1125,11 +1126,11 @@ const styles = StyleSheet.create({
   multiSelectLabel: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
   },
   selectedCount: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     fontWeight: '500',
   },
   optionsGrid: {
@@ -1140,33 +1141,33 @@ const styles = StyleSheet.create({
   optionChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 20,
     paddingHorizontal: 12,
     paddingVertical: 8,
     marginBottom: 4,
   },
   optionChipSelected: {
-    backgroundColor: '#013358',
-    borderColor: '#013358',
+    backgroundColor: brand.colors.primary,
+    borderColor: brand.colors.primary,
   },
   optionChipDisabled: {
     backgroundColor: '#f3f4f6',
-    borderColor: '#e5e7eb',
+    borderColor: brand.colors.lightGray,
     opacity: 0.6,
   },
   optionChipText: {
     fontSize: 14,
-    color: '#374151',
+    color: brand.colors.text,
     fontWeight: '500',
   },
   optionChipTextSelected: {
-    color: '#ffffff',
+    color: brand.colors.white,
   },
   optionChipTextDisabled: {
-    color: '#9ca3af',
+    color: brand.colors.gray,
   },
   checkIcon: {
     marginLeft: 6,

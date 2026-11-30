@@ -57,12 +57,12 @@ export default function BrandedSplashScreen({ navigation }: { navigation: any })
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#012440" />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
       {/* Background Decorative Rings */}
       <View style={styles.bgGlow} />
 
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         activeOpacity={0.9}
         onPress={handleProceed}
         style={styles.content}
@@ -118,7 +118,7 @@ export default function BrandedSplashScreen({ navigation }: { navigation: any })
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#012440', // Deep Navy
+    backgroundColor: brand.colors.primaryDark, // Deep Navy
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     width: 104,
     height: 104,
     borderRadius: 28,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#0284c7',
@@ -161,13 +161,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '800',
-    color: '#ffffff',
+    color: brand.colors.white,
     letterSpacing: 1.2,
   },
   subtitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#93c5fd',
+    color: brand.colors.primaryLight,
     marginTop: 4,
     textAlign: 'center',
   },
@@ -181,14 +181,14 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.15)',
   },
   pillText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '700',
     color: '#38bdf8',
     letterSpacing: 1.2,
   },
   missionText: {
-    fontSize: 12,
-    color: '#94a3b8',
+    fontSize: 13,
+    color: brand.colors.gray,
     textAlign: 'center',
     marginTop: 14,
     lineHeight: 18,
@@ -208,8 +208,8 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   loadingText: {
-    fontSize: 11,
-    color: '#64748b',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     marginTop: 10,
   },
   footer: {
@@ -218,14 +218,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   footerText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#64748b',
+    color: brand.colors.darkGray,
     letterSpacing: 0.8,
   },
   versionText: {
     fontSize: 9,
-    color: '#475569',
+    color: brand.colors.darkGray,
     marginTop: 2,
   },
 });

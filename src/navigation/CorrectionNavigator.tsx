@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import FarmerSearchScreen from '../screens/correction/FarmerSearchScreen';
@@ -16,7 +17,7 @@ export default function CorrectionNavigator() {
     <Stack.Navigator
       screenOptions={{
         headerShown: false,
-        cardStyle: { backgroundColor: '#f1f5f9' },
+        cardStyle: { backgroundColor: brand.colors.infoSoft },
       }}
     >
       <Stack.Screen name="CorrectionSearch"      component={FarmerSearchScreen} />

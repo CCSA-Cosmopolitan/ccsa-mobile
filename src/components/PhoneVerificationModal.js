@@ -1,15 +1,7 @@
+import brand from '../theme/brand';
 import React, { useState } from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  ActivityIndicator,
-  SafeAreaView,
-} from 'react-native';
+import { Modal, View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from './ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import PhoneVerificationService from '../services/phoneVerificationService';
 
@@ -122,12 +114,12 @@ const PhoneVerificationModal = ({
 
   return (
     <Modal visible={visible} animationType="slide" transparent>
-      <SafeAreaView style={styles.overlay}>
+      <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.overlay}>
         <View style={styles.modal}>
           {/* Header */}
           <View style={styles.header}>
             <Text style={styles.title}>{title}</Text>
-            <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Close" onPress={handleClose} style={styles.closeButton}>
               <Ionicons name="close" size={24} color="#666" />
             </TouchableOpacity>
           </View>
@@ -135,7 +127,7 @@ const PhoneVerificationModal = ({
           {/* Content */}
           <View style={styles.content}>
             <View style={styles.phoneSection}>
-              <Ionicons name="phone-portrait" size={24} color="#013358" />
+              <Ionicons name="phone-portrait" size={24} color={brand.colors.primary} />
               <Text style={styles.phoneText}>
                 {formatPhoneDisplay(phoneNumber)}
               </Text>
@@ -153,13 +145,13 @@ const PhoneVerificationModal = ({
             </Text>
 
             {!codeSent ? (
-              <TouchableOpacity 
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 style={[styles.button, loading && styles.buttonDisabled]} 
                 onPress={sendCode}
                 disabled={loading}
               >
                 {loading ? (
-                  <ActivityIndicator color="#fff" size="small" />
+                  <ActivityIndicator color={brand.colors.white} size="small" />
                 ) : (
                   <Text style={styles.buttonText}>Send Code</Text>
                 )}
@@ -179,7 +171,7 @@ const PhoneVerificationModal = ({
                   />
                 </View>
 
-                <TouchableOpacity 
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   style={[
                     styles.button, 
                     (loading || code.length !== 6) && styles.buttonDisabled
@@ -188,13 +180,13 @@ const PhoneVerificationModal = ({
                   disabled={loading || code.length !== 6}
                 >
                   {loading ? (
-                    <ActivityIndicator color="#fff" size="small" />
+                    <ActivityIndicator color={brand.colors.white} size="small" />
                   ) : (
                     <Text style={styles.buttonText}>Verify Code</Text>
                   )}
                 </TouchableOpacity>
 
-                <TouchableOpacity 
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   onPress={sendCode} 
                   disabled={loading || countdown > 0}
                   style={styles.resendButton}
@@ -214,7 +206,7 @@ const PhoneVerificationModal = ({
           </View>
 
           {/* Footer */}
-          <TouchableOpacity 
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.cancelButton} 
             onPress={handleClose}
           >
@@ -259,7 +251,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#013358',
+    color: brand.colors.primary,
   },
   closeButton: {
     padding: 5,
@@ -279,7 +271,7 @@ const styles = StyleSheet.create({
   phoneText: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#013358',
+    color: brand.colors.primary,
     marginLeft: 10,
   },
   subtitle: {
@@ -294,16 +286,16 @@ const styles = StyleSheet.create({
   },
   codeInput: {
     borderWidth: 2,
-    borderColor: '#013358',
+    borderColor: brand.colors.primary,
     borderRadius: 10,
     padding: 15,
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#013358',
+    color: brand.colors.primary,
     letterSpacing: 8,
   },
   button: {
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     padding: 15,
     borderRadius: 10,
     marginBottom: 15,
@@ -325,7 +317,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   resendText: {
-    color: '#013358',
+    color: brand.colors.primary,
     textDecorationLine: 'underline',
     fontSize: 14,
   },

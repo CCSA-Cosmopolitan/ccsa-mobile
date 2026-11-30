@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -227,7 +228,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Ionicons name="location-outline" size={48} color="#013358" />
+        <Ionicons name="location-outline" size={48} color={brand.colors.primary} />
         <Text style={styles.title}>Contact Information</Text>
         <Text style={styles.description}>
           Enter the farmer's address and location details
@@ -244,7 +245,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
               name="contactInfo.phoneNumber"
               render={({ field: { onChange, onBlur, value } }) => (
                 <View style={[styles.inputContainer, styles.phoneInputContainer]}>
-                  <Ionicons name="call-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                  <Ionicons name="call-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                   <TextInput
                     style={[styles.input, errors.contactInfo?.phoneNumber && styles.inputError]}
                     placeholder="e.g., 08012345678"
@@ -255,16 +256,16 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
                     maxLength={11}
                   />
                   {phoneVerified && (
-                    <Ionicons name="checkmark-circle" size={20} color="#10b981" style={styles.verifiedIcon} />
+                    <Ionicons name="checkmark-circle" size={20} color={brand.colors.success} style={styles.verifiedIcon} />
                   )}
                   {checkingDuplicates && (
-                    <Ionicons name="sync" size={20} color="#6b7280" style={styles.verifiedIcon} />
+                    <Ionicons name="sync" size={20} color={brand.colors.darkGray} style={styles.verifiedIcon} />
                   )}
                 </View>
               )}
             />
             {currentPhoneNumber && currentPhoneNumber.length === 11 && !phoneVerified && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 style={styles.verifyButton}
                 onPress={() => handlePhoneVerification(currentPhoneNumber)}
               >
@@ -295,7 +296,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
             name="contactInfo.whatsAppNumber"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="logo-whatsapp" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="logo-whatsapp" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, errors.contactInfo?.whatsAppNumber && styles.inputError]}
                   placeholder="e.g., 08012345678 (optional)"
@@ -321,7 +322,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
             name="contactInfo.email"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="mail-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="mail-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, errors.contactInfo?.email && styles.inputError]}
                   placeholder="farmer@example.com (optional)"
@@ -332,7 +333,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
                   autoCapitalize="none"
                 />
                 {checkingDuplicates && currentEmail === value && (
-                  <Ionicons name="sync" size={20} color="#6b7280" style={styles.verifiedIcon} />
+                  <Ionicons name="sync" size={20} color={brand.colors.darkGray} style={styles.verifiedIcon} />
                 )}
               </View>
             )}
@@ -350,7 +351,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
             name="contactInfo.address"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="home-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="home-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, errors.contactInfo?.address && styles.inputError]}
                   placeholder="Enter full address"
@@ -478,7 +479,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
                 />
                 {loadingClusters && (
                   <View style={styles.loadingContainer}>
-                    <Ionicons name="sync" size={16} color="#6b7280" />
+                    <Ionicons name="sync" size={16} color={brand.colors.darkGray} />
                     <Text style={styles.loadingText}>Loading clusters...</Text>
                   </View>
                 )}
@@ -492,7 +493,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
             <Text style={styles.helperText}>
               Select the farmer cluster or group for easier management
             </Text>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.refreshButton}
               onPress={loadClusters}
               disabled={loadingClusters}
@@ -500,7 +501,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
               <Ionicons 
                 name="refresh" 
                 size={16} 
-                color="#013358" 
+                color={brand.colors.primary}
                 style={loadingClusters && styles.rotating} 
               />
               <Text style={styles.refreshButtonText}>Refresh</Text>
@@ -511,7 +512,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
         {/* GPS Coordinates for Farmer Location */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Farmer Location (GPS) *</Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.locationButton}
             onPress={getCurrentLocation}
             disabled={loadingLocation}
@@ -519,7 +520,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
             <Ionicons
               name={loadingLocation ? "sync" : "location"}
               size={20}
-              color="#ffffff"
+              color={brand.colors.white}
             />
             <Text style={styles.locationButtonText}>
               {loadingLocation ? 'Getting Location...' : 'Capture Current Location'}
@@ -551,7 +552,7 @@ export default function ContactInfoStep({ control, errors, setValue, watch }) {
 
       <View style={styles.info}>
         <View style={styles.infoItem}>
-          <Ionicons name="information-circle-outline" size={20} color="#013358" />
+          <Ionicons name="information-circle-outline" size={20} color={brand.colors.primary} />
           <Text style={styles.infoText}>
             Accurate location information helps with farmer identification and outreach
           </Text>
@@ -592,13 +593,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   description: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
   },
   form: {
@@ -610,16 +611,16 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 8,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   inputIcon: {
     marginLeft: 16,
@@ -630,18 +631,18 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 12,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: brand.colors.error,
   },
   errorText: {
     fontSize: 14,
-    color: '#ef4444',
+    color: brand.colors.error,
     marginTop: 4,
   },
   info: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     padding: 16,
     borderRadius: 12,
     marginTop: 20,
@@ -661,14 +662,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 8,
     marginBottom: 8,
   },
   locationButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
@@ -681,12 +682,12 @@ const styles = StyleSheet.create({
   },
   coordinatesText: {
     fontSize: 14,
-    color: '#374151',
+    color: brand.colors.text,
     fontFamily: 'monospace',
   },
   helperText: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     fontStyle: 'italic',
   },
   phoneVerificationContainer: {
@@ -701,7 +702,7 @@ const styles = StyleSheet.create({
     marginRight: 8,
   },
   verifyButton: {
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 8,
@@ -710,13 +711,13 @@ const styles = StyleSheet.create({
     marginTop: 0,
   },
   verifyButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },
   successText: {
     fontSize: 14,
-    color: '#10b981',
+    color: brand.colors.success,
     marginTop: 4,
     fontWeight: '500',
   },
@@ -727,8 +728,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
   },
   loadingText: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     marginLeft: 4,
     fontStyle: 'italic',
   },
@@ -745,8 +746,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   refreshButtonText: {
-    fontSize: 12,
-    color: '#013358',
+    fontSize: 13,
+    color: brand.colors.primary,
     marginLeft: 4,
     fontWeight: '500',
   },

@@ -1,25 +1,17 @@
+import brand from '../../theme/brand';
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  Modal,
-  ScrollView,
-  Animated,
-  SafeAreaView,
-  Platform,
-  StatusBar,
-} from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert, Modal, ScrollView, Animated, Platform, StatusBar } from 'react-native';
+import { SafeAreaView } from '../ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import PolygonMapMobile from '../PolygonMapMobile';
+import { calculatePolygonArea } from '../../utils/farmCalculations';
 
 export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = [] }) {
   const [isMapping, setIsMapping] = useState(false);
   const [polygonPoints, setPolygonPoints] = useState(initialPolygon);
   const [currentLocation, setCurrentLocation] = useState(null);
+  const [pointFeedback, setPointFeedback] = useState('');
   const [modalVisible, setModalVisible] = useState(false);
   const [locationWatcher, setLocationWatcher] = useState(null);
   const [pulseAnim] = useState(new Animated.Value(1));
@@ -119,16 +111,13 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
 
     setPolygonPoints(prev => [...prev, newPoint]);
     
-    Alert.alert(
-      'Point Added',
-      `Point ${polygonPoints.length + 1} added to farm boundary\nAccuracy: ${currentLocation.accuracy?.toFixed(1)}m`,
-      [{ text: 'OK' }]
-    );
+    setPointFeedback(`Point ${polygonPoints.length + 1} added. GPS accuracy: ${Number.isFinite(currentLocation.accuracy) ? currentLocation.accuracy.toFixed(1) + ' m' : 'not available'}.`);
   };
 
   const removeLastPoint = () => {
     if (polygonPoints.length > 0) {
       setPolygonPoints(prev => prev.slice(0, -1));
+      setPointFeedback('Last point removed.');
     }
   };
 
@@ -179,26 +168,13 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
     );
   };
 
-  const calculateArea = () => {
-    if (polygonPoints.length < 3) return 0;
-    
-    // Simple polygon area calculation (rough estimate)
-    let area = 0;
-    const points = polygonPoints;
-    
-    for (let i = 0; i < points.length; i++) {
-      const j = (i + 1) % points.length;
-      area += points[i].latitude * points[j].longitude;
-      area -= points[j].latitude * points[i].longitude;
-    }
-    
-    return Math.abs(area) / 2 * 111320 * 111320; // Convert to square meters (rough)
-  };
+  const calculateArea = () => calculatePolygonArea(polygonPoints);
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Farm Boundary Mapping</Text>
+        <Text style={styles.title}>Farm boundary</Text>
+        {pointFeedback ? <Text accessibilityLiveRegion="polite" style={styles.subtitle}>{pointFeedback}</Text> : null}
         <Text style={styles.subtitle}>
           {polygonPoints.length > 0 
             ? `${polygonPoints.length} points marked${polygonPoints.length >= 3 ? ` • Est. ${(calculateArea() / 10000).toFixed(2)} hectares` : ''}`
@@ -207,11 +183,11 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
         </Text>
       </View>
 
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         style={styles.mapButton}
         onPress={startMapping}
       >
-        <Ionicons name="map-outline" size={24} color="#ffffff" />
+        <Ionicons name="map-outline" size={24} color={brand.colors.white} />
         <Text style={styles.mapButtonText}>
           {polygonPoints.length > 0 ? 'Update Farm Boundary' : 'Map Farm Boundary'}
         </Text>
@@ -222,7 +198,7 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
           <Text style={styles.pointsTitle}>Boundary Points:</Text>
           {polygonPoints.slice(0, 3).map((point, index) => (
             <View key={index} style={styles.pointItem}>
-              <Ionicons name="location" size={16} color="#10b981" />
+              <Ionicons name="location" size={16} color={brand.colors.success} />
               <Text style={styles.pointText}>
                 Point {index + 1}: {point.latitude.toFixed(6)}, {point.longitude.toFixed(6)}
               </Text>
@@ -258,22 +234,22 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
         presentationStyle="fullScreen"
         onRequestClose={cancelMapping}
       >
-        <SafeAreaView style={styles.modalContainer}>
+        <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <TouchableOpacity onPress={cancelMapping} style={styles.cancelButton}>
-              <Ionicons name="close" size={24} color="#ef4444" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Close" onPress={cancelMapping} style={styles.cancelButton}>
+              <Ionicons name="close" size={24} color={brand.colors.error} />
               <Text style={styles.cancelText}>Cancel</Text>
             </TouchableOpacity>
             <Text style={styles.modalTitle}>Farm Boundary Mapping</Text>
-            <TouchableOpacity onPress={finishMapping} style={styles.finishButton}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={finishMapping} style={styles.finishButton}>
               <Text style={styles.finishText}>Finish</Text>
-              <Ionicons name="checkmark" size={24} color="#10b981" />
+              <Ionicons name="checkmark" size={24} color={brand.colors.success} />
             </TouchableOpacity>
           </View>
 
           <ScrollView style={styles.modalContent}>
             <View style={styles.instructionsCard}>
-              <Ionicons name="information-circle" size={24} color="#013358" />
+              <Ionicons name="information-circle" size={24} color={brand.colors.primary} />
               <View style={styles.instructionsText}>
                 <Text style={styles.instructionsTitle}>How to map your farm:</Text>
                 <Text style={styles.instructionsStep}>1. Walk to each corner of your farm</Text>
@@ -317,30 +293,30 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
 
             <View style={styles.actionButtons}>
               <Animated.View style={{ transform: [{ scale: isMapping ? pulseAnim : 1 }] }}>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   style={[styles.actionButton, styles.addPointButton]}
                   onPress={addPoint}
                   disabled={!currentLocation}
                 >
-                  <Ionicons name="add-circle" size={24} color="#ffffff" />
+                  <Ionicons name="add-circle" size={24} color={brand.colors.white} />
                   <Text style={styles.actionButtonText}>Add Point</Text>
                 </TouchableOpacity>
               </Animated.View>
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 style={[styles.actionButton, styles.removePointButton]}
                 onPress={removeLastPoint}
                 disabled={polygonPoints.length === 0}
               >
-                <Ionicons name="remove-circle" size={24} color="#ffffff" />
+                <Ionicons name="remove-circle" size={24} color={brand.colors.white} />
                 <Text style={styles.actionButtonText}>Remove Last</Text>
               </TouchableOpacity>
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 style={[styles.actionButton, styles.refreshButton]}
                 onPress={watchLocation}
               >
-                <Ionicons name="refresh" size={24} color="#ffffff" />
+                <Ionicons name="refresh" size={24} color={brand.colors.white} />
                 <Text style={styles.actionButtonText}>Refresh GPS</Text>
               </TouchableOpacity>
             </View>
@@ -383,25 +359,25 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
   },
   mapButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 8,
     marginBottom: 12,
   },
   mapButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
@@ -414,7 +390,7 @@ const styles = StyleSheet.create({
   pointsTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 8,
   },
   pointItem: {
@@ -423,14 +399,14 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   pointText: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     marginLeft: 4,
     fontFamily: 'monospace',
   },
   morePoints: {
-    fontSize: 12,
-    color: '#9ca3af',
+    fontSize: 13,
+    color: brand.colors.gray,
     fontStyle: 'italic',
     marginTop: 4,
   },
@@ -438,12 +414,12 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: '#e5e7eb',
+    borderTopColor: brand.colors.lightGray,
   },
   previewTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 12,
   },
   polygonMapContainer: {
@@ -453,7 +429,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
   },
   modalHeader: {
@@ -464,8 +440,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     marginTop: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
+    borderBottomColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.white,
   },
   cancelButton: {
     flexDirection: 'row',
@@ -475,7 +451,7 @@ const styles = StyleSheet.create({
     minWidth: 80,
   },
   cancelText: {
-    color: '#ef4444',
+    color: brand.colors.error,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 4,
@@ -483,7 +459,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   finishButton: {
     flexDirection: 'row',
@@ -494,7 +470,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   finishText: {
-    color: '#10b981',
+    color: brand.colors.success,
     fontSize: 16,
     fontWeight: '600',
     marginRight: 4,
@@ -505,7 +481,7 @@ const styles = StyleSheet.create({
   },
   instructionsCard: {
     flexDirection: 'row',
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     padding: 16,
     borderRadius: 12,
     marginBottom: 20,
@@ -526,7 +502,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   statusCard: {
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     padding: 16,
     borderRadius: 12,
     marginBottom: 20,
@@ -540,19 +516,19 @@ const styles = StyleSheet.create({
   statusLabel: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#374151',
+    color: brand.colors.text,
     flex: 1,
   },
   statusValue: {
     fontSize: 14,
-    color: '#1f2937',
+    color: brand.colors.text,
     fontFamily: 'monospace',
     textAlign: 'right',
     flex: 1,
   },
   accuracyText: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     textAlign: 'right',
     marginTop: 2,
   },
@@ -572,35 +548,35 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addPointButton: {
-    backgroundColor: '#10b981',
+    backgroundColor: brand.colors.success,
   },
   removePointButton: {
-    backgroundColor: '#ef4444',
+    backgroundColor: brand.colors.error,
   },
   refreshButton: {
-    backgroundColor: '#6b7280',
+    backgroundColor: brand.colors.darkGray,
   },
   actionButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
     marginLeft: 4,
   },
   pointsListModal: {
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     padding: 16,
     borderRadius: 12,
   },
   pointsListTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 12,
   },
   pointItemModal: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     padding: 12,
     borderRadius: 8,
     marginBottom: 8,
@@ -608,7 +584,7 @@ const styles = StyleSheet.create({
   pointNumber: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#013358',
+    color: brand.colors.primary,
     width: 24,
   },
   pointDetails: {
@@ -617,16 +593,16 @@ const styles = StyleSheet.create({
   },
   pointCoords: {
     fontSize: 14,
-    color: '#1f2937',
+    color: brand.colors.text,
     fontFamily: 'monospace',
   },
   pointTime: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     marginTop: 2,
   },
   pointAccuracy: {
-    fontSize: 12,
-    color: '#9ca3af',
+    fontSize: 13,
+    color: brand.colors.gray,
   },
 });

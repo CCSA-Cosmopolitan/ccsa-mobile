@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React from 'react';
 import {
   View,
@@ -13,7 +14,7 @@ export default function BankInfoStep({ control, errors }) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Ionicons name="card-outline" size={48} color="#013358" />
+        <Ionicons name="card-outline" size={48} color={brand.colors.primary} />
         <Text style={styles.title}>Banking Information</Text>
         <Text style={styles.description}>
           Enter the farmer's banking details for financial transactions
@@ -29,7 +30,7 @@ export default function BankInfoStep({ control, errors }) {
             name="bankInfo.bvn"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="finger-print" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="finger-print" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Enter 11-digit BVN"
@@ -75,7 +76,7 @@ export default function BankInfoStep({ control, errors }) {
             name="bankInfo.accountName"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Enter account holder name"
@@ -100,7 +101,7 @@ export default function BankInfoStep({ control, errors }) {
             name="bankInfo.accountNumber"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="card" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="card" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Enter 10-digit account number"
@@ -135,13 +136,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#013358',
+    color: brand.colors.primary,
     marginVertical: 10,
     textAlign: 'center',
   },
   description: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     lineHeight: 22,
   },
@@ -154,16 +155,16 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#013358',
+    color: brand.colors.primary,
     marginBottom: 8,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     paddingHorizontal: 15,
     minHeight: 50,
   },
@@ -173,11 +174,11 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
     paddingVertical: 12,
   },
   errorText: {
-    color: '#ef4444',
+    color: brand.colors.error,
     fontSize: 14,
     marginTop: 5,
     marginLeft: 5,

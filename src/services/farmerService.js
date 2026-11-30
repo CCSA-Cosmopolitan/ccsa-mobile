@@ -185,11 +185,9 @@ export const farmerService = {
   },
 
   async deleteFarmer(id) {
-    const url = `${API_BASE_URL}/api/mobile/farmers/${id}`;
-    await makeAuthenticatedRequest(url, {
-      method: 'DELETE',
-    });
-    return { success: true };
+    // The server deliberately exposes GET/PUT, not mobile DELETE. Preserve records
+    // and the caller's error state instead of issuing an unsupported HTTP request.
+    throw new Error('Farmer deletion is not supported in the mobile app. Ask an administrator to process this action in FIMS.');
   },
 
   async checkUniqueFields(nin, email, phone, bvn) {

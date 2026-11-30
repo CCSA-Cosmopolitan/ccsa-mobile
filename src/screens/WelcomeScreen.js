@@ -74,7 +74,7 @@ export default function WelcomeScreen({ navigation }) {
         <Text style={styles.sectionLabel}>Select a module to continue</Text>
 
         {MODULES.map((mod) => (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             key={mod.key}
             style={styles.moduleRow}
             onPress={() => navigation.navigate('Login', { module: mod.key })}
@@ -87,12 +87,12 @@ export default function WelcomeScreen({ navigation }) {
               <Text style={styles.moduleTitle}>{mod.title}</Text>
               <Text style={styles.moduleDesc}>{mod.desc}</Text>
             </View>
-            <Ionicons name="chevron-forward-outline" size={18} color="#cbd5e1" />
+            <Ionicons name="chevron-forward-outline" size={18} color={brand.colors.lightGray} />
           </TouchableOpacity>
         ))}
 
         {/* Apply button */}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           style={styles.applyButton}
           onPress={() => navigation.navigate('Apply')}
           activeOpacity={0.7}
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   },
 
   sectionLabel: {
-    fontSize: 12,
+    fontSize: 13,
     color: brand.colors.gray,
     fontWeight: '600',
     textTransform: 'uppercase',
@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   moduleDesc: {
-    fontSize: 12,
+    fontSize: 13,
     color: brand.colors.darkGray,
     lineHeight: 17,
   },

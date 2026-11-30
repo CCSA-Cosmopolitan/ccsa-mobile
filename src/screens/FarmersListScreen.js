@@ -1,16 +1,7 @@
+import brand from '../theme/brand';
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  RefreshControl,
-  TextInput,
-  Alert,
-  Image,
-} from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, RefreshControl, TextInput, Alert, Image } from 'react-native';
+import { SafeAreaView } from '../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useFarmerStore } from '../store/farmerStore';
@@ -116,7 +107,7 @@ export default function FarmersListScreen({ navigation }) {
   };
 
   const renderFarmerCard = ({ item: farmer }) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button" hitSlop={12}
       style={styles.farmerCard}
       onPress={() => navigation.navigate('FarmerDetails', { farmerId: farmer.id, farmer })}
     >
@@ -151,14 +142,14 @@ export default function FarmersListScreen({ navigation }) {
           )}
         </View>
         <View style={styles.cardActions}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.addFarmButton}
             onPress={() => navigation.navigate('AddFarm', { 
               farmerId: farmer.id, 
               farmer: farmer 
             })}
           >
-            <Ionicons name="add-circle" size={24} color="#10b981" />
+            <Ionicons name="add-circle" size={24} color={brand.colors.success} />
             <Text style={styles.addFarmText}>Add Farm</Text>
           </TouchableOpacity>
         </View>
@@ -166,13 +157,13 @@ export default function FarmersListScreen({ navigation }) {
       
       <View style={styles.cardFooter}>
         <View style={styles.locationInfo}>
-          <Ionicons name="location-outline" size={16} color="#6b7280" />
+          <Ionicons name="location-outline" size={16} color={brand.colors.darkGray} />
           <Text style={styles.locationText}>
             {[farmer.ward, farmer.lga, farmer.state].filter(Boolean).join(', ') || 'Location not specified'}
           </Text>
         </View>
         <Text style={styles.registrationDate}>
-          Registered: {new Date(farmer.createdAt || farmer.registrationDate || Date.now()).toLocaleDateString()}
+          Registered: {farmer.createdAt || farmer.registrationDate ? new Date(farmer.createdAt || farmer.registrationDate).toLocaleDateString() : 'Date not recorded'}
         </Text>
       </View>
     </TouchableOpacity>
@@ -180,17 +171,17 @@ export default function FarmersListScreen({ navigation }) {
 
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
-      <Ionicons name="people-outline" size={80} color="#d1d5db" />
+      <Ionicons name="people-outline" size={80} color={brand.colors.lightGray} />
       <Text style={styles.emptyTitle}>No Farmers Found</Text>
       <Text style={styles.emptyDescription}>
         {searchQuery ? 'No farmers match your search criteria' : 'Start by adding your first farmer'}
       </Text>
       {!searchQuery && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           style={styles.addButton}
           onPress={() => navigation.navigate('AddFarmer')}
         >
-          <Ionicons name="add" size={20} color="#ffffff" />
+          <Ionicons name="add" size={20} color={brand.colors.white} />
           <Text style={styles.addButtonText}>Add First Farmer</Text>
         </TouchableOpacity>
       )}
@@ -206,7 +197,7 @@ export default function FarmersListScreen({ navigation }) {
   const todayFarmersCount = (farmers || []).filter(
     (f) => (f.createdAt || f.registrationDate) && new Date(f.createdAt || f.registrationDate) >= startOfToday
   ).length;
-  const pendingFarmersCount = (farmers || []).filter((f) => f.isOffline || f.status === 'pending').length;
+  const pendingFarmersCount = (farmers || []).filter((f) => f.isOffline === true).length;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -220,11 +211,11 @@ export default function FarmersListScreen({ navigation }) {
               {farmers?.length > 0 && farmers.length < (totalCount || 0) && ` • Showing ${farmers.length}`}
             </Text>
           </View>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.enrollButton}
             onPress={() => navigation.navigate('AddFarmer')}
           >
-            <Ionicons name="add" size={18} color="#ffffff" />
+            <Ionicons name="add" size={18} color={brand.colors.white} />
             <Text style={styles.enrollButtonText}>Enroll</Text>
           </TouchableOpacity>
         </View>
@@ -233,7 +224,7 @@ export default function FarmersListScreen({ navigation }) {
         <View style={styles.perfHeader}>
           <View style={styles.perfCard}>
             <View style={styles.perfIconBox}>
-              <Ionicons name="people" size={16} color="#013358" />
+              <Ionicons name="people" size={16} color={brand.colors.primary} />
             </View>
             <View>
               <Text style={styles.perfValue}>{totalCount || farmers?.length || 0}</Text>
@@ -242,28 +233,28 @@ export default function FarmersListScreen({ navigation }) {
           </View>
 
           <View style={styles.perfCard}>
-            <View style={[styles.perfIconBox, { backgroundColor: '#ecfdf5' }]}>
-              <Ionicons name="today" size={16} color="#059669" />
+            <View style={[styles.perfIconBox, { backgroundColor: brand.colors.successSoft }]}>
+              <Ionicons name="today" size={16} color={brand.colors.success} />
             </View>
             <View>
-              <Text style={[styles.perfValue, { color: '#059669' }]}>{todayFarmersCount}</Text>
+              <Text style={[styles.perfValue, { color: brand.colors.success }]}>{todayFarmersCount}</Text>
               <Text style={styles.perfLabel}>Today</Text>
             </View>
           </View>
 
-          <View style={[styles.perfCard, pendingFarmersCount > 0 && { borderColor: '#fde68a', backgroundColor: '#fffbeb' }]}>
-            <View style={[styles.perfIconBox, pendingFarmersCount > 0 ? { backgroundColor: '#fef3c7' } : { backgroundColor: '#ecfdf5' }]}>
+          <View style={[styles.perfCard, pendingFarmersCount > 0 && { borderColor: '#fde68a', backgroundColor: brand.colors.warningSoft }]}>
+            <View style={[styles.perfIconBox, pendingFarmersCount > 0 ? { backgroundColor: brand.colors.warningSoft } : { backgroundColor: brand.colors.successSoft }]}>
               <Ionicons
                 name={pendingFarmersCount > 0 ? 'time-outline' : 'checkmark-circle'}
                 size={16}
-                color={pendingFarmersCount > 0 ? '#d97706' : '#059669'}
+                color={pendingFarmersCount > 0 ? brand.colors.warning : brand.colors.success}
               />
             </View>
             <View>
-              <Text style={[styles.perfValue, pendingFarmersCount > 0 ? { color: '#d97706' } : { color: '#059669' }]}>
-                {pendingFarmersCount > 0 ? pendingFarmersCount : 'Synced'}
+              <Text style={[styles.perfValue, pendingFarmersCount > 0 ? { color: brand.colors.warning } : { color: brand.colors.success }]}>
+                {pendingFarmersCount}
               </Text>
-              <Text style={styles.perfLabel}>{pendingFarmersCount > 0 ? 'Pending' : 'Cloud Synced'}</Text>
+              <Text style={styles.perfLabel}>Offline in this list</Text>
             </View>
           </View>
         </View>
@@ -272,7 +263,7 @@ export default function FarmersListScreen({ navigation }) {
       {/* Search Bar */}
       <View style={styles.searchContainer}>
         <View style={styles.searchInputContainer}>
-          <Ionicons name="search" size={20} color="#9ca3af" style={styles.searchIcon} />
+          <Ionicons name="search" size={20} color={brand.colors.gray} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search by name, NIN, phone, or email"
@@ -281,11 +272,11 @@ export default function FarmersListScreen({ navigation }) {
             autoCapitalize="none"
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Clear search"
               style={styles.clearButton}
               onPress={() => setSearchQuery('')}
             >
-              <Ionicons name="close-circle" size={20} color="#9ca3af" />
+              <Ionicons name="close-circle" size={20} color={brand.colors.gray} />
             </TouchableOpacity>
           )}
         </View>
@@ -308,14 +299,14 @@ export default function FarmersListScreen({ navigation }) {
           if (loadingMore) {
             return (
               <View style={{ padding: 20, alignItems: 'center' }}>
-                <Text style={{ color: '#6b7280' }}>Loading more...</Text>
+                <Text style={{ color: brand.colors.darkGray }}>Loading more...</Text>
               </View>
             );
           }
           if (pagination?.hasMore) {
             return (
               <View style={{ padding: 20, alignItems: 'center' }}>
-                <Text style={{ color: '#9ca3af', fontSize: 12 }}>
+                <Text style={{ color: brand.colors.gray, fontSize: 13 }}>
                   Scroll down to load more
                 </Text>
               </View>
@@ -327,11 +318,11 @@ export default function FarmersListScreen({ navigation }) {
 
       {/* Floating Add Button */}
       {farmers && farmers.length > 0 && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           style={styles.fab}
           onPress={() => navigation.navigate('AddFarmer')}
         >
-          <Ionicons name="add" size={28} color="#ffffff" />
+          <Ionicons name="add" size={28} color={brand.colors.white} />
         </TouchableOpacity>
       )}
     </SafeAreaView>
@@ -341,24 +332,24 @@ export default function FarmersListScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   header: {
     paddingHorizontal: 24,
     paddingVertical: 20,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: brand.colors.lightGray,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 2,
   },
   headerTop: {
@@ -369,14 +360,14 @@ const styles = StyleSheet.create({
   enrollButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
     gap: 4,
   },
   enrollButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -389,9 +380,9 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: brand.colors.lightGray,
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 10,
@@ -406,26 +397,26 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: brand.colors.infoSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   perfValue: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#0f172a',
+    color: brand.colors.text,
     lineHeight: 18,
   },
   perfLabel: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#64748b',
+    color: brand.colors.darkGray,
     marginTop: 1,
   },
   searchContainer: {
     paddingHorizontal: 24,
     paddingVertical: 16,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
   },
   searchInputContainer: {
     flexDirection: 'row',
@@ -441,7 +432,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   clearButton: {
     padding: 4,
@@ -451,7 +442,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   farmerCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
@@ -473,7 +464,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -487,7 +478,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#ffffff',
+    color: brand.colors.white,
   },
   farmerInfo: {
     flex: 1,
@@ -495,12 +486,12 @@ const styles = StyleSheet.create({
   farmerName: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   farmerDetails: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 2,
   },
   cardActions: {
@@ -515,8 +506,8 @@ const styles = StyleSheet.create({
     minWidth: 70,
   },
   addFarmText: {
-    fontSize: 12,
-    color: '#10b981',
+    fontSize: 13,
+    color: brand.colors.success,
     fontWeight: '600',
     marginTop: 2,
   },
@@ -534,12 +525,12 @@ const styles = StyleSheet.create({
   },
   locationText: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginLeft: 4,
   },
   registrationDate: {
-    fontSize: 12,
-    color: '#9ca3af',
+    fontSize: 13,
+    color: brand.colors.gray,
   },
   emptyState: {
     alignItems: 'center',
@@ -549,13 +540,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#374151',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   emptyDescription: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     marginBottom: 24,
     paddingHorizontal: 32,
@@ -563,13 +554,13 @@ const styles = StyleSheet.create({
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 12,
   },
   addButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
@@ -581,7 +572,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#000',

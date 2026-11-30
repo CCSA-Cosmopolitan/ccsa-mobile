@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import SurveyListScreen from '../screens/survey/SurveyListScreen';
@@ -11,20 +12,20 @@ import AgentAttendanceScreen from '../screens/shared/AgentAttendanceScreen';
 const Stack = createStackNavigator();
 
 const HEADER = {
-  headerStyle: { backgroundColor: '#013358' },
-  headerTintColor: '#ffffff',
+  headerStyle: { backgroundColor: brand.colors.white },
+  headerTintColor: brand.colors.text,
   headerTitleStyle: { fontWeight: '600' as const },
 };
 
 export default function SurveyNavigator() {
   return (
     <Stack.Navigator
-      screenOptions={{ cardStyle: { backgroundColor: '#f1f5f9' } }}
+      screenOptions={{ headerShown: false, cardStyle: { backgroundColor: brand.colors.infoSoft } }}
     >
       <Stack.Screen
         name="SurveyList"
         component={SurveyListScreen}
-        options={{ ...HEADER, title: 'Surveys' }}
+        options={{ ...HEADER, title: 'Surveys', headerShown: false }}
       />
       <Stack.Screen
         name="FarmerSelect"

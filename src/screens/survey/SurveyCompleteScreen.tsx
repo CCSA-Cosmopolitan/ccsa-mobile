@@ -1,3 +1,5 @@
+import { SafeAreaView } from '../../components/ui/SafeArea';
+import brand from '../../theme/brand';
 import React, { useEffect } from 'react';
 import { View, Text, TouchableOpacity, StatusBar } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,8 +24,8 @@ export default function SurveyCompleteScreen({ navigation }: { navigation: any }
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: success ? '#013358' : '#7f1d1d', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: success ? brand.colors.primary : '#7f1d1d', alignItems: 'center', justifyContent: 'center', padding: 32 }}>
+      <StatusBar barStyle="dark-content" />
 
       <View
         style={{
@@ -35,11 +37,11 @@ export default function SurveyCompleteScreen({ navigation }: { navigation: any }
         <Ionicons
           name={success ? 'checkmark-circle' : 'warning'}
           size={54}
-          color="#ffffff"
+          color={brand.colors.white}
         />
       </View>
 
-      <Text style={{ color: '#ffffff', fontSize: 24, fontWeight: '800', textAlign: 'center', marginBottom: 12 }}>
+      <Text style={{ color: brand.colors.white, fontSize: 24, fontWeight: '800', textAlign: 'center', marginBottom: 12 }}>
         {success ? 'Survey Submitted!' : 'Submission Failed'}
       </Text>
 
@@ -55,30 +57,30 @@ export default function SurveyCompleteScreen({ navigation }: { navigation: any }
 
       <View style={{ width: '100%', marginTop: 48, gap: 12 }}>
         {success && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             onPress={handleAnother}
             style={{
               backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 14,
               paddingVertical: 15, alignItems: 'center',
             }}
           >
-            <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 15 }}>
+            <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 15 }}>
               Survey Another Farmer
             </Text>
           </TouchableOpacity>
         )}
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           onPress={handleDone}
           style={{
-            backgroundColor: '#ffffff', borderRadius: 14,
+            backgroundColor: brand.colors.white, borderRadius: 14,
             paddingVertical: 15, alignItems: 'center',
           }}
         >
-          <Text style={{ color: '#013358', fontWeight: '700', fontSize: 15 }}>
+          <Text style={{ color: brand.colors.primary, fontWeight: '700', fontSize: 15 }}>
             Back to Surveys
           </Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }

@@ -1,5 +1,6 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
-import { View, Text, Dimensions } from 'react-native';
+import { View, Text, useWindowDimensions } from 'react-native';
 import Svg, { 
   Polygon as SvgPolygon, 
   Circle, 
@@ -12,14 +13,15 @@ import Svg, {
   Line
 } from 'react-native-svg';
 
-const { width: screenWidth } = Dimensions.get('window');
 
 const PolygonMapMobile = ({ 
   polygonData, 
-  width = screenWidth - 48, 
+  width: requestedWidth,
   height = 250, 
   showCoordinates = true 
 }) => {
+  const { width: windowWidth } = useWindowDimensions();
+  const width = requestedWidth || Math.max(220, windowWidth - 48);
   const [coordinates, setCoordinates] = useState([]);
   const [bounds, setBounds] = useState(null);
 
@@ -146,9 +148,9 @@ const PolygonMapMobile = ({
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#d1d5db'
+        borderColor: brand.colors.lightGray
       }}>
-        <Text style={{ color: '#6b7280', fontSize: 14, textAlign: 'center' }}>
+        <Text style={{ color: brand.colors.darkGray, fontSize: 14, textAlign: 'center' }}>
           No polygon data available
         </Text>
       </View>
@@ -165,10 +167,10 @@ const PolygonMapMobile = ({
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#d1d5db',
+        borderColor: brand.colors.lightGray,
         padding: 16
       }}>
-        <Text style={{ color: '#6b7280', fontSize: 14, textAlign: 'center', marginBottom: 8 }}>
+        <Text style={{ color: brand.colors.darkGray, fontSize: 14, textAlign: 'center', marginBottom: 8 }}>
           Invalid polygon data
         </Text>
       </View>
@@ -197,10 +199,10 @@ const PolygonMapMobile = ({
         backgroundColor: 'white',
         borderRadius: 8,
         borderWidth: 1,
-        borderColor: '#d1d5db',
+        borderColor: brand.colors.lightGray,
         overflow: 'hidden'
       }}>
-        <Svg width={width} height={height} style={{ backgroundColor: '#f9fafb' }}>
+        <Svg width={width} height={height} style={{ backgroundColor: brand.colors.offWhite }}>
           {/* Grid pattern */}
           <Defs>
             <Pattern
@@ -211,7 +213,7 @@ const PolygonMapMobile = ({
             >
               <Path
                 d="M 30 0 L 0 0 0 30"
-                stroke="#e5e7eb"
+                stroke={brand.colors.lightGray}
                 strokeWidth="0.5"
                 opacity="0.7"
                 fill="none"
@@ -244,7 +246,7 @@ const PolygonMapMobile = ({
                 x={x + 8}
                 y={y - 8}
                 fontSize="11"
-                fill="#374151"
+                fill={brand.colors.text}
                 fontFamily="monospace"
                 fontWeight="600"
               >
@@ -255,9 +257,9 @@ const PolygonMapMobile = ({
           
           {/* Compass rose */}
           <G transform={`translate(${width - 35}, 35)`}>
-            <Circle cx="0" cy="0" r="18" fill="white" stroke="#6b7280" strokeWidth="1" opacity="0.9"/>
-            <Path d="M 0,-15 L 4,0 L 0,15 L -4,0 Z" fill="#ef4444"/>
-            <SvgText x="0" y="-25" textAnchor="middle" fontSize="10" fill="#374151" fontWeight="bold">N</SvgText>
+            <Circle cx="0" cy="0" r="18" fill="white" stroke={brand.colors.darkGray} strokeWidth="1" opacity="0.9"/>
+            <Path d="M 0,-15 L 4,0 L 0,15 L -4,0 Z" fill={brand.colors.error}/>
+            <SvgText x="0" y="-25" textAnchor="middle" fontSize="10" fill={brand.colors.text} fontWeight="bold">N</SvgText>
           </G>
         </Svg>
       </View>
@@ -266,10 +268,10 @@ const PolygonMapMobile = ({
         <View style={{ 
           marginTop: 12, 
           padding: 12, 
-          backgroundColor: '#f8fafc', 
+          backgroundColor: brand.colors.offWhite,
           borderRadius: 6,
           borderWidth: 1,
-          borderColor: '#e2e8f0'
+          borderColor: brand.colors.lightGray
         }}>
           <View style={{ 
             flexDirection: 'row', 
@@ -277,25 +279,25 @@ const PolygonMapMobile = ({
             marginBottom: 8
           }}>
             <View>
-              <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '600' }}>Bounds:</Text>
-              <Text style={{ fontSize: 11, color: '#475569', fontFamily: 'monospace' }}>
+              <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '600' }}>Bounds:</Text>
+              <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontFamily: 'monospace' }}>
                 N: {formatCoordinate(bounds.maxLat)}°
               </Text>
-              <Text style={{ fontSize: 11, color: '#475569', fontFamily: 'monospace' }}>
+              <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontFamily: 'monospace' }}>
                 S: {formatCoordinate(bounds.minLat)}°
               </Text>
             </View>
             <View>
-              <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '600' }}>‎</Text>
-              <Text style={{ fontSize: 11, color: '#475569', fontFamily: 'monospace' }}>
+              <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '600' }}>‎</Text>
+              <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontFamily: 'monospace' }}>
                 E: {formatCoordinate(bounds.maxLng)}°
               </Text>
-              <Text style={{ fontSize: 11, color: '#475569', fontFamily: 'monospace' }}>
+              <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontFamily: 'monospace' }}>
                 W: {formatCoordinate(bounds.minLng)}°
               </Text>
             </View>
           </View>
-          <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '600' }}>
+          <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '600' }}>
             Points: {coordinates.length}
           </Text>
         </View>

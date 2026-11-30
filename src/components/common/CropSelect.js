@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState } from 'react';
 import {
   View,
@@ -34,28 +35,28 @@ export default function CropSelect({ selectedValue, onValueChange, placeholder, 
   };
 
   const renderCropItem = ({ item }) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button" hitSlop={12}
       style={styles.cropItem}
       onPress={() => handleSelect(item)}
     >
       <Text style={styles.cropItemText}>{item}</Text>
       {selectedValue === item && (
-        <Ionicons name="checkmark" size={20} color="#013358" />
+        <Ionicons name="checkmark" size={20} color={brand.colors.primary} />
       )}
     </TouchableOpacity>
   );
 
   return (
     <View>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         style={[styles.selectButton, error && styles.selectButtonError]}
         onPress={() => setModalVisible(true)}
       >
-        <Ionicons name="leaf-outline" size={20} color="#9ca3af" style={styles.selectIcon} />
+        <Ionicons name="leaf-outline" size={20} color={brand.colors.gray} style={styles.selectIcon} />
         <Text style={[styles.selectText, !selectedValue && styles.placeholderText]}>
           {selectedValue || placeholder}
         </Text>
-        <Ionicons name="chevron-down" size={20} color="#9ca3af" />
+        <Ionicons name="chevron-down" size={20} color={brand.colors.gray} />
       </TouchableOpacity>
 
       <Modal
@@ -66,18 +67,18 @@ export default function CropSelect({ selectedValue, onValueChange, placeholder, 
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Close"
               style={styles.closeButton}
               onPress={() => setModalVisible(false)}
             >
-              <Ionicons name="close" size={24} color="#374151" />
+              <Ionicons name="close" size={24} color={brand.colors.text} />
             </TouchableOpacity>
             <Text style={styles.modalTitle}>Select Crop</Text>
             <View style={styles.headerSpacer} />
           </View>
 
           <View style={styles.searchContainer}>
-            <Ionicons name="search" size={20} color="#9ca3af" style={styles.searchIcon} />
+            <Ionicons name="search" size={20} color={brand.colors.gray} style={styles.searchIcon} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search crops..."
@@ -105,15 +106,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     paddingVertical: 16,
     paddingHorizontal: 16,
     minHeight: 56,
   },
   selectButtonError: {
-    borderColor: '#ef4444',
+    borderColor: brand.colors.error,
   },
   selectIcon: {
     marginRight: 12,
@@ -121,14 +122,14 @@ const styles = StyleSheet.create({
   selectText: {
     flex: 1,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   placeholderText: {
-    color: '#9ca3af',
+    color: brand.colors.gray,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -137,8 +138,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
+    borderBottomColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.white,
   },
   closeButton: {
     padding: 4,
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   headerSpacer: {
     width: 32,
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   cropList: {
     flex: 1,
@@ -182,6 +183,6 @@ const styles = StyleSheet.create({
   },
   cropItemText: {
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
 });

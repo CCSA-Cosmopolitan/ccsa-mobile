@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState, useRef } from 'react';
 import {
   View,
@@ -61,7 +62,7 @@ export default function MultiCropSelect({
     const isSelected = tempSelectedValues.includes(item);
     
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         style={[styles.cropItem, isSelected && styles.selectedCropItem]}
         onPress={() => handleItemToggle(item)}
       >
@@ -69,7 +70,7 @@ export default function MultiCropSelect({
           {item}
         </Text>
         {isSelected && (
-          <Ionicons name="checkmark" size={20} color="#013358" />
+          <Ionicons name="checkmark" size={20} color={brand.colors.primary} />
         )}
       </TouchableOpacity>
     );
@@ -77,14 +78,14 @@ export default function MultiCropSelect({
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         style={[styles.selector, error && styles.selectorError]}
         onPress={() => setModalVisible(true)}
       >
         <Text style={[styles.selectorText, selectedValues.length === 0 && styles.placeholderText]}>
           {displayText}
         </Text>
-        <Ionicons name="chevron-down" size={20} color="#9ca3af" />
+        <Ionicons name="chevron-down" size={20} color={brand.colors.gray} />
       </TouchableOpacity>
 
       {selectedValues.length > 0 && (
@@ -92,10 +93,10 @@ export default function MultiCropSelect({
           {selectedValues.map((crop, index) => (
             <View key={index} style={styles.selectedCropChip}>
               <Text style={styles.selectedCropChipText}>{crop}</Text>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Close"
                 onPress={() => onValuesChange(selectedValues.filter(item => item !== crop))}
               >
-                <Ionicons name="close" size={16} color="#6b7280" />
+                <Ionicons name="close" size={16} color={brand.colors.darkGray} />
               </TouchableOpacity>
             </View>
           ))}
@@ -127,11 +128,11 @@ export default function MultiCropSelect({
             />
 
             <View style={styles.modalActions}>
-              <TouchableOpacity style={styles.cancelButton} onPress={handleCancel}>
+              <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.cancelButton} onPress={handleCancel}>
                 <Text style={styles.cancelButtonText}>Cancel</Text>
               </TouchableOpacity>
               
-              <TouchableOpacity style={styles.confirmButton} onPress={handleConfirm}>
+              <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.confirmButton} onPress={handleConfirm}>
                 <Text style={styles.confirmButtonText}>Confirm Selection</Text>
               </TouchableOpacity>
             </View>
@@ -151,22 +152,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     paddingVertical: 16,
     paddingHorizontal: 16,
   },
   selectorError: {
-    borderColor: '#ef4444',
+    borderColor: brand.colors.error,
   },
   selectorText: {
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
     flex: 1,
   },
   placeholderText: {
-    color: '#9ca3af',
+    color: brand.colors.gray,
   },
   selectedCropsContainer: {
     flexDirection: 'row',
@@ -177,8 +178,8 @@ const styles = StyleSheet.create({
   selectedCropChip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#eff6ff',
-    borderColor: '#013358',
+    backgroundColor: brand.colors.infoSoft,
+    borderColor: brand.colors.primary,
     borderWidth: 1,
     borderRadius: 20,
     paddingVertical: 4,
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
   },
   selectedCropChipText: {
     fontSize: 14,
-    color: '#013358',
+    color: brand.colors.primary,
     marginRight: 8,
   },
   modalOverlay: {
@@ -210,12 +211,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   modalSubtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
   },
   cropsList: {
     padding: 16,
@@ -229,20 +230,20 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
+    borderColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.white,
   },
   selectedCropItem: {
-    backgroundColor: '#eff6ff',
-    borderColor: '#013358',
+    backgroundColor: brand.colors.infoSoft,
+    borderColor: brand.colors.primary,
   },
   cropText: {
     fontSize: 14,
-    color: '#374151',
+    color: brand.colors.text,
     flex: 1,
   },
   selectedCropText: {
-    color: '#013358',
+    color: brand.colors.primary,
     fontWeight: '500',
   },
   modalActions: {
@@ -258,25 +259,25 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     alignItems: 'center',
   },
   cancelButtonText: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     fontWeight: '500',
   },
   confirmButton: {
     flex: 1,
     marginLeft: 8,
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',
   },
   confirmButtonText: {
     fontSize: 16,
-    color: '#ffffff',
+    color: brand.colors.white,
     fontWeight: '500',
   },
 });

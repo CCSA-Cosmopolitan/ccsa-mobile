@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState } from 'react';
 import {
   View,
@@ -84,7 +85,7 @@ export default function NINLookupStep({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Ionicons name="card-outline" size={48} color="#013358" />
+        <Ionicons name="card-outline" size={48} color={brand.colors.primary} />
         <Text style={styles.title}>NIN Lookup</Text>
         <Text style={styles.description}>
           Enter the farmer's National Identification Number (NIN) to fetch and auto-fill personal information
@@ -99,7 +100,7 @@ export default function NINLookupStep({
             name="nin"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="card-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="card-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, errors.nin && styles.inputError]}
                   placeholder="Enter 11-digit NIN"
@@ -126,16 +127,16 @@ export default function NINLookupStep({
                   editable={!isLoading}
                 />
                 {nin.length === 11 && !validationSuccess && !isLoading && (
-                  <TouchableOpacity style={styles.lookupButton} onPress={handleLookup}>
-                    <Ionicons name="search" size={20} color="#ffffff" />
+                  <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.lookupButton} onPress={handleLookup}>
+                    <Ionicons name="search" size={20} color={brand.colors.white} />
                   </TouchableOpacity>
                 )}
                 {isLoading && (
-                  <ActivityIndicator size="small" color="#013358" style={styles.loadingIcon} />
+                  <ActivityIndicator size="small" color={brand.colors.primary} style={styles.loadingIcon} />
                 )}
                 {validationSuccess && (
                   <View style={styles.successIcon}>
-                    <Ionicons name="checkmark-circle" size={20} color="#059669" />
+                    <Ionicons name="checkmark-circle" size={20} color={brand.colors.success} />
                   </View>
                 )}
               </View>
@@ -147,28 +148,28 @@ export default function NINLookupStep({
         </View>
 
         {!validationSuccess && nin.length === 11 && !isLoading && !hasError && (
-          <TouchableOpacity style={styles.lookupButtonLarge} onPress={handleLookup}>
-            <Ionicons name="search" size={24} color="#ffffff" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.lookupButtonLarge} onPress={handleLookup}>
+            <Ionicons name="search" size={24} color={brand.colors.white} />
             <Text style={styles.lookupButtonText}>Lookup NIN</Text>
           </TouchableOpacity>
         )}
 
         {isLoading && (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#013358" />
+            <ActivityIndicator size="large" color={brand.colors.primary} />
             <Text style={styles.loadingText}>Validating NIN...</Text>
           </View>
         )}
 
         {hasError && !isLoading && (
           <View style={styles.errorContainer}>
-            <Ionicons name="alert-circle" size={48} color="#dc2626" />
+            <Ionicons name="alert-circle" size={48} color={brand.colors.error} />
             <Text style={styles.errorTitle}>Validation Failed</Text>
             <Text style={styles.errorDescription}>
               {errorMessage}
             </Text>
-            <TouchableOpacity style={styles.retryButton} onPress={handleLookup}>
-              <Ionicons name="refresh" size={20} color="#ffffff" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.retryButton} onPress={handleLookup}>
+              <Ionicons name="refresh" size={20} color={brand.colors.white} />
               <Text style={styles.retryButtonText}>Try Again</Text>
             </TouchableOpacity>
           </View>
@@ -176,7 +177,7 @@ export default function NINLookupStep({
 
         {validationSuccess && (
           <View style={styles.successContainer}>
-            <Ionicons name="checkmark-circle" size={48} color="#059669" />
+            <Ionicons name="checkmark-circle" size={48} color={brand.colors.success} />
             <Text style={styles.successText}>NIN Validated Successfully!</Text>
             <Text style={styles.successDescription}>
               Personal information has been retrieved and will be pre-filled in the next step.
@@ -186,7 +187,7 @@ export default function NINLookupStep({
 
         {nin.length === 11 && !validationSuccess && !isLoading && !hasError && (
           <View style={styles.warningContainer}>
-            <Ionicons name="alert-circle" size={48} color="#f59e0b" />
+            <Ionicons name="alert-circle" size={48} color={brand.colors.warning} />
             <Text style={styles.warningText}>NIN Validation Required</Text>
             <Text style={styles.warningDescription}>
               Please click "Lookup NIN" to validate this number before proceeding.
@@ -197,20 +198,20 @@ export default function NINLookupStep({
 
       <View style={styles.info}>
         <View style={styles.infoItem}>
-          <Ionicons name="information-circle-outline" size={20} color="#013358" />
+          <Ionicons name="information-circle-outline" size={20} color={brand.colors.primary} />
           <Text style={styles.infoText}>
             NIN must be unique and will be used to identify the farmer
           </Text>
         </View>
         <View style={styles.infoItem}>
-          <Ionicons name="shield-checkmark-outline" size={20} color="#013358" />
+          <Ionicons name="shield-checkmark-outline" size={20} color={brand.colors.primary} />
           <Text style={styles.infoText}>
             All data is securely encrypted and stored
           </Text>
         </View>
         {!validationSuccess && (
           <View style={styles.warningItem}>
-            <Ionicons name="warning-outline" size={20} color="#f59e0b" />
+            <Ionicons name="warning-outline" size={20} color={brand.colors.warning} />
             <Text style={styles.warningText}>
               NIN validation must be successful before proceeding to the next step
             </Text>
@@ -232,13 +233,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   description: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     lineHeight: 24,
   },
@@ -251,16 +252,16 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 8,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   inputIcon: {
     marginLeft: 16,
@@ -270,14 +271,14 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 12,
     fontSize: 18,
-    color: '#1f2937',
+    color: brand.colors.text,
     letterSpacing: 1,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: brand.colors.error,
   },
   lookupButton: {
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     padding: 12,
     margin: 4,
     borderRadius: 8,
@@ -286,14 +287,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 16,
     paddingHorizontal: 24,
     borderRadius: 12,
     marginTop: 16,
   },
   lookupButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 18,
     fontWeight: '600',
     marginLeft: 8,
@@ -313,18 +314,18 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 12,
   },
   errorText: {
     fontSize: 14,
-    color: '#ef4444',
+    color: brand.colors.error,
     marginTop: 4,
   },
   errorTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#dc2626',
+    color: brand.colors.error,
     marginTop: 8,
     marginBottom: 4,
   },
@@ -338,7 +339,7 @@ const styles = StyleSheet.create({
   successText: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#059669',
+    color: brand.colors.success,
     marginTop: 8,
     marginBottom: 4,
   },
@@ -364,7 +365,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   retryButton: {
-    backgroundColor: '#ef4444',
+    backgroundColor: brand.colors.error,
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 8,
@@ -372,7 +373,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   retryButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
@@ -386,13 +387,13 @@ const styles = StyleSheet.create({
   },
   warningDescription: {
     fontSize: 16,
-    color: '#b45309',
+    color: brand.colors.warning,
     textAlign: 'center',
     lineHeight: 22,
     marginTop: 4,
   },
   info: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     padding: 16,
     borderRadius: 12,
   },
@@ -411,7 +412,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 8,
-    backgroundColor: '#fef3c7',
+    backgroundColor: brand.colors.warningSoft,
     padding: 12,
     borderRadius: 8,
   },

@@ -1,14 +1,7 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  SafeAreaView,
-  TouchableOpacity,
-  ScrollView,
-  Alert,
-  Platform,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Alert, Platform } from 'react-native';
+import { SafeAreaView } from '../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -297,14 +290,14 @@ export default function AttendanceScreen({ navigation }) {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Header */}
         <View style={styles.header}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back"
             style={styles.backButton}
             onPress={() => navigation.goBack()}
           >
-            <Ionicons name="arrow-back" size={24} color="#013358" />
+            <Ionicons name="arrow-back" size={24} color={brand.colors.primary} />
           </TouchableOpacity>
           <View style={styles.headerContent}>
-            <Ionicons name="time-outline" size={48} color="#013358" />
+            <Ionicons name="time-outline" size={48} color={brand.colors.primary} />
             <Text style={styles.title}>Attendance</Text>
             <Text style={styles.subtitle}>Track your work hours</Text>
           </View>
@@ -316,7 +309,7 @@ export default function AttendanceScreen({ navigation }) {
             <Ionicons 
               name={isCheckedIn ? "checkmark-circle" : "time-outline"} 
               size={32} 
-              color={isCheckedIn ? "#10b981" : "#f59e0b"} 
+              color={isCheckedIn ? brand.colors.success : brand.colors.warning}
             />
             <Text style={styles.statusTitle}>
               {isCheckedIn ? 'Checked In' : 'Not Checked In'}
@@ -336,7 +329,7 @@ export default function AttendanceScreen({ navigation }) {
             </View>
           )}
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={[
               styles.attendanceButton,
               isCheckedIn ? styles.checkOutButton : styles.checkInButton
@@ -347,7 +340,7 @@ export default function AttendanceScreen({ navigation }) {
             <Ionicons 
               name={isCheckedIn ? "log-out-outline" : "log-in-outline"} 
               size={20} 
-              color="#ffffff" 
+              color={brand.colors.white}
             />
             <Text style={styles.attendanceButtonText}>
               {loading ? 'Processing...' : (isCheckedIn ? 'Check Out' : 'Check In')}
@@ -360,17 +353,17 @@ export default function AttendanceScreen({ navigation }) {
           <Text style={styles.sectionTitle}>Today's Summary</Text>
           <View style={styles.summaryGrid}>
             <View style={styles.summaryItem}>
-              <Ionicons name="log-in-outline" size={24} color="#10b981" />
+              <Ionicons name="log-in-outline" size={24} color={brand.colors.success} />
               <Text style={styles.summaryLabel}>Check-ins</Text>
               <Text style={styles.summaryValue}>{getTodayCheckIns()}</Text>
             </View>
             <View style={styles.summaryItem}>
-              <Ionicons name="log-out-outline" size={24} color="#ef4444" />
+              <Ionicons name="log-out-outline" size={24} color={brand.colors.error} />
               <Text style={styles.summaryLabel}>Check-outs</Text>
               <Text style={styles.summaryValue}>{getTodayCheckOuts()}</Text>
             </View>
             <View style={styles.summaryItem}>
-              <Ionicons name="time-outline" size={24} color="#3b82f6" />
+              <Ionicons name="time-outline" size={24} color={brand.colors.info} />
               <Text style={styles.summaryLabel}>Total Time</Text>
               <Text style={styles.summaryValue}>{getTodayTotalTime()}</Text>
             </View>
@@ -396,7 +389,7 @@ export default function AttendanceScreen({ navigation }) {
               
               const displayType = itemType === 'check_in' ? 'Checked In' : 'Checked Out';
               const iconName = itemType === 'check_in' ? "log-in-outline" : "log-out-outline";
-              const iconColor = itemType === 'check_in' ? "#10b981" : "#ef4444";
+              const iconColor = itemType === 'check_in' ? brand.colors.success : brand.colors.error;
               
               const hasValidLocation = latitude && longitude && 
                                      typeof latitude === 'number' && typeof longitude === 'number' &&
@@ -439,7 +432,7 @@ export default function AttendanceScreen({ navigation }) {
             })
           ) : (
             <View style={styles.emptyState}>
-              <Ionicons name="time-outline" size={48} color="#9ca3af" />
+              <Ionicons name="time-outline" size={48} color={brand.colors.gray} />
               <Text style={styles.emptyText}>No attendance records yet</Text>
               <Text style={styles.emptySubtext}>Check in to start tracking</Text>
             </View>
@@ -450,19 +443,19 @@ export default function AttendanceScreen({ navigation }) {
         <View style={styles.instructionsCard}>
           <Text style={styles.instructionsTitle}>How it works</Text>
           <View style={styles.instructionItem}>
-            <Ionicons name="location-outline" size={20} color="#3b82f6" />
+            <Ionicons name="location-outline" size={20} color={brand.colors.info} />
             <Text style={styles.instructionText}>
               Location tracking ensures accurate attendance recording
             </Text>
           </View>
           <View style={styles.instructionItem}>
-            <Ionicons name="time-outline" size={20} color="#3b82f6" />
+            <Ionicons name="time-outline" size={20} color={brand.colors.info} />
             <Text style={styles.instructionText}>
               Check in when you start work, check out when you finish
             </Text>
           </View>
           <View style={styles.instructionItem}>
-            <Ionicons name="cloud-upload-outline" size={20} color="#3b82f6" />
+            <Ionicons name="cloud-upload-outline" size={20} color={brand.colors.info} />
             <Text style={styles.instructionText}>
               Data is automatically synced when internet is available
             </Text>
@@ -476,7 +469,7 @@ export default function AttendanceScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
   },
   scrollContent: {
     padding: 20,
@@ -492,7 +485,7 @@ const styles = StyleSheet.create({
     top: 0,
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -505,17 +498,17 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#013358',
+    color: brand.colors.primary,
     marginTop: 16,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
   },
   statusCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     padding: 24,
     marginBottom: 20,
@@ -533,7 +526,7 @@ const styles = StyleSheet.create({
   statusTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginLeft: 12,
   },
   statusDetails: {
@@ -546,12 +539,12 @@ const styles = StyleSheet.create({
   },
   statusLabel: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
   },
   statusValue: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   attendanceButton: {
     flexDirection: 'row',
@@ -562,19 +555,19 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   checkInButton: {
-    backgroundColor: '#10b981',
+    backgroundColor: brand.colors.success,
   },
   checkOutButton: {
-    backgroundColor: '#ef4444',
+    backgroundColor: brand.colors.error,
   },
   attendanceButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 18,
     fontWeight: '600',
     marginLeft: 8,
   },
   summaryCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     padding: 20,
     marginBottom: 20,
@@ -587,7 +580,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 16,
   },
   summaryGrid: {
@@ -603,17 +596,17 @@ const styles = StyleSheet.create({
   },
   summaryLabel: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 8,
     marginBottom: 4,
   },
   summaryValue: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   historyCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     padding: 20,
     marginBottom: 20,
@@ -644,22 +637,22 @@ const styles = StyleSheet.create({
   historyType: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   historyTime: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 2,
   },
   historyLocation: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#8b5cf6',
     marginBottom: 2,
   },
   historyDuration: {
-    fontSize: 12,
-    color: '#10b981',
+    fontSize: 13,
+    color: brand.colors.success,
   },
   emptyState: {
     alignItems: 'center',
@@ -668,16 +661,16 @@ const styles = StyleSheet.create({
   emptyText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 12,
     marginBottom: 4,
   },
   emptySubtext: {
     fontSize: 14,
-    color: '#9ca3af',
+    color: brand.colors.gray,
   },
   instructionsCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     padding: 20,
     shadowColor: '#000',
@@ -689,7 +682,7 @@ const styles = StyleSheet.create({
   instructionsTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 16,
   },
   instructionItem: {
@@ -699,7 +692,7 @@ const styles = StyleSheet.create({
   },
   instructionText: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginLeft: 12,
     flex: 1,
   },

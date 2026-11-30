@@ -1,16 +1,7 @@
+import brand from '../../theme/brand';
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  FlatList,
-  StyleSheet,
-  SafeAreaView,
-  StatusBar,
-  ActivityIndicator,
-  Image,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, StatusBar, ActivityIndicator, Image } from 'react-native';
+import { SafeAreaView } from '../../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import { householdService, HouseholdRecord } from '../../services/householdService';
 
@@ -63,7 +54,7 @@ export default function HouseholdSearchScreen({ navigation }: { navigation: any 
       (item.headFirstName?.[0] || 'H') + (item.headLastName?.[0] || 'H');
 
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         style={styles.resultCard}
         onPress={() => navigation.navigate('HouseholdDetails', { household: item })}
         activeOpacity={0.7}
@@ -90,7 +81,7 @@ export default function HouseholdSearchScreen({ navigation }: { navigation: any 
             <Ionicons
               name={isSynced ? 'checkmark-circle' : 'time-outline'}
               size={12}
-              color={isSynced ? '#059669' : '#d97706'}
+              color={isSynced ? brand.colors.success : brand.colors.warning}
             />
             <Text style={[styles.badgeText, isSynced ? styles.badgeTextSynced : styles.badgeTextPending]}>
               {isSynced ? 'SYNCED' : 'OFFLINE'}
@@ -100,14 +91,14 @@ export default function HouseholdSearchScreen({ navigation }: { navigation: any 
 
         <View style={styles.cardFooter}>
           <View style={styles.locationInfo}>
-            <Ionicons name="location-outline" size={15} color="#6b7280" />
+            <Ionicons name="location-outline" size={15} color={brand.colors.darkGray} />
             <Text style={styles.locationText} numberOfLines={1}>
               {[item.ward, item.lga, item.state].filter(Boolean).join(', ') || 'Location captured'}
             </Text>
           </View>
 
           <View style={styles.occupantsInfo}>
-            <Ionicons name="people-outline" size={15} color="#6b7280" style={{ marginRight: 4 }} />
+            <Ionicons name="people-outline" size={15} color={brand.colors.darkGray} style={{ marginRight: 4 }} />
             <Text style={styles.occupantsText}>
               {item.totalHouseholdMembers || 1} {item.totalHouseholdMembers === 1 ? 'person' : 'residents'}
             </Text>
@@ -119,7 +110,7 @@ export default function HouseholdSearchScreen({ navigation }: { navigation: any 
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f9fafb" />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
       {/* Header */}
       <View style={styles.header}>
@@ -132,19 +123,19 @@ export default function HouseholdSearchScreen({ navigation }: { navigation: any 
       {/* Search Input */}
       <View style={styles.searchSection}>
         <View style={styles.searchInputContainer}>
-          <Ionicons name="search" size={20} color="#9ca3af" style={styles.searchIcon} />
+          <Ionicons name="search" size={20} color={brand.colors.gray} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder="Type house number, name, NIN or LGA..."
-            placeholderTextColor="#9ca3af"
+            placeholderTextColor={brand.colors.gray}
             value={searchQuery}
             onChangeText={setSearchQuery}
             returnKeyType="search"
             onSubmitEditing={handleSearch}
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={clearSearch} style={{ padding: 4 }}>
-              <Ionicons name="close-circle" size={18} color="#9ca3af" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Clear search" onPress={clearSearch} style={{ padding: 4 }}>
+              <Ionicons name="close-circle" size={18} color={brand.colors.gray} />
             </TouchableOpacity>
           )}
         </View>
@@ -153,7 +144,7 @@ export default function HouseholdSearchScreen({ navigation }: { navigation: any 
         {hasSearched && (
           <View style={styles.filtersRow}>
             {(['ALL', 'SYNCED', 'PENDING'] as const).map((st) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 key={st}
                 style={[styles.filterChip, filterStatus === st && styles.filterChipActive]}
                 onPress={() => setFilterStatus(st)}
@@ -175,7 +166,7 @@ export default function HouseholdSearchScreen({ navigation }: { navigation: any 
       {/* Content */}
       {loading ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#013358" />
+          <ActivityIndicator size="large" color={brand.colors.primary} />
           <Text style={styles.loadingText}>Searching registry...</Text>
         </View>
       ) : hasSearched && filteredResults.length > 0 ? (
@@ -188,7 +179,7 @@ export default function HouseholdSearchScreen({ navigation }: { navigation: any 
         />
       ) : hasSearched && filteredResults.length === 0 ? (
         <View style={styles.centerContainer}>
-          <Ionicons name="alert-circle-outline" size={60} color="#9ca3af" />
+          <Ionicons name="alert-circle-outline" size={60} color={brand.colors.gray} />
           <Text style={styles.emptyTitle}>No Matching Households</Text>
           <Text style={styles.emptySubtitle}>
             No records matched &quot;{searchQuery}&quot;. Please verify the house number or leader name.
@@ -196,7 +187,7 @@ export default function HouseholdSearchScreen({ navigation }: { navigation: any 
         </View>
       ) : (
         <View style={styles.centerContainer}>
-          <Ionicons name="search-outline" size={72} color="#d1d5db" />
+          <Ionicons name="search-outline" size={72} color={brand.colors.lightGray} />
           <Text style={styles.initialTitle}>Instant Registry Lookup</Text>
           <Text style={styles.initialSubtitle}>
             Search by standard House ID (e.g. NG-KAN-...), Head of Household NIN, full name, or phone number.
@@ -210,39 +201,39 @@ export default function HouseholdSearchScreen({ navigation }: { navigation: any 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
   },
   header: {
     paddingHorizontal: 24,
     paddingTop: 16,
     paddingBottom: 14,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: brand.colors.lightGray,
   },
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 4,
   },
   searchSection: {
     paddingHorizontal: 24,
     paddingVertical: 14,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: brand.colors.infoSoft,
   },
   searchInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
     paddingHorizontal: 14,
     height: 52,
@@ -253,7 +244,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 15,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   filtersRow: {
     flexDirection: 'row',
@@ -264,32 +255,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: brand.colors.infoSoft,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: brand.colors.lightGray,
   },
   filterChipActive: {
-    backgroundColor: '#013358',
-    borderColor: '#013358',
+    backgroundColor: brand.colors.primary,
+    borderColor: brand.colors.primary,
   },
   filterChipText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#475569',
+    color: brand.colors.darkGray,
   },
   filterChipTextActive: {
-    color: '#ffffff',
+    color: brand.colors.white,
   },
   listContainer: {
     padding: 20,
   },
   resultCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 12,
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: brand.colors.lightGray,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -299,7 +290,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -310,10 +301,10 @@ const styles = StyleSheet.create({
     borderRadius: 23,
     marginRight: 12,
     borderWidth: 1.5,
-    borderColor: '#013358',
+    borderColor: brand.colors.primary,
   },
   avatarText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 15,
     fontWeight: '700',
   },
@@ -323,18 +314,18 @@ const styles = StyleSheet.create({
   houseNumber: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#013358',
+    color: brand.colors.primary,
     letterSpacing: 0.3,
   },
   headName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 2,
   },
   contactDetails: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     marginTop: 2,
   },
   badge: {
@@ -346,13 +337,13 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   badgeSynced: {
-    backgroundColor: '#d1fae5',
+    backgroundColor: brand.colors.successSoft,
   },
   badgePending: {
-    backgroundColor: '#fef3c7',
+    backgroundColor: brand.colors.warningSoft,
   },
   badgeText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '700',
   },
   badgeTextSynced: {
@@ -379,7 +370,7 @@ const styles = StyleSheet.create({
   },
   locationText: {
     fontSize: 13,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     flex: 1,
   },
   occupantsInfo: {
@@ -388,7 +379,7 @@ const styles = StyleSheet.create({
   },
   occupantsText: {
     fontSize: 13,
-    color: '#475569',
+    color: brand.colors.darkGray,
     fontWeight: '500',
   },
   centerContainer: {
@@ -400,17 +391,17 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 12,
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
   },
   initialTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#374151',
+    color: brand.colors.text,
     marginTop: 16,
   },
   initialSubtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     lineHeight: 20,
     marginTop: 8,
@@ -418,12 +409,12 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#374151',
+    color: brand.colors.text,
     marginTop: 14,
   },
   emptySubtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     lineHeight: 20,
     marginTop: 6,

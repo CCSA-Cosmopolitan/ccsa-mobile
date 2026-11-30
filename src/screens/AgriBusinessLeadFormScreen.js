@@ -1,18 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  SafeAreaView,
-  Image,
-} from 'react-native';
+import ReviewSheet from '../components/ui/ReviewSheet';
+import { useFormDraft } from '../hooks/useFormDraft';
+import DraftBanner from '../components/ui/DraftBanner';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, ScrollView, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, Image } from 'react-native';
+import { SafeAreaView } from '../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import brand from '../theme/brand';
 import * as ImagePicker from 'expo-image-picker';
@@ -78,6 +69,7 @@ const STEPS = [
 
 export default function AgriBusinessLeadFormScreen({ navigation }) {
   const [currentStep, setCurrentStep] = useState(1);
+  const [reviewData, setReviewData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
   const [locationLoading, setLocationLoading] = useState(false);
@@ -85,7 +77,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
   const [isPhoneVerified, setIsPhoneVerified] = useState(false);
   const [phoneModalVisible, setPhoneModalVisible] = useState(false);
 
-  const { control, handleSubmit, setValue, watch, trigger, formState: { errors } } = useForm({
+  const { control, handleSubmit, setValue, watch, trigger, reset, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       businessName: '',
@@ -108,6 +100,9 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
     }
   });
 
+  const restoredLocation = useRef(null);
+  const draft = useFormDraft('business-capture', watch(), values => { restoredLocation.current = values; reset(values); setCurrentStep(1); setIsPhoneVerified(false); });
+
   const interestsWatch = watch('interests') || [];
   const selectedState = watch('state');
   const selectedLGA = watch('lga');
@@ -121,6 +116,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
   }, [watchedPhone]);
 
   useEffect(() => {
+    if (restoredLocation.current?.state === selectedState) return;
     if (selectedState) {
       setValue('lga', '');
       setValue('ward', '');
@@ -129,6 +125,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
   }, [selectedState, setValue]);
 
   useEffect(() => {
+    if (restoredLocation.current?.lga === selectedLGA) return;
     if (selectedLGA) {
       setValue('ward', '');
       setValue('pollingUnit', '');
@@ -136,6 +133,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
   }, [selectedLGA, setValue]);
 
   useEffect(() => {
+    if (restoredLocation.current?.ward === selectedWard) return;
     if (selectedWard) {
       setValue('pollingUnit', '');
     }
@@ -272,7 +270,8 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
     }
   };
 
-  const onSubmit = async (data) => {
+  const onSubmit = data => setReviewData(data);
+  const submitConfirmed = async (data) => {
     if (!isPhoneVerified) {
       Alert.alert('Verification Required', 'Please verify contact phone number before submitting.');
       return;
@@ -281,6 +280,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
     setLoading(true);
     try {
       await agribusinessService.submitAgribusinessLead(data);
+      void draft.clear();
       Alert.alert('Registration Successful', 'Agri-Business enterprise onboarded successfully!', [
         { text: 'OK', onPress: () => navigation.goBack() }
       ]);
@@ -293,15 +293,17 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
+      <ReviewSheet visible={!!reviewData} title="Review agri-business" rows={[['Business', reviewData?.businessName], ['Contact', reviewData?.contactName], ['Phone', reviewData?.phone], ['Location', [reviewData?.lga, reviewData?.state].filter(Boolean).join(', ')]]} busy={loading} onCancel={() => setReviewData(null)} onConfirm={() => { const values = reviewData; setReviewData(null); void submitConfirmed(values); }} />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={styles.keyboardView}
       >
+        <DraftBanner draft={draft} />
         {/* Header with Progress Bar matching AddFarmerScreen */}
         <View style={styles.header}>
           <View style={styles.headerTop}>
-            <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBackBtn}>
-              <Ionicons name="arrow-back" size={22} color="#1f2937" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" onPress={() => navigation.goBack()} style={styles.headerBackBtn}>
+              <Ionicons name="arrow-back" size={22} color={brand.colors.text} />
             </TouchableOpacity>
             <View style={{ flex: 1 }}>
               <Text style={styles.title}>Agri-Business Enrollment</Text>
@@ -330,7 +332,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
           {currentStep === 1 && (
             <View style={styles.stepContainer}>
               <View style={styles.stepHeader}>
-                <Ionicons name="business-outline" size={48} color="#013358" />
+                <Ionicons name="business-outline" size={48} color={brand.colors.primary} />
                 <Text style={styles.stepTitle}>Enterprise Details</Text>
                 <Text style={styles.stepDesc}>
                   Enter the commercial enterprise information or scan CAC certificate for auto-fill.
@@ -341,7 +343,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
               <View style={styles.smartCard}>
                 <View style={styles.smartHeader}>
                   <View style={styles.smartBadge}>
-                    <Ionicons name="sparkles" size={14} color="#013358" />
+                    <Ionicons name="sparkles" size={14} color={brand.colors.primary} />
                     <Text style={styles.smartBadgeText}>SMART ONBOARDING</Text>
                   </View>
                   <Text style={styles.smartTitle}>Document Auto-Fill</Text>
@@ -354,16 +356,16 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                   <Image source={{ uri: documentImage }} style={styles.docPreview} />
                 )}
 
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   style={styles.scanButton}
                   onPress={captureDocument}
                   disabled={aiLoading}
                 >
                   {aiLoading ? (
-                    <ActivityIndicator size="small" color="#ffffff" />
+                    <ActivityIndicator size="small" color={brand.colors.white} />
                   ) : (
                     <>
-                      <Ionicons name="camera-outline" size={20} color="#ffffff" style={{ marginRight: 8 }} />
+                      <Ionicons name="camera-outline" size={20} color={brand.colors.white} style={{ marginRight: 8 }} />
                       <Text style={styles.scanButtonText}>
                         {documentImage ? 'Scan Another Document' : 'Capture Business Document'}
                       </Text>
@@ -380,11 +382,11 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                   name="businessName"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <View style={[styles.inputContainer, errors.businessName && styles.inputError]}>
-                      <Ionicons name="briefcase-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                      <Ionicons name="briefcase-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. Savannah Agri Processing Ltd"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={value}
                         onChangeText={onChange}
                         onBlur={onBlur}
@@ -423,11 +425,11 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                   name="registrationNumber"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <View style={styles.inputContainer}>
-                      <Ionicons name="document-text-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                      <Ionicons name="document-text-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. RC-1849204"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={value}
                         onChangeText={onChange}
                         onBlur={onBlur}
@@ -446,11 +448,11 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                   name="tin"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <View style={styles.inputContainer}>
-                      <Ionicons name="card-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                      <Ionicons name="card-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. 29384729-0001"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={value}
                         onChangeText={onChange}
                         onBlur={onBlur}
@@ -467,7 +469,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
           {currentStep === 2 && (
             <View style={styles.stepContainer}>
               <View style={styles.stepHeader}>
-                <Ionicons name="person-circle-outline" size={48} color="#013358" />
+                <Ionicons name="person-circle-outline" size={48} color={brand.colors.primary} />
                 <Text style={styles.stepTitle}>Representative & Verification</Text>
                 <Text style={styles.stepDesc}>
                   Enter the authorized primary representative and verify their mobile number.
@@ -482,11 +484,11 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                   name="contactName"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <View style={[styles.inputContainer, errors.contactName && styles.inputError]}>
-                      <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                      <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. Ibrahim Abubakar"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={value}
                         onChangeText={onChange}
                         onBlur={onBlur}
@@ -503,7 +505,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                   <Text style={styles.label}>Phone Number *</Text>
                   {isPhoneVerified ? (
                     <View style={styles.verifiedBadge}>
-                      <Ionicons name="checkmark-circle" size={14} color="#059669" />
+                      <Ionicons name="checkmark-circle" size={14} color={brand.colors.success} />
                       <Text style={styles.verifiedText}>VERIFIED</Text>
                     </View>
                   ) : (
@@ -516,18 +518,18 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                   name="phone"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <View style={[styles.inputContainer, errors.phone && styles.inputError]}>
-                      <Ionicons name="call-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                      <Ionicons name="call-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. 08012345678"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={value}
                         onChangeText={onChange}
                         onBlur={onBlur}
                         keyboardType="phone-pad"
                       />
                       {value && value.length >= 10 && !isPhoneVerified && (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button" hitSlop={12}
                           style={styles.verifyBtn}
                           onPress={() => setPhoneModalVisible(true)}
                         >
@@ -548,11 +550,11 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                   name="email"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <View style={[styles.inputContainer, errors.email && styles.inputError]}>
-                      <Ionicons name="mail-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                      <Ionicons name="mail-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. contact@enterprise.ng"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={value}
                         onChangeText={onChange}
                         onBlur={onBlur}
@@ -571,7 +573,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
           {currentStep === 3 && (
             <View style={styles.stepContainer}>
               <View style={styles.stepHeader}>
-                <Ionicons name="location-outline" size={48} color="#013358" />
+                <Ionicons name="location-outline" size={48} color={brand.colors.primary} />
                 <Text style={styles.stepTitle}>Location & Coordinates</Text>
                 <Text style={styles.stepDesc}>
                   Map the physical facility or operational hub using GPS coordinates.
@@ -581,7 +583,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
               {/* GPS Capture Card */}
               <View style={styles.gpsCard}>
                 <View style={styles.gpsRow}>
-                  <Ionicons name="navigate-circle" size={32} color="#013358" />
+                  <Ionicons name="navigate-circle" size={32} color={brand.colors.primary} />
                   <View style={{ flex: 1, marginLeft: 12 }}>
                     <Text style={styles.gpsTitle}>Facility GPS Geopoint</Text>
                     <Text style={styles.gpsDesc}>
@@ -590,16 +592,16 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                         : 'No coordinates pinned yet'}
                     </Text>
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" hitSlop={12}
                     style={styles.gpsButton}
                     onPress={captureLocation}
                     disabled={locationLoading}
                   >
                     {locationLoading ? (
-                      <ActivityIndicator size="small" color="#ffffff" />
+                      <ActivityIndicator size="small" color={brand.colors.white} />
                     ) : (
                       <>
-                        <Ionicons name="pin" size={16} color="#ffffff" style={{ marginRight: 4 }} />
+                        <Ionicons name="pin" size={16} color={brand.colors.white} style={{ marginRight: 4 }} />
                         <Text style={styles.gpsButtonText}>
                           {watchedLat ? 'Re-pin' : 'Capture'}
                         </Text>
@@ -691,11 +693,11 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                   name="address"
                   render={({ field: { onChange, onBlur, value } }) => (
                     <View style={styles.inputContainer}>
-                      <Ionicons name="map-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                      <Ionicons name="map-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. Km 12 Zaria Road, Near Central Grain Market"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={value}
                         onChangeText={onChange}
                         onBlur={onBlur}
@@ -711,7 +713,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
           {currentStep === 4 && (
             <View style={styles.stepContainer}>
               <View style={styles.stepHeader}>
-                <Ionicons name="pricetags-outline" size={48} color="#013358" />
+                <Ionicons name="pricetags-outline" size={48} color={brand.colors.primary} />
                 <Text style={styles.stepTitle}>Interests & Value Chain</Text>
                 <Text style={styles.stepDesc}>
                   Select areas of collaboration and describe products or services offered.
@@ -725,7 +727,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                   {INTEREST_AREAS.map((interest) => {
                     const isSelected = interestsWatch.includes(interest);
                     return (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" hitSlop={12}
                         key={interest}
                         style={[styles.chip, isSelected && styles.chipSelected]}
                         onPress={() => toggleInterest(interest)}
@@ -734,7 +736,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                         <Ionicons
                           name={isSelected ? 'checkmark-circle' : 'add-circle-outline'}
                           size={16}
-                          color={isSelected ? '#ffffff' : '#475569'}
+                          color={isSelected ? brand.colors.white : brand.colors.darkGray}
                           style={{ marginRight: 6 }}
                         />
                         <Text style={[styles.chipText, isSelected && styles.chipTextSelected]}>
@@ -758,7 +760,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
                       <TextInput
                         style={[styles.input, styles.textArea]}
                         placeholder="Detail the capacity, crops aggregated, warehousing tons, or inputs distributed..."
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={value}
                         onChangeText={onChange}
                         onBlur={onBlur}
@@ -800,29 +802,29 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
         {/* Navigation Footer */}
         <View style={styles.navigation}>
           {currentStep > 1 && (
-            <TouchableOpacity style={styles.backButton} onPress={handlePrev}>
-              <Ionicons name="arrow-back" size={20} color="#6b7280" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" style={styles.backButton} onPress={handlePrev}>
+              <Ionicons name="arrow-back" size={20} color={brand.colors.darkGray} />
               <Text style={styles.backButtonText}>Back</Text>
             </TouchableOpacity>
           )}
 
           <View style={styles.navigationRight}>
             {currentStep < STEPS.length ? (
-              <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
+              <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.nextButton} onPress={handleNext}>
                 <Text style={styles.nextButtonText}>Next</Text>
-                <Ionicons name="arrow-forward" size={20} color="#ffffff" />
+                <Ionicons name="arrow-forward" size={20} color={brand.colors.white} />
               </TouchableOpacity>
             ) : (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12}
                 style={styles.submitButton}
                 onPress={handleSubmit(onSubmit)}
                 disabled={loading}
               >
                 {loading ? (
-                  <ActivityIndicator size="small" color="#ffffff" />
+                  <ActivityIndicator size="small" color={brand.colors.white} />
                 ) : (
                   <>
-                    <Ionicons name="checkmark-done" size={20} color="#ffffff" style={{ marginRight: 8 }} />
+                    <Ionicons name="checkmark-done" size={20} color={brand.colors.white} style={{ marginRight: 8 }} />
                     <Text style={styles.submitButtonText}>Enroll Enterprise</Text>
                   </>
                 )}
@@ -850,7 +852,7 @@ export default function AgriBusinessLeadFormScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
   },
   keyboardView: {
     flex: 1,
@@ -860,8 +862,8 @@ const styles = StyleSheet.create({
     paddingTop: 16,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
+    borderBottomColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.offWhite,
   },
   headerTop: {
     flexDirection: 'row',
@@ -872,7 +874,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 8,
-    backgroundColor: '#e5e7eb',
+    backgroundColor: brand.colors.lightGray,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -880,11 +882,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   stepText: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 2,
   },
   progressContainer: {
@@ -892,13 +894,13 @@ const styles = StyleSheet.create({
   },
   progressBar: {
     height: 6,
-    backgroundColor: '#e5e7eb',
+    backgroundColor: brand.colors.lightGray,
     borderRadius: 3,
     overflow: 'hidden',
   },
   progressFill: {
     height: '100%',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     borderRadius: 3,
   },
   content: {
@@ -916,13 +918,13 @@ const styles = StyleSheet.create({
   stepTitle: {
     fontSize: 22,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 12,
     marginBottom: 6,
   },
   stepDesc: {
     fontSize: 15,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     lineHeight: 22,
     paddingHorizontal: 12,
@@ -941,7 +943,7 @@ const styles = StyleSheet.create({
   smartBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#e0f2fe',
+    backgroundColor: brand.colors.infoSoft,
     alignSelf: 'flex-start',
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -950,20 +952,20 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   smartBadgeText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '800',
-    color: '#013358',
+    color: brand.colors.primary,
     letterSpacing: 0.5,
   },
   smartTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0f172a',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   smartDesc: {
     fontSize: 13,
-    color: '#475569',
+    color: brand.colors.darkGray,
     lineHeight: 18,
   },
   docPreview: {
@@ -977,19 +979,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     borderRadius: 10,
   },
   scanButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 15,
     fontWeight: '600',
   },
   gpsCard: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: brand.colors.lightGray,
     borderRadius: 14,
     padding: 16,
     marginBottom: 20,
@@ -1001,23 +1003,23 @@ const styles = StyleSheet.create({
   gpsTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1e293b',
+    color: brand.colors.text,
   },
   gpsDesc: {
     fontSize: 13,
-    color: '#64748b',
+    color: brand.colors.darkGray,
     marginTop: 2,
   },
   gpsButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
   },
   gpsButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 13,
     fontWeight: '600',
   },
@@ -1033,40 +1035,40 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 15,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 8,
   },
   fieldHint: {
     fontSize: 13,
-    color: '#64748b',
+    color: brand.colors.darkGray,
     marginBottom: 10,
   },
   verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#d1fae5',
+    backgroundColor: brand.colors.successSoft,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
     gap: 4,
   },
   verifiedText: {
-    color: '#059669',
-    fontSize: 11,
+    color: brand.colors.success,
+    fontSize: 13,
     fontWeight: '800',
   },
   unverifiedText: {
-    color: '#d97706',
-    fontSize: 12,
+    color: brand.colors.warning,
+    fontSize: 13,
     fontWeight: '600',
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     minHeight: 54,
   },
   inputIcon: {
@@ -1078,26 +1080,26 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     paddingHorizontal: 10,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: brand.colors.error,
   },
   verifyBtn: {
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
     marginRight: 8,
   },
   verifyBtnText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 13,
     fontWeight: '600',
   },
   errorText: {
     fontSize: 13,
-    color: '#ef4444',
+    color: brand.colors.error,
     marginTop: 4,
   },
   chipsContainer: {
@@ -1108,16 +1110,16 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f1f5f9',
+    backgroundColor: brand.colors.infoSoft,
     borderWidth: 1,
-    borderColor: '#cbd5e1',
+    borderColor: brand.colors.lightGray,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 20,
   },
   chipSelected: {
-    backgroundColor: '#013358',
-    borderColor: '#013358',
+    backgroundColor: brand.colors.primary,
+    borderColor: brand.colors.primary,
   },
   chipText: {
     fontSize: 13,
@@ -1125,7 +1127,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   chipTextSelected: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontWeight: '700',
   },
   textAreaContainer: {
@@ -1137,9 +1139,9 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   reviewCard: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
     padding: 16,
     marginTop: 10,
@@ -1147,7 +1149,7 @@ const styles = StyleSheet.create({
   reviewTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#0f172a',
+    color: brand.colors.text,
     marginBottom: 10,
   },
   reviewRow: {
@@ -1155,16 +1157,16 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 6,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e2e8f0',
+    borderBottomColor: brand.colors.lightGray,
   },
   reviewLabel: {
     fontSize: 13,
-    color: '#64748b',
+    color: brand.colors.darkGray,
     fontWeight: '500',
   },
   reviewValue: {
     fontSize: 13,
-    color: '#0f172a',
+    color: brand.colors.text,
     fontWeight: '600',
     flex: 1,
     textAlign: 'right',
@@ -1176,8 +1178,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 18,
     borderTopWidth: 1,
-    borderTopColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
+    borderTopColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.white,
   },
   backButton: {
     flexDirection: 'row',
@@ -1187,7 +1189,7 @@ const styles = StyleSheet.create({
   },
   backButtonText: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginLeft: 8,
     fontWeight: '500',
   },
@@ -1198,28 +1200,28 @@ const styles = StyleSheet.create({
   nextButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 8,
   },
   nextButtonText: {
     fontSize: 16,
-    color: '#ffffff',
+    color: brand.colors.white,
     marginRight: 8,
     fontWeight: '600',
   },
   submitButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#059669',
+    backgroundColor: brand.colors.success,
     paddingVertical: 12,
     paddingHorizontal: 22,
     borderRadius: 8,
   },
   submitButtonText: {
     fontSize: 16,
-    color: '#ffffff',
+    color: brand.colors.white,
     fontWeight: '600',
   },
 });

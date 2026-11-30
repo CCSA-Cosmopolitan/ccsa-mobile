@@ -1,16 +1,6 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { SafeAreaView } from '../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -72,11 +62,11 @@ export default function RegisterScreen({ navigation }) {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back"
               style={styles.backButton}
               onPress={() => navigation.goBack()}
             >
-              <Ionicons name="arrow-back" size={24} color="#374151" />
+              <Ionicons name="arrow-back" size={24} color={brand.colors.text} />
             </TouchableOpacity>
             
             <View style={styles.logoContainer}>
@@ -99,7 +89,7 @@ export default function RegisterScreen({ navigation }) {
                 name="firstName"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[styles.input, errors.firstName && styles.inputError]}
                       placeholder="Enter your first name"
@@ -124,7 +114,7 @@ export default function RegisterScreen({ navigation }) {
                 name="lastName"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[styles.input, errors.lastName && styles.inputError]}
                       placeholder="Enter your last name"
@@ -149,7 +139,7 @@ export default function RegisterScreen({ navigation }) {
                 name="phoneNumber"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="call-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="call-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[styles.input, errors.phoneNumber && styles.inputError]}
                       placeholder="08012345678"
@@ -175,7 +165,7 @@ export default function RegisterScreen({ navigation }) {
                 name="email"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="mail-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="mail-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[styles.input, errors.email && styles.inputError]}
                       placeholder="Enter your email"
@@ -202,7 +192,7 @@ export default function RegisterScreen({ navigation }) {
                 name="password"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="lock-closed-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="lock-closed-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[styles.input, errors.password && styles.inputError]}
                       placeholder="Create a password"
@@ -211,14 +201,14 @@ export default function RegisterScreen({ navigation }) {
                       onBlur={onBlur}
                       secureTextEntry={!showPassword}
                     />
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" hitSlop={12}
                       style={styles.eyeButton}
                       onPress={() => setShowPassword(!showPassword)}
                     >
                       <Ionicons
                         name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                         size={20}
-                        color="#9ca3af"
+                        color={brand.colors.gray}
                       />
                     </TouchableOpacity>
                   </View>
@@ -237,7 +227,7 @@ export default function RegisterScreen({ navigation }) {
                 name="confirmPassword"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="lock-closed-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="lock-closed-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[styles.input, errors.confirmPassword && styles.inputError]}
                       placeholder="Confirm your password"
@@ -246,14 +236,14 @@ export default function RegisterScreen({ navigation }) {
                       onBlur={onBlur}
                       secureTextEntry={!showConfirmPassword}
                     />
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" hitSlop={12}
                       style={styles.eyeButton}
                       onPress={() => setShowConfirmPassword(!showConfirmPassword)}
                     >
                       <Ionicons
                         name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'}
                         size={20}
-                        color="#9ca3af"
+                        color={brand.colors.gray}
                       />
                     </TouchableOpacity>
                   </View>
@@ -265,7 +255,7 @@ export default function RegisterScreen({ navigation }) {
             </View>
 
             {/* Register Button */}
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.registerButton}
               onPress={handleSubmit(onSubmit)}
               disabled={loading}
@@ -276,7 +266,7 @@ export default function RegisterScreen({ navigation }) {
             {/* Login Link */}
             <View style={styles.loginContainer}>
               <Text style={styles.loginText}>Already have an account? </Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+              <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => navigation.navigate('Login')}>
                 <Text style={styles.loginLink}>Sign In</Text>
               </TouchableOpacity>
             </View>

@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -194,7 +195,7 @@ export default function PhoneVerificationModal({
   const renderSendStep = () => (
     <View style={styles.stepContainer}>
       <View style={styles.iconContainer}>
-        <Ionicons name="phone-portrait-outline" size={48} color="#013358" />
+        <Ionicons name="phone-portrait-outline" size={48} color={brand.colors.primary} />
       </View>
       
       <Text style={styles.title}>Verify Phone Number</Text>
@@ -203,34 +204,34 @@ export default function PhoneVerificationModal({
       </Text>
       
       <View style={styles.phoneDisplay}>
-        <Ionicons name="call-outline" size={20} color="#6b7280" />
+        <Ionicons name="call-outline" size={20} color={brand.colors.darkGray} />
         <Text style={styles.phoneNumber}>
           {phoneVerificationService.formatPhoneNumber(phoneNumber)}
         </Text>
       </View>
       
       <View style={styles.buttonContainer}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           style={styles.primaryButton}
           onPress={handleSendCode}
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color="#ffffff" />
+            <ActivityIndicator color={brand.colors.white} />
           ) : (
             <>
-              <Ionicons name="paper-plane-outline" size={20} color="#ffffff" />
+              <Ionicons name="paper-plane-outline" size={20} color={brand.colors.white} />
               <Text style={styles.primaryButtonText}>Send Code</Text>
             </>
           )}
         </TouchableOpacity>
         
-        <TouchableOpacity style={styles.secondaryButton} onPress={onCancel}>
+        <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.secondaryButton} onPress={onCancel}>
           <Text style={styles.secondaryButtonText}>Cancel</Text>
         </TouchableOpacity>
 
         {onSkip && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.skipButton}
             onPress={() => {
               phoneVerificationService.clearVerification();
@@ -247,7 +248,7 @@ export default function PhoneVerificationModal({
   const renderVerifyStep = () => (
     <View style={styles.stepContainer}>
       <View style={styles.iconContainer}>
-        <Ionicons name="shield-checkmark-outline" size={48} color="#10b981" />
+        <Ionicons name="shield-checkmark-outline" size={48} color={brand.colors.success} />
       </View>
       
       <Text style={styles.title}>Enter Verification Code</Text>
@@ -278,14 +279,14 @@ export default function PhoneVerificationModal({
             Resend code in {countdown}s
           </Text>
         ) : (
-          <TouchableOpacity onPress={handleResendCode}>
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={handleResendCode}>
             <Text style={styles.resendText}>Resend Code</Text>
           </TouchableOpacity>
         )}
       </View>
       
       <View style={styles.buttonContainer}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           style={[
             styles.primaryButton,
             verificationCode.length !== 6 && styles.disabledButton
@@ -294,16 +295,16 @@ export default function PhoneVerificationModal({
           disabled={loading || verificationCode.length !== 6}
         >
           {loading ? (
-            <ActivityIndicator color="#ffffff" />
+            <ActivityIndicator color={brand.colors.white} />
           ) : (
             <>
-              <Ionicons name="checkmark-circle-outline" size={20} color="#ffffff" />
+              <Ionicons name="checkmark-circle-outline" size={20} color={brand.colors.white} />
               <Text style={styles.primaryButtonText}>Verify</Text>
             </>
           )}
         </TouchableOpacity>
         
-        <TouchableOpacity 
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           style={styles.secondaryButton} 
           onPress={() => setStep('send')}
         >
@@ -311,7 +312,7 @@ export default function PhoneVerificationModal({
         </TouchableOpacity>
 
         {onSkip && (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.skipButton}
             onPress={() => {
               phoneVerificationService.clearVerification();
@@ -334,8 +335,8 @@ export default function PhoneVerificationModal({
     >
       <View style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity style={styles.closeButton} onPress={onCancel}>
-            <Ionicons name="close" size={24} color="#6b7280" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Close" style={styles.closeButton} onPress={onCancel}>
+            <Ionicons name="close" size={24} color={brand.colors.darkGray} />
           </TouchableOpacity>
         </View>
         
@@ -348,7 +349,7 @@ export default function PhoneVerificationModal({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
   },
   header: {
     flexDirection: 'row',
@@ -369,7 +370,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 24,
@@ -377,13 +378,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     textAlign: 'center',
     marginBottom: 16,
   },
   description: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     marginBottom: 32,
     lineHeight: 22,
@@ -400,7 +401,7 @@ const styles = StyleSheet.create({
   phoneNumber: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginLeft: 8,
     letterSpacing: 1,
   },
@@ -414,24 +415,24 @@ const styles = StyleSheet.create({
     width: 48,
     height: 56,
     borderWidth: 2,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1f2937',
-    backgroundColor: '#f9fafb',
+    color: brand.colors.text,
+    backgroundColor: brand.colors.offWhite,
   },
   resendContainer: {
     marginBottom: 32,
   },
   countdownText: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
   },
   resendText: {
     fontSize: 16,
-    color: '#013358',
+    color: brand.colors.primary,
     fontWeight: '600',
     textAlign: 'center',
   },
@@ -443,16 +444,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 16,
     borderRadius: 12,
     gap: 8,
   },
   disabledButton: {
-    backgroundColor: '#9ca3af',
+    backgroundColor: brand.colors.gray,
   },
   primaryButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
   },
@@ -461,7 +462,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   secondaryButtonText: {
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     fontSize: 16,
     fontWeight: '500',
   },
@@ -473,7 +474,7 @@ const styles = StyleSheet.create({
   },
   skipButtonText: {
     fontSize: 14,
-    color: '#d97706',
+    color: brand.colors.warning,
     fontWeight: '600',
   },
 });

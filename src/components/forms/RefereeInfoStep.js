@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React from 'react';
 import {
   View,
@@ -44,7 +45,7 @@ export default function RefereeInfoStep({ control, errors, watch, setValue }) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Ionicons name="people-outline" size={48} color="#013358" />
+        <Ionicons name="people-outline" size={48} color={brand.colors.primary} />
         <Text style={styles.title}>Referee Information</Text>
         <Text style={styles.description}>
           Add 1-3 referees who can vouch for the farmer's identity
@@ -57,11 +58,11 @@ export default function RefereeInfoStep({ control, errors, watch, setValue }) {
             <View style={styles.refereeHeader}>
               <Text style={styles.refereeTitle}>Referee {index + 1}</Text>
               {fields.length > 1 && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   style={styles.removeButton}
                   onPress={() => removeReferee(index)}
                 >
-                  <Ionicons name="trash-outline" size={20} color="#ef4444" />
+                  <Ionicons name="trash-outline" size={20} color={brand.colors.error} />
                 </TouchableOpacity>
               )}
             </View>
@@ -74,7 +75,7 @@ export default function RefereeInfoStep({ control, errors, watch, setValue }) {
                 name={`referees.${index}.fullName`}
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[
                         styles.input,
@@ -104,7 +105,7 @@ export default function RefereeInfoStep({ control, errors, watch, setValue }) {
                 name={`referees.${index}.phoneNumber`}
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="call-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="call-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[
                         styles.input,
@@ -135,7 +136,7 @@ export default function RefereeInfoStep({ control, errors, watch, setValue }) {
                 name={`referees.${index}.relation`}
                 render={({ field: { onChange, onBlur, value } }) => (
                   <View style={styles.inputContainer}>
-                    <Ionicons name="heart-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="heart-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={[
                         styles.input,
@@ -162,7 +163,7 @@ export default function RefereeInfoStep({ control, errors, watch, setValue }) {
               <Text style={styles.quickSelectLabel}>Quick Select:</Text>
               <View style={styles.quickSelectButtons}>
                 {RELATION_OPTIONS.slice(0, 6).map((relation) => (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" hitSlop={12}
                     key={relation}
                     style={styles.quickSelectButton}
                     onPress={() => {
@@ -182,8 +183,8 @@ export default function RefereeInfoStep({ control, errors, watch, setValue }) {
 
         {/* Add Referee Button */}
         {fields.length < 3 && (
-          <TouchableOpacity style={styles.addButton} onPress={addReferee}>
-            <Ionicons name="add-circle-outline" size={24} color="#013358" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.addButton} onPress={addReferee}>
+            <Ionicons name="add-circle-outline" size={24} color={brand.colors.primary} />
             <Text style={styles.addButtonText}>Add Another Referee</Text>
           </TouchableOpacity>
         )}
@@ -191,13 +192,13 @@ export default function RefereeInfoStep({ control, errors, watch, setValue }) {
 
       <View style={styles.info}>
         <View style={styles.infoItem}>
-          <Ionicons name="information-circle-outline" size={20} color="#013358" />
+          <Ionicons name="information-circle-outline" size={20} color={brand.colors.primary} />
           <Text style={styles.infoText}>
             Referees help verify the farmer's identity and build trust in the community
           </Text>
         </View>
         <View style={styles.infoItem}>
-          <Ionicons name="checkmark-circle-outline" size={20} color="#10b981" />
+          <Ionicons name="checkmark-circle-outline" size={20} color={brand.colors.success} />
           <Text style={styles.infoText}>
             At least one referee is required, up to 3 referees can be added
           </Text>
@@ -218,25 +219,25 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   description: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
   },
   form: {
     width: '100%',
   },
   refereeContainer: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
     borderRadius: 16,
     padding: 20,
     marginBottom: 20,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: brand.colors.lightGray,
   },
   refereeHeader: {
     flexDirection: 'row',
@@ -247,12 +248,12 @@ const styles = StyleSheet.create({
   refereeTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   removeButton: {
     padding: 8,
     borderRadius: 8,
-    backgroundColor: '#fee2e2',
+    backgroundColor: brand.colors.errorSoft,
   },
   inputGroup: {
     marginBottom: 16,
@@ -260,16 +261,16 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 8,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
   },
   inputIcon: {
     marginLeft: 16,
@@ -279,14 +280,14 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 12,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: brand.colors.error,
   },
   errorText: {
     fontSize: 14,
-    color: '#ef4444',
+    color: brand.colors.error,
     marginTop: 4,
   },
   quickSelectContainer: {
@@ -294,7 +295,7 @@ const styles = StyleSheet.create({
   },
   quickSelectLabel: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 8,
   },
   quickSelectButtons: {
@@ -311,7 +312,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   quickSelectButtonText: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#3730a3',
     fontWeight: '500',
   },
@@ -319,22 +320,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     paddingVertical: 16,
     paddingHorizontal: 24,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: '#013358',
+    borderColor: brand.colors.primary,
     borderStyle: 'dashed',
   },
   addButtonText: {
     fontSize: 16,
-    color: '#013358',
+    color: brand.colors.primary,
     fontWeight: '600',
     marginLeft: 8,
   },
   info: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     padding: 16,
     borderRadius: 12,
     marginTop: 20,

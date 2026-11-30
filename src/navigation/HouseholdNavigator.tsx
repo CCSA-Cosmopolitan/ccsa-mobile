@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -11,23 +12,23 @@ import HouseholdSlipScreen from '../screens/household/HouseholdSlipScreen';
 import HouseholdDetailsScreen from '../screens/household/HouseholdDetailsScreen';
 
 const Stack = createStackNavigator();
-const Tab = createBottomTabNavigator();
+const HouseholdRecords = createStackNavigator();
 
 function HouseholdAccessDeniedScreen({ navigation }: { navigation: any }) {
   return (
     <View style={styles.deniedContainer}>
       <View style={styles.deniedIconBox}>
-        <Ionicons name="lock-closed" size={40} color="#dc2626" />
+        <Ionicons name="lock-closed" size={40} color={brand.colors.error} />
       </View>
       <Text style={styles.deniedTitle}>Access Restricted</Text>
       <Text style={styles.deniedDesc}>
         Household enrollment is restricted specifically to Household Enrollment Agents.
       </Text>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back"
         style={styles.backBtn}
         onPress={() => navigation.navigate('MainApp')}
       >
-        <Ionicons name="arrow-back" size={16} color="#ffffff" style={{ marginRight: 6 }} />
+        <Ionicons name="arrow-back" size={16} color={brand.colors.white} style={{ marginRight: 6 }} />
         <Text style={styles.backBtnText}>Return to Dashboard</Text>
       </TouchableOpacity>
     </View>
@@ -37,49 +38,28 @@ function HouseholdAccessDeniedScreen({ navigation }: { navigation: any }) {
 // ── Footer Tab Navigator matching MainTabNavigator ──
 function HouseholdTabNavigator() {
   return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        tabBarIcon: ({ focused, color, size }) => {
-          let iconName: any;
-
-          if (route.name === 'HouseholdCapture') {
-            iconName = focused ? 'home' : 'home-outline';
-          } else if (route.name === 'HouseholdList') {
-            iconName = focused ? 'people' : 'people-outline';
-          } else if (route.name === 'HouseholdSearch') {
-            iconName = focused ? 'search' : 'search-outline';
-          } else if (route.name === 'HouseholdSlip') {
-            iconName = focused ? 'document-text' : 'document-text-outline';
-          }
-
-          return <Ionicons name={iconName} size={size} color={color} />;
-        },
-        tabBarActiveTintColor: '#013358',
-        tabBarInactiveTintColor: 'gray',
-        headerShown: false,
-      })}
-    >
-      <Tab.Screen
+    <HouseholdRecords.Navigator initialRouteName="HouseholdList" screenOptions={{ headerShown: false }}>
+      <HouseholdRecords.Screen
         name="HouseholdCapture"
         component={HouseholdCaptureScreen}
         options={{ title: 'Add Household' }}
       />
-      <Tab.Screen
+      <HouseholdRecords.Screen
         name="HouseholdList"
         component={HouseholdListScreen}
         options={{ title: 'View Households' }}
       />
-      <Tab.Screen
+      <HouseholdRecords.Screen
         name="HouseholdSearch"
         component={HouseholdSearchScreen}
         options={{ title: 'Search' }}
       />
-      <Tab.Screen
+      <HouseholdRecords.Screen
         name="HouseholdSlip"
         component={HouseholdSlipScreen}
         options={{ title: 'Dwelling Slip' }}
       />
-    </Tab.Navigator>
+    </HouseholdRecords.Navigator>
   );
 }
 
@@ -91,7 +71,7 @@ export default function HouseholdNavigator() {
 
   if (!isAuthorized) {
     return (
-      <Stack.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: '#f8fafc' } }}>
+      <Stack.Navigator screenOptions={{ headerShown: false, cardStyle: { backgroundColor: brand.colors.offWhite } }}>
         <Stack.Screen name="HouseholdAccessDenied" component={HouseholdAccessDeniedScreen} />
       </Stack.Navigator>
     );
@@ -102,7 +82,7 @@ export default function HouseholdNavigator() {
       initialRouteName="HouseholdTabs"
       screenOptions={{
         headerShown: false,
-        cardStyle: { backgroundColor: '#f8fafc' },
+        cardStyle: { backgroundColor: brand.colors.offWhite },
       }}
     >
       <Stack.Screen name="HouseholdTabs" component={HouseholdTabNavigator} />
@@ -113,8 +93,8 @@ export default function HouseholdNavigator() {
           headerShown: true,
           title: 'Household Details',
           headerBackTitle: 'Back',
-          headerStyle: { backgroundColor: '#ffffff' },
-          headerTintColor: '#013358',
+          headerStyle: { backgroundColor: brand.colors.white },
+          headerTintColor: brand.colors.primary,
         }}
       />
       <Stack.Screen
@@ -124,8 +104,8 @@ export default function HouseholdNavigator() {
           headerShown: true,
           title: 'Dwelling Slip',
           headerBackTitle: 'Back',
-          headerStyle: { backgroundColor: '#ffffff' },
-          headerTintColor: '#013358',
+          headerStyle: { backgroundColor: brand.colors.white },
+          headerTintColor: brand.colors.primary,
         }}
       />
     </Stack.Navigator>
@@ -138,13 +118,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 28,
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
   },
   deniedIconBox: {
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#fee2e2',
+    backgroundColor: brand.colors.errorSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
@@ -152,12 +132,12 @@ const styles = StyleSheet.create({
   deniedTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: '#0f172a',
+    color: brand.colors.text,
     marginBottom: 8,
   },
   deniedDesc: {
     fontSize: 14,
-    color: '#64748b',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 24,
@@ -165,13 +145,13 @@ const styles = StyleSheet.create({
   backBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 18,
     paddingVertical: 12,
     borderRadius: 8,
   },
   backBtnText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },

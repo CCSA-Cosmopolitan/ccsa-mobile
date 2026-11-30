@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState, useEffect } from 'react';
 import {
   View, Text, TouchableOpacity, ScrollView,
@@ -10,8 +11,8 @@ import { useAuth } from '../../store/AuthContext';
 import { auth } from '../../services/firebase';
 import API_CONFIG from '../../config/api';
 
-const PRIMARY = '#013358';
-const BG = '#f1f5f9';
+const PRIMARY = brand.colors.primary;
+const BG = brand.colors.infoSoft;
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -41,14 +42,14 @@ function StatCard({
 }) {
   return (
     <View style={{
-      flex: 1, backgroundColor: '#fff', borderRadius: 12,
+      flex: 1, backgroundColor: brand.colors.white, borderRadius: 12,
       padding: 12, alignItems: 'center',
       shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.05, shadowRadius: 3, elevation: 1,
     }}>
       <Ionicons name={icon} size={22} color={iconColor} style={{ marginBottom: 4 }} />
-      <Text style={{ fontSize: 16, fontWeight: '700', color: '#0f172a' }}>{value}</Text>
-      <Text style={{ fontSize: 11, color: '#94a3b8', marginTop: 2, textAlign: 'center' }}>{label}</Text>
+      <Text style={{ fontSize: 16, fontWeight: '700', color: brand.colors.text }}>{value}</Text>
+      <Text style={{ fontSize: 13, color: brand.colors.gray, marginTop: 2, textAlign: 'center' }}>{label}</Text>
     </View>
   );
 }
@@ -234,29 +235,29 @@ export default function AgentAttendanceScreen({ navigation }: { navigation: any 
 
   return (
     <View style={{ flex: 1, backgroundColor: BG }}>
-      <StatusBar barStyle="light-content" backgroundColor={PRIMARY} />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
       {/* ── Header ── */}
       <View style={{
         backgroundColor: PRIMARY,
-        paddingTop: 52, paddingBottom: 20, paddingHorizontal: 20,
+        paddingTop: 16, paddingBottom: 20, paddingHorizontal: 20,
       }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginRight: 12, padding: 4 }}>
-            <Ionicons name="arrow-back" size={22} color="#fff" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" onPress={() => navigation.goBack()} style={{ marginRight: 12, padding: 4 }}>
+            <Ionicons name="arrow-back" size={22} color={brand.colors.white} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
             <Text style={{
-              color: '#93c5fd', fontSize: 11, fontWeight: '700',
+              color: brand.colors.primaryLight, fontSize: 13, fontWeight: '700',
               letterSpacing: 1, textTransform: 'uppercase',
             }}>
               FIELD ATTENDANCE
             </Text>
-            <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700', marginTop: 1 }}>
+            <Text style={{ color: brand.colors.white, fontSize: 20, fontWeight: '700', marginTop: 1 }}>
               Attendance
             </Text>
           </View>
-          <Text style={{ color: '#93c5fd', fontSize: 12 }}>
+          <Text style={{ color: brand.colors.primaryLight, fontSize: 13 }}>
             {new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}
           </Text>
         </View>
@@ -268,72 +269,72 @@ export default function AgentAttendanceScreen({ navigation }: { navigation: any 
       >
         {/* ── Status card ── */}
         <View style={{
-          backgroundColor: '#fff', borderRadius: 16, padding: 20,
+          backgroundColor: brand.colors.white, borderRadius: 16, padding: 20,
           alignItems: 'center', marginBottom: 16,
           shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
           shadowOpacity: 0.06, shadowRadius: 6, elevation: 2,
         }}>
           <View style={{
             width: 72, height: 72, borderRadius: 36,
-            backgroundColor: isCheckedIn ? '#dcfce7' : '#f1f5f9',
+            backgroundColor: isCheckedIn ? brand.colors.successSoft : brand.colors.infoSoft,
             alignItems: 'center', justifyContent: 'center', marginBottom: 12,
           }}>
             <Ionicons
               name={isCheckedIn ? 'checkmark-circle' : 'time-outline'}
               size={38}
-              color={isCheckedIn ? '#16a34a' : '#94a3b8'}
+              color={isCheckedIn ? brand.colors.success : brand.colors.gray}
             />
           </View>
 
-          <Text style={{ fontSize: 18, fontWeight: '700', color: '#0f172a' }}>
+          <Text style={{ fontSize: 18, fontWeight: '700', color: brand.colors.text }}>
             {isCheckedIn ? 'Checked In' : 'Not Checked In'}
           </Text>
 
           {isCheckedIn && checkInTime ? (
             <View style={{ alignItems: 'center', marginTop: 6, marginBottom: 4 }}>
-              <Text style={{ color: '#64748b', fontSize: 13 }}>
+              <Text style={{ color: brand.colors.darkGray, fontSize: 13 }}>
                 Since {formatTime(checkInTime)}
               </Text>
               {workingMins !== null && (
                 <View style={{
-                  backgroundColor: '#dcfce7', borderRadius: 10,
+                  backgroundColor: brand.colors.successSoft, borderRadius: 10,
                   paddingHorizontal: 12, paddingVertical: 4, marginTop: 6,
                 }}>
-                  <Text style={{ color: '#15803d', fontWeight: '600', fontSize: 13 }}>
+                  <Text style={{ color: brand.colors.success, fontWeight: '600', fontSize: 13 }}>
                     Working: {formatDuration(workingMins)}
                   </Text>
                 </View>
               )}
             </View>
           ) : (
-            <Text style={{ color: '#94a3b8', fontSize: 13, marginTop: 4 }}>
+            <Text style={{ color: brand.colors.gray, fontSize: 13, marginTop: 4 }}>
               Tap below to check in for today
             </Text>
           )}
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             onPress={isCheckedIn ? handleCheckOut : handleCheckIn}
             disabled={loading}
             activeOpacity={0.85}
             style={{
               marginTop: 18, width: '100%',
-              backgroundColor: isCheckedIn ? '#b91c1c' : PRIMARY,
+              backgroundColor: isCheckedIn ? brand.colors.error : PRIMARY,
               borderRadius: 14, paddingVertical: 14,
               flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
               opacity: loading ? 0.7 : 1,
             }}
           >
             {loading ? (
-              <ActivityIndicator color="#fff" size="small" />
+              <ActivityIndicator color={brand.colors.white} size="small" />
             ) : (
               <Ionicons
                 name={isCheckedIn ? 'log-out-outline' : 'log-in-outline'}
                 size={20}
-                color="#fff"
+                color={brand.colors.white}
                 style={{ marginRight: 8 }}
               />
             )}
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15, marginLeft: loading ? 8 : 0 }}>
+            <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 15, marginLeft: loading ? 8 : 0 }}>
               {loading ? 'Processing…' : isCheckedIn ? 'Check Out' : 'Check In'}
             </Text>
           </TouchableOpacity>
@@ -341,20 +342,20 @@ export default function AgentAttendanceScreen({ navigation }: { navigation: any 
 
         {/* ── Today's stats ── */}
         <Text style={{
-          fontSize: 11, fontWeight: '700', color: '#94a3b8',
+          fontSize: 13, fontWeight: '700', color: brand.colors.gray,
           letterSpacing: 1, textTransform: 'uppercase', marginBottom: 10,
         }}>
           TODAY'S SUMMARY
         </Text>
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 20 }}>
-          <StatCard icon="log-in-outline"  iconColor="#16a34a" label="Check-ins"  value={String(checkIns)} />
-          <StatCard icon="log-out-outline" iconColor="#b91c1c" label="Check-outs" value={String(checkOuts)} />
-          <StatCard icon="time-outline"    iconColor="#2563eb" label="Total Time" value={formatDuration(totalMins)} />
+          <StatCard icon="log-in-outline"  iconColor={brand.colors.success} label="Check-ins"  value={String(checkIns)} />
+          <StatCard icon="log-out-outline" iconColor={brand.colors.error} label="Check-outs" value={String(checkOuts)} />
+          <StatCard icon="time-outline"    iconColor={brand.colors.primary} label="Total Time" value={formatDuration(totalMins)} />
         </View>
 
         {/* ── Recent activity ── */}
         <Text style={{
-          fontSize: 11, fontWeight: '700', color: '#94a3b8',
+          fontSize: 13, fontWeight: '700', color: brand.colors.gray,
           letterSpacing: 1, textTransform: 'uppercase', marginBottom: 10,
         }}>
           RECENT ACTIVITY
@@ -362,16 +363,16 @@ export default function AgentAttendanceScreen({ navigation }: { navigation: any 
 
         {recentEntries.length === 0 ? (
           <View style={{
-            backgroundColor: '#fff', borderRadius: 12, padding: 32,
+            backgroundColor: brand.colors.white, borderRadius: 12, padding: 32,
             alignItems: 'center',
             shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
             shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
           }}>
-            <Ionicons name="time-outline" size={44} color="#cbd5e1" />
-            <Text style={{ color: '#94a3b8', marginTop: 12, fontSize: 14 }}>
+            <Ionicons name="time-outline" size={44} color={brand.colors.lightGray} />
+            <Text style={{ color: brand.colors.gray, marginTop: 12, fontSize: 14 }}>
               No attendance records yet
             </Text>
-            <Text style={{ color: '#cbd5e1', fontSize: 12, marginTop: 4 }}>
+            <Text style={{ color: brand.colors.lightGray, fontSize: 13, marginTop: 4 }}>
               Check in to start tracking
             </Text>
           </View>
@@ -385,57 +386,57 @@ export default function AgentAttendanceScreen({ navigation }: { navigation: any 
               <View
                 key={`${item.timestamp}-${idx}`}
                 style={{
-                  backgroundColor: '#fff', borderRadius: 12, padding: 14,
+                  backgroundColor: brand.colors.white, borderRadius: 12, padding: 14,
                   flexDirection: 'row', alignItems: 'flex-start',
                   marginBottom: 8,
                   shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
                   shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
                   borderLeftWidth: 3,
-                  borderLeftColor: isIn ? '#16a34a' : '#b91c1c',
+                  borderLeftColor: isIn ? brand.colors.success : brand.colors.error,
                 }}
               >
                 <View style={{
                   width: 36, height: 36, borderRadius: 9,
-                  backgroundColor: isIn ? '#dcfce7' : '#fee2e2',
+                  backgroundColor: isIn ? brand.colors.successSoft : brand.colors.errorSoft,
                   alignItems: 'center', justifyContent: 'center', marginRight: 12,
                 }}>
                   <Ionicons
                     name={isIn ? 'log-in-outline' : 'log-out-outline'}
                     size={18}
-                    color={isIn ? '#16a34a' : '#b91c1c'}
+                    color={isIn ? brand.colors.success : brand.colors.error}
                   />
                 </View>
 
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text style={{ fontSize: 14, fontWeight: '700', color: '#0f172a' }}>
+                    <Text style={{ fontSize: 14, fontWeight: '700', color: brand.colors.text }}>
                       {isIn ? 'Checked In' : 'Checked Out'}
                     </Text>
                     <View style={{
-                      backgroundColor: isIn ? '#dcfce7' : '#fee2e2',
+                      backgroundColor: isIn ? brand.colors.successSoft : brand.colors.errorSoft,
                       borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2,
                     }}>
                       <Text style={{
-                        fontSize: 10, fontWeight: '700',
-                        color: isIn ? '#15803d' : '#b91c1c',
+                        fontSize: 13, fontWeight: '700',
+                        color: isIn ? brand.colors.success : brand.colors.error,
                       }}>
                         {isIn ? 'IN' : 'OUT'}
                       </Text>
                     </View>
                   </View>
 
-                  <Text style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
+                  <Text style={{ fontSize: 13, color: brand.colors.darkGray, marginTop: 2 }}>
                     {formatTime(item.timestamp, true)}
                   </Text>
 
                   {hasCoords && (
-                    <Text style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>
+                    <Text style={{ fontSize: 13, color: brand.colors.gray, marginTop: 2 }}>
                       📍 {lat!.toFixed(5)}, {lng!.toFixed(5)}
                     </Text>
                   )}
 
                   {!isIn && item.duration && item.duration > 0 && (
-                    <Text style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+                    <Text style={{ fontSize: 13, color: brand.colors.darkGray, marginTop: 2 }}>
                       Duration: {formatDuration(item.duration)}
                     </Text>
                   )}

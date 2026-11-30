@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -107,15 +108,15 @@ export default function SyncStatusModal({ visible, onClose }) {
   const getStatusColor = (status) => {
     switch (status) {
       case 'pending':
-        return '#f59e0b';
+        return brand.colors.warning;
       case 'syncing':
-        return '#3b82f6';
+        return brand.colors.info;
       case 'synced':
-        return '#10b981';
+        return brand.colors.success;
       case 'failed':
-        return '#ef4444';
+        return brand.colors.error;
       default:
-        return '#6b7280';
+        return brand.colors.darkGray;
     }
   };
 
@@ -145,7 +146,7 @@ export default function SyncStatusModal({ visible, onClose }) {
       <Modal visible={visible} animationType="slide" transparent={true}>
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <ActivityIndicator size="large" color="#013358" />
+            <ActivityIndicator size="large" color={brand.colors.primary} />
             <Text style={styles.loadingText}>Loading sync status...</Text>
           </View>
         </View>
@@ -159,8 +160,8 @@ export default function SyncStatusModal({ visible, onClose }) {
         {/* Header */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Sync Status</Text>
-          <TouchableOpacity onPress={onClose} style={styles.closeButton}>
-            <Ionicons name="close" size={28} color="#1f2937" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Close" onPress={onClose} style={styles.closeButton}>
+            <Ionicons name="close" size={28} color={brand.colors.text} />
           </TouchableOpacity>
         </View>
 
@@ -171,7 +172,7 @@ export default function SyncStatusModal({ visible, onClose }) {
               <Ionicons
                 name={syncStatus?.connected ? 'wifi' : 'wifi-outline'}
                 size={20}
-                color="#ffffff"
+                color={brand.colors.white}
               />
               <Text style={styles.networkText}>
                 {syncStatus?.connected ? 'Online' : 'Offline'}
@@ -188,26 +189,26 @@ export default function SyncStatusModal({ visible, onClose }) {
               <Text style={styles.statLabel}>Pending</Text>
             </View>
             <View style={styles.statBox}>
-              <Text style={[styles.statNumber, { color: '#10b981' }]}>{syncStatus?.synced || 0}</Text>
+              <Text style={[styles.statNumber, { color: brand.colors.success }]}>{syncStatus?.synced || 0}</Text>
               <Text style={styles.statLabel}>Synced</Text>
             </View>
             <View style={styles.statBox}>
-              <Text style={[styles.statNumber, { color: '#ef4444' }]}>{syncStatus?.failed || 0}</Text>
+              <Text style={[styles.statNumber, { color: brand.colors.error }]}>{syncStatus?.failed || 0}</Text>
               <Text style={styles.statLabel}>Failed</Text>
             </View>
           </View>
 
           {syncStatus?.connected && (syncStatus?.pending > 0 || syncStatus?.failed > 0) && (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.syncButton}
               onPress={handleSyncNow}
               disabled={syncing}
             >
               {syncing ? (
-                <ActivityIndicator color="#ffffff" />
+                <ActivityIndicator color={brand.colors.white} />
               ) : (
                 <>
-                  <Ionicons name="sync" size={20} color="#ffffff" />
+                  <Ionicons name="sync" size={20} color={brand.colors.white} />
                   <Text style={styles.syncButtonText}>Sync Now</Text>
                 </>
               )}
@@ -232,24 +233,24 @@ export default function SyncStatusModal({ visible, onClose }) {
                       <Text style={styles.timestamp}>{formatDate(farm.timestamp)}</Text>
                     </View>
                     <View style={[styles.statusBadge, { backgroundColor: getStatusColor(farm.status) }]}>
-                      <Ionicons name={getStatusIcon(farm.status)} size={16} color="#ffffff" />
+                      <Ionicons name={getStatusIcon(farm.status)} size={16} color={brand.colors.white} />
                       <Text style={styles.statusText}>{farm.status}</Text>
                     </View>
                   </View>
 
                   {farm.lastError && (
                     <View style={styles.errorContainer}>
-                      <Ionicons name="alert-circle" size={16} color="#ef4444" />
+                      <Ionicons name="alert-circle" size={16} color={brand.colors.error} />
                       <Text style={styles.errorText}>{farm.lastError}</Text>
                     </View>
                   )}
 
                   {farm.status === 'failed' && (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" hitSlop={12}
                       style={styles.retryButton}
                       onPress={() => handleRetryFarm(farm.id)}
                     >
-                      <Ionicons name="refresh" size={16} color="#013358" />
+                      <Ionicons name="refresh" size={16} color={brand.colors.primary} />
                       <Text style={styles.retryButtonText}>Retry</Text>
                     </TouchableOpacity>
                   )}
@@ -257,14 +258,14 @@ export default function SyncStatusModal({ visible, onClose }) {
               ))}
 
               {syncStatus.synced > 0 && (
-                <TouchableOpacity style={styles.clearButton} onPress={handleClearSynced}>
+                <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.clearButton} onPress={handleClearSynced}>
                   <Text style={styles.clearButtonText}>Clear Synced Farms</Text>
                 </TouchableOpacity>
               )}
             </>
           ) : (
             <View style={styles.emptyState}>
-              <Ionicons name="cloud-done-outline" size={64} color="#9ca3af" />
+              <Ionicons name="cloud-done-outline" size={64} color={brand.colors.gray} />
               <Text style={styles.emptyStateText}>No offline farms</Text>
               <Text style={styles.emptyStateSubtext}>
                 Farms added without internet will appear here
@@ -280,7 +281,7 @@ export default function SyncStatusModal({ visible, onClose }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   modalOverlay: {
     flex: 1,
@@ -289,7 +290,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContent: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     padding: 30,
     borderRadius: 12,
     alignItems: 'center',
@@ -297,27 +298,27 @@ const styles = StyleSheet.create({
   loadingText: {
     marginTop: 16,
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
   },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: brand.colors.lightGray,
   },
   headerTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   closeButton: {
     padding: 4,
   },
   summaryContainer: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     padding: 20,
     marginTop: 8,
   },
@@ -336,19 +337,19 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   connected: {
-    backgroundColor: '#10b981',
+    backgroundColor: brand.colors.success,
   },
   disconnected: {
-    backgroundColor: '#ef4444',
+    backgroundColor: brand.colors.error,
   },
   networkText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontWeight: '600',
     fontSize: 14,
   },
   lastSyncText: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
   },
   statsContainer: {
     flexDirection: 'row',
@@ -361,16 +362,16 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#013358',
+    color: brand.colors.primary,
   },
   statLabel: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     marginTop: 4,
   },
   syncButton: {
     flexDirection: 'row',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 8,
@@ -379,7 +380,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   syncButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontWeight: '600',
     fontSize: 16,
   },
@@ -388,7 +389,7 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   farmCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     padding: 16,
     borderRadius: 12,
     marginBottom: 12,
@@ -409,17 +410,17 @@ const styles = StyleSheet.create({
   farmerName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   farmDetails: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 4,
   },
   timestamp: {
-    fontSize: 12,
-    color: '#9ca3af',
+    fontSize: 13,
+    color: brand.colors.gray,
   },
   statusBadge: {
     flexDirection: 'row',
@@ -430,8 +431,8 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   statusText: {
-    color: '#ffffff',
-    fontSize: 12,
+    color: brand.colors.white,
+    fontSize: 13,
     fontWeight: '600',
     textTransform: 'capitalize',
   },
@@ -446,8 +447,8 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    fontSize: 12,
-    color: '#ef4444',
+    fontSize: 13,
+    color: brand.colors.error,
   },
   retryButton: {
     flexDirection: 'row',
@@ -458,16 +459,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: '#013358',
+    borderColor: brand.colors.primary,
     gap: 6,
   },
   retryButtonText: {
-    color: '#013358',
+    color: brand.colors.primary,
     fontWeight: '600',
     fontSize: 14,
   },
   clearButton: {
-    backgroundColor: '#ef4444',
+    backgroundColor: brand.colors.error,
     paddingVertical: 12,
     borderRadius: 8,
     alignItems: 'center',
@@ -475,7 +476,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   clearButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontWeight: '600',
     fontSize: 14,
   },
@@ -487,12 +488,12 @@ const styles = StyleSheet.create({
   emptyStateText: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 16,
   },
   emptyStateSubtext: {
     fontSize: 14,
-    color: '#9ca3af',
+    color: brand.colors.gray,
     marginTop: 8,
     textAlign: 'center',
   },

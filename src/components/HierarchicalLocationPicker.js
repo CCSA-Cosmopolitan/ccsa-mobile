@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, Alert } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
@@ -342,13 +343,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ddd',
     borderRadius: 8,
-    backgroundColor: '#fff',
+    backgroundColor: brand.colors.white,
   },
   picker: {
     height: 50,
   },
   counter: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#666',
     marginTop: 4,
     textAlign: 'right',

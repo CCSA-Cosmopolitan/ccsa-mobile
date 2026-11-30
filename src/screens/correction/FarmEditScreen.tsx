@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView,
@@ -15,8 +16,8 @@ import FarmPolygonMapper from '../../components/common/FarmPolygonMapper';
 import { calculateFarmSizeFromPolygon } from '../../utils/farmCalculations';
 import type { FarmEditableFields } from '../../types/correction';
 
-const PRIMARY = '#013358';
-const BG = '#f1f5f9';
+const PRIMARY = brand.colors.primary;
+const BG = brand.colors.infoSoft;
 
 // ─── Option arrays ────────────────────────────────────────────────────────────
 
@@ -67,7 +68,7 @@ const YIELD_SEASONS = [
 function SectionHeader({ title }: { title: string }) {
   return (
     <Text style={{
-      fontSize: 11, fontWeight: '700', color: '#94a3b8', letterSpacing: 1,
+      fontSize: 13, fontWeight: '700', color: brand.colors.gray, letterSpacing: 1,
       textTransform: 'uppercase', marginTop: 24, marginBottom: 12,
     }}>
       {title}
@@ -87,22 +88,22 @@ function EditField({
 }) {
   return (
     <View style={{ marginBottom: 14 }}>
-      <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>{label}</Text>
+      <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>{label}</Text>
       <TextInput
         style={{
-          backgroundColor: '#fff', borderRadius: 10, borderWidth: 1,
-          borderColor: '#e2e8f0', paddingHorizontal: 14, paddingVertical: 11,
-          fontSize: 14, color: '#0f172a',
+          backgroundColor: brand.colors.white, borderRadius: 10, borderWidth: 1,
+          borderColor: brand.colors.lightGray, paddingHorizontal: 14, paddingVertical: 11,
+          fontSize: 14, color: brand.colors.text,
         }}
         value={value}
         onChangeText={onChange}
         placeholder={placeholder ?? label}
-        placeholderTextColor="#94a3b8"
+        placeholderTextColor={brand.colors.gray}
         keyboardType={keyboardType}
         autoCapitalize="words"
       />
       {hint && (
-        <Text style={{ fontSize: 11, color: '#94a3b8', marginTop: 3 }}>{hint}</Text>
+        <Text style={{ fontSize: 13, color: brand.colors.gray, marginTop: 3 }}>{hint}</Text>
       )}
     </View>
   );
@@ -111,7 +112,7 @@ function EditField({
 function CardSection({ children }: { children: React.ReactNode }) {
   return (
     <View style={{
-      backgroundColor: '#fff', borderRadius: 12, padding: 16,
+      backgroundColor: brand.colors.white, borderRadius: 12, padding: 16,
       shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.05, shadowRadius: 4, elevation: 1, marginBottom: 8,
     }}>
@@ -268,24 +269,24 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
       style={{ flex: 1, backgroundColor: BG }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar barStyle="light-content" backgroundColor={PRIMARY} />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
       {/* Header */}
-      <View style={{ backgroundColor: PRIMARY, paddingTop: 52, paddingBottom: 20, paddingHorizontal: 20 }}>
+      <View style={{ backgroundColor: PRIMARY, paddingTop: 16, paddingBottom: 20, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
-            <Ionicons name="arrow-back" size={22} color="#fff" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
+            <Ionicons name="arrow-back" size={22} color={brand.colors.white} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: '#93c5fd', fontSize: 11, fontWeight: '600' }}>FARM CORRECTION</Text>
-            <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>Edit Farm Record</Text>
+            <Text style={{ color: brand.colors.primaryLight, fontSize: 13, fontWeight: '600' }}>FARM CORRECTION</Text>
+            <Text style={{ color: brand.colors.white, fontSize: 18, fontWeight: '700' }}>Edit Farm Record</Text>
           </View>
         </View>
         <View style={{
           backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 8,
           paddingHorizontal: 12, paddingVertical: 8, marginTop: 8,
         }}>
-          <Text style={{ color: '#bfdbfe', fontSize: 12 }}>
+          <Text style={{ color: '#bfdbfe', fontSize: 13 }}>
             Changes will be submitted for admin review before taking effect.
           </Text>
         </View>
@@ -300,8 +301,8 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
             backgroundColor: '#fef2f2', borderRadius: 10, padding: 12,
             flexDirection: 'row', alignItems: 'center', marginBottom: 16,
           }}>
-            <Ionicons name="warning-outline" size={18} color="#ef4444" style={{ marginRight: 8 }} />
-            <Text style={{ color: '#b91c1c', fontSize: 13, flex: 1 }}>{saveFarmError}</Text>
+            <Ionicons name="warning-outline" size={18} color={brand.colors.error} style={{ marginRight: 8 }} />
+            <Text style={{ color: brand.colors.error, fontSize: 13, flex: 1 }}>{saveFarmError}</Text>
           </View>
         )}
 
@@ -315,7 +316,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
         <SectionHeader title="Farm Location" />
         <CardSection>
           <View style={{ marginBottom: 14 }}>
-            <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>State</Text>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>State</Text>
             <StateSelect
               selectedValue={form.farmState ?? ''}
               onValueChange={(v: string) => setForm((p) => ({ ...p, farmState: v, farmLocalGovernment: '', farmWard: '', farmPollingUnit: '' }))}
@@ -324,7 +325,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
             />
           </View>
           <View style={{ marginBottom: 14 }}>
-            <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>LGA</Text>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>LGA</Text>
             <LGASelect
               selectedState={form.farmState ?? ''}
               selectedValue={form.farmLocalGovernment ?? ''}
@@ -334,7 +335,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
             />
           </View>
           <View style={{ marginBottom: 14 }}>
-            <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>Ward</Text>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Ward</Text>
             <WardSelect
               selectedState={form.farmState ?? ''}
               selectedLGA={form.farmLocalGovernment ?? ''}
@@ -345,7 +346,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
             />
           </View>
           <View style={{ marginBottom: 14 }}>
-            <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>Polling Unit</Text>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Polling Unit</Text>
             <PollingUnitSelect
               selectedState={form.farmState ?? ''}
               selectedLGA={form.farmLocalGovernment ?? ''}
@@ -361,7 +362,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
 
         <SectionHeader title="GPS Center Point" />
         <CardSection>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             onPress={captureGPS}
             disabled={gpsLoading}
             activeOpacity={0.85}
@@ -373,24 +374,24 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
             }}
           >
             {gpsLoading
-              ? <ActivityIndicator color="#fff" size="small" />
-              : <Ionicons name="location-outline" size={18} color="#fff" style={{ marginRight: 8 }} />}
-            <Text style={{ color: '#fff', fontWeight: '700', fontSize: 14, marginLeft: gpsLoading ? 8 : 0 }}>
+              ? <ActivityIndicator color={brand.colors.white} size="small" />
+              : <Ionicons name="location-outline" size={18} color={brand.colors.white} style={{ marginRight: 8 }} />}
+            <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 14, marginLeft: gpsLoading ? 8 : 0 }}>
               {gpsLoading ? 'Getting Location…' : 'Capture GPS Center Point'}
             </Text>
           </TouchableOpacity>
           {typeof form.farmLatitude === 'number' && typeof form.farmLongitude === 'number' ? (
             <View style={{
-              backgroundColor: '#dcfce7', borderRadius: 8, padding: 10,
+              backgroundColor: brand.colors.successSoft, borderRadius: 8, padding: 10,
               flexDirection: 'row', alignItems: 'center',
             }}>
-              <Ionicons name="checkmark-circle" size={16} color="#16a34a" style={{ marginRight: 6 }} />
-              <Text style={{ color: '#15803d', fontSize: 13, fontWeight: '500' }}>
+              <Ionicons name="checkmark-circle" size={16} color={brand.colors.success} style={{ marginRight: 6 }} />
+              <Text style={{ color: brand.colors.success, fontSize: 13, fontWeight: '500' }}>
                 {`Lat: ${(form.farmLatitude as number).toFixed(6)}   Lng: ${(form.farmLongitude as number).toFixed(6)}`}
               </Text>
             </View>
           ) : (
-            <Text style={{ color: '#94a3b8', fontSize: 12, textAlign: 'center' }}>
+            <Text style={{ color: brand.colors.gray, fontSize: 13, textAlign: 'center' }}>
               No GPS center point captured
             </Text>
           )}
@@ -398,7 +399,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
 
         <SectionHeader title="Farm Boundary" />
         <CardSection>
-          <Text style={{ fontSize: 12, color: '#64748b', marginBottom: 10 }}>
+          <Text style={{ fontSize: 13, color: brand.colors.darkGray, marginBottom: 10 }}>
             Map the boundary of this farm by placing points on the map. Farm size will be auto-calculated.
           </Text>
           <FarmPolygonMapper
@@ -407,11 +408,11 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
           />
           {Array.isArray(form.farmPolygon) && form.farmPolygon.length >= 3 && (
             <View style={{
-              backgroundColor: '#eff6ff', borderRadius: 8, padding: 10, marginTop: 8,
+              backgroundColor: brand.colors.infoSoft, borderRadius: 8, padding: 10, marginTop: 8,
               flexDirection: 'row', alignItems: 'center',
             }}>
-              <Ionicons name="map-outline" size={14} color="#2563eb" style={{ marginRight: 6 }} />
-              <Text style={{ color: '#1d4ed8', fontSize: 12 }}>
+              <Ionicons name="map-outline" size={14} color={brand.colors.primary} style={{ marginRight: 6 }} />
+              <Text style={{ color: brand.colors.primary, fontSize: 13 }}>
                 {form.farmPolygon.length} boundary points captured
                 {form.farmSize ? `  •  ~${(form.farmSize as number).toFixed(2)} ha` : ''}
               </Text>
@@ -425,7 +426,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
           <EditField label="Farm Area"           value={str(form.farmArea)}           onChange={setNum('farmArea')}           keyboardType="decimal-pad" />
           <EditField label="Farm Elevation (m)"  value={str(form.farmElevation)}      onChange={setNum('farmElevation')}      keyboardType="decimal-pad" />
           <View style={{ marginBottom: 14 }}>
-            <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>Farm Ownership</Text>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Farm Ownership</Text>
             <EnhancedCustomSelect
               options={FARM_OWNERSHIP}
               selectedValue={form.farmOwnership ?? ''}
@@ -436,7 +437,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
             />
           </View>
           <View style={{ marginBottom: 14 }}>
-            <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>Farming Season</Text>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Farming Season</Text>
             <EnhancedCustomSelect
               options={FARM_SEASONS}
               selectedValue={form.farmingSeason ?? ''}
@@ -452,7 +453,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
         <SectionHeader title="Soil Information" />
         <CardSection>
           <View style={{ marginBottom: 14 }}>
-            <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>Soil Type</Text>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Soil Type</Text>
             <EnhancedCustomSelect
               options={SOIL_TYPES}
               selectedValue={form.soilType ?? ''}
@@ -463,7 +464,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
             />
           </View>
           <View style={{ marginBottom: 14 }}>
-            <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>Soil Fertility</Text>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Soil Fertility</Text>
             <EnhancedCustomSelect
               options={SOIL_FERTILITY_LEVELS}
               selectedValue={form.soilFertility ?? ''}
@@ -480,7 +481,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
         <CardSection>
           <EditField label="Year"          value={str(form.year)}        onChange={setNum('year')}     keyboardType="number-pad" />
           <View style={{ marginBottom: 14 }}>
-            <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>Yield Season</Text>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Yield Season</Text>
             <EnhancedCustomSelect
               options={YIELD_SEASONS}
               selectedValue={form.yieldSeason ?? ''}
@@ -498,27 +499,27 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
       {/* Sticky footer */}
       <View style={{
         position: 'absolute', bottom: 0, left: 0, right: 0,
-        backgroundColor: '#fff', padding: 16,
-        borderTopWidth: 1, borderTopColor: '#e2e8f0',
+        backgroundColor: brand.colors.white, padding: 16,
+        borderTopWidth: 1, borderTopColor: brand.colors.lightGray,
         shadowColor: '#000', shadowOffset: { width: 0, height: -2 },
         shadowOpacity: 0.06, shadowRadius: 6, elevation: 8,
       }}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           onPress={handleSubmit}
           disabled={savingFarm}
           activeOpacity={0.85}
           style={{
-            backgroundColor: savingFarm ? '#94a3b8' : PRIMARY,
+            backgroundColor: savingFarm ? brand.colors.gray : PRIMARY,
             borderRadius: 12, paddingVertical: 15,
             flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
           }}
         >
           {savingFarm ? (
-            <ActivityIndicator color="#fff" size="small" />
+            <ActivityIndicator color={brand.colors.white} size="small" />
           ) : (
-            <Ionicons name="checkmark-circle-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
+            <Ionicons name="checkmark-circle-outline" size={20} color={brand.colors.white} style={{ marginRight: 8 }} />
           )}
-          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15, marginLeft: savingFarm ? 8 : 0 }}>
+          <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 15, marginLeft: savingFarm ? 8 : 0 }}>
             {savingFarm ? 'Submitting…' : 'Submit Farm Correction'}
           </Text>
         </TouchableOpacity>

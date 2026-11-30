@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState } from 'react';
 import {
   View,
@@ -70,7 +71,7 @@ const EnhancedCustomSelect = ({
   const renderOptionItem = ({ item }) => {
     const isSelected = String(item.value) === String(selectedValue);
     return (
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         style={[
           styles.optionItem,
           isSelected && styles.selectedOption
@@ -84,7 +85,7 @@ const EnhancedCustomSelect = ({
           {item.label || 'Unnamed Option'}
         </Text>
         {isSelected && (
-          <Ionicons name="checkmark" size={20} color="#013358" />
+          <Ionicons name="checkmark" size={20} color={brand.colors.primary} />
         )}
       </TouchableOpacity>
     );
@@ -92,7 +93,7 @@ const EnhancedCustomSelect = ({
 
   return (
     <View style={[styles.container, style]}>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         style={[
           styles.selectButton,
           error && styles.selectButtonError,
@@ -104,7 +105,7 @@ const EnhancedCustomSelect = ({
         <Ionicons 
           name={icon} 
           size={20} 
-          color={disabled ? '#9ca3af' : '#9ca3af'} 
+          color={disabled ? brand.colors.gray : brand.colors.gray}
           style={styles.selectIcon} 
         />
         <Text style={[
@@ -117,7 +118,7 @@ const EnhancedCustomSelect = ({
         <Ionicons 
           name="chevron-down" 
           size={20} 
-          color={disabled ? '#9ca3af' : '#9ca3af'} 
+          color={disabled ? brand.colors.gray : brand.colors.gray}
         />
       </TouchableOpacity>
 
@@ -129,11 +130,11 @@ const EnhancedCustomSelect = ({
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Close"
               style={styles.closeButton}
               onPress={() => setModalVisible(false)}
             >
-              <Ionicons name="close" size={24} color="#374151" />
+              <Ionicons name="close" size={24} color={brand.colors.text} />
             </TouchableOpacity>
             <Text style={styles.modalTitle}>{title}</Text>
             <View style={styles.headerSpacer} />
@@ -141,7 +142,7 @@ const EnhancedCustomSelect = ({
 
           {searchable && (
             <View style={styles.searchContainer}>
-              <Ionicons name="search" size={20} color="#9ca3af" style={styles.searchIcon} />
+              <Ionicons name="search" size={20} color={brand.colors.gray} style={styles.searchIcon} />
               <TextInput
                 style={styles.searchInput}
                 placeholder={`Search ${title.toLowerCase()}...`}
@@ -180,19 +181,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     paddingVertical: 16,
     paddingHorizontal: 16,
     minHeight: 56,
   },
   selectButtonError: {
-    borderColor: '#ef4444',
+    borderColor: brand.colors.error,
   },
   selectButtonDisabled: {
-    backgroundColor: '#f9fafb',
-    borderColor: '#e5e7eb',
+    backgroundColor: brand.colors.offWhite,
+    borderColor: brand.colors.lightGray,
   },
   selectIcon: {
     marginRight: 12,
@@ -200,17 +201,17 @@ const styles = StyleSheet.create({
   selectText: {
     flex: 1,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   placeholderText: {
-    color: '#9ca3af',
+    color: brand.colors.gray,
   },
   disabledText: {
-    color: '#9ca3af',
+    color: brand.colors.gray,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -219,8 +220,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
+    borderBottomColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.white,
   },
   closeButton: {
     padding: 4,
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   headerSpacer: {
     width: 32,
@@ -248,7 +249,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   optionsList: {
     flex: 1,
@@ -263,15 +264,15 @@ const styles = StyleSheet.create({
     borderBottomColor: '#f3f4f6',
   },
   selectedOption: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
   },
   optionText: {
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
     flex: 1,
   },
   selectedOptionText: {
-    color: '#013358',
+    color: brand.colors.primary,
     fontWeight: '500',
   },
   emptyList: {
@@ -281,7 +282,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 14,
-    color: '#9ca3af',
+    color: brand.colors.gray,
     fontStyle: 'italic',
   },
 });

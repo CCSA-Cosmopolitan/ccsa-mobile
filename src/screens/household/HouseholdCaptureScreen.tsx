@@ -1,18 +1,10 @@
+import ReviewSheet from '../../components/ui/ReviewSheet';
+import { useFormDraft } from '../../hooks/useFormDraft';
+import DraftBanner from '../../components/ui/DraftBanner';
+import brand from '../../theme/brand';
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ScrollView,
-  Image,
-  Alert,
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  StyleSheet,
-  SafeAreaView,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, Image, Alert, ActivityIndicator, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
+import { SafeAreaView } from '../../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import * as ImagePicker from 'expo-image-picker';
@@ -171,6 +163,7 @@ const norm = (s?: string | null) => (s || '').toLowerCase().replace(/[^a-z0-9]/g
 
 export default function HouseholdCaptureScreen({ navigation, route }: { navigation: any; route?: any }) {
   const [currentStep, setCurrentStep] = useState(1);
+  const [reviewVisible, setReviewVisible] = useState(false);
 
   // ── Step 1: NIN ──
   const [ninInput, setNinInput] = useState('');
@@ -567,7 +560,8 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
     }
   }, [route?.params?.reset]);
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (confirmed = false) => {
+    if (!confirmed) { setReviewVisible(true); return; }
     for (const s of [1, 2, 3]) {
       if (!validateStep(s)) {
         setCurrentStep(s);
@@ -637,6 +631,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
         interventionStatus: 'Captured',
       });
 
+      void draft.clear();
       const assignedHouseNumber = result.household?.houseNumber || houseNumber;
       const isOnline = result.mode === 'online';
 
@@ -671,10 +666,17 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
     }
   };
 
+  const draftValues = { ninInput, headFirstName, headMiddleName, headLastName, headPhone, headEmail, headGender, headDateOfBirth, headMaritalStatus, headEmployment, headOccupation, headEducation, latitude, longitude, accuracy, locationCapturedAt, gpsAddress, state, lga, ward, pollingUnit, address, houseNumber, houseType, customHouseType, wivesCount, childrenCount, otherDependentsCount, hasLivestock, cattleCount, horsesCount, sheepCount, goatsCount, poultryCount, donkeysCount, otherAnimalsCount, livestockNotes, telcoProviders, networkType, commercialCustomers, hasPue, pueType, pueEquipment, primaryEnergySource, waterSource };
+  const draft = useFormDraft('household-capture', draftValues, (values: any) => {
+    const setters: Record<string, (value: any) => void> = { ninInput: setNinInput, headFirstName: setHeadFirstName, headMiddleName: setHeadMiddleName, headLastName: setHeadLastName, headPhone: setHeadPhone, headEmail: setHeadEmail, headGender: setHeadGender, headDateOfBirth: setHeadDateOfBirth, headMaritalStatus: setHeadMaritalStatus, headEmployment: setHeadEmployment, headOccupation: setHeadOccupation, headEducation: setHeadEducation, latitude: setLatitude, longitude: setLongitude, accuracy: setAccuracy, locationCapturedAt: setLocationCapturedAt, gpsAddress: setGpsAddress, state: setState, lga: setLga, ward: setWard, pollingUnit: setPollingUnit, address: setAddress, houseNumber: setHouseNumber, houseType: setHouseType, customHouseType: setCustomHouseType, wivesCount: setWivesCount, childrenCount: setChildrenCount, otherDependentsCount: setOtherDependentsCount, hasLivestock: setHasLivestock, cattleCount: setCattleCount, horsesCount: setHorsesCount, sheepCount: setSheepCount, goatsCount: setGoatsCount, poultryCount: setPoultryCount, donkeysCount: setDonkeysCount, otherAnimalsCount: setOtherAnimalsCount, livestockNotes: setLivestockNotes, telcoProviders: setTelcoProviders, networkType: setNetworkType, commercialCustomers: setCommercialCustomers, hasPue: setHasPue, pueType: setPueType, pueEquipment: setPueEquipment, primaryEnergySource: setPrimaryEnergySource, waterSource: setWaterSource };
+    Object.keys(setters).forEach(key => { if (Object.prototype.hasOwnProperty.call(values, key)) setters[key](values[key]); });
+    setCurrentStep(1); setNinVerified(false); setNinData(null); setHeadPhoneVerified(false); setPhoneVerificationSkipped(false);
+  });
+
   // ── Small render helpers ──
   const renderStepHeader = (icon: any, title: string, desc: string) => (
     <View style={styles.stepHeader}>
-      <Ionicons name={icon} size={48} color="#013358" />
+      <Ionicons name={icon} size={48} color={brand.colors.primary} />
       <Text style={styles.stepTitle}>{title}</Text>
       <Text style={styles.stepDesc}>{desc}</Text>
     </View>
@@ -694,7 +696,9 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
 
   return (
     <SafeAreaView style={styles.container}>
+      <ReviewSheet visible={reviewVisible} title="Review household" rows={[["House reference", houseNumber], ["Head of household", [headFirstName, headLastName].filter(Boolean).join(' ')], ["Phone", headPhone], ["Location", [address, lga, state].filter(Boolean).join(', ')], ["NIN", ninInput]]} busy={saving} onCancel={() => setReviewVisible(false)} onConfirm={() => { setReviewVisible(false); void handleSubmit(true); }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.keyboardView}>
+        <DraftBanner draft={draft} />
         {/* Header with progress */}
         <View style={styles.header}>
           <Text style={styles.title}>Household Enrollment</Text>
@@ -724,11 +728,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                 <Text style={styles.label}>National Identification Number (NIN) *</Text>
                 <View style={styles.ninInputRow}>
                   <View style={[styles.inputContainer, { flex: 1 }]}>
-                    <Ionicons name="finger-print" size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name="finger-print" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={styles.input}
                       placeholder="Enter 11-digit NIN"
-                      placeholderTextColor="#9ca3af"
+                      placeholderTextColor={brand.colors.gray}
                       value={ninInput}
                       onChangeText={(val) => {
                         setNinInput(val.replace(/\D/g, ''));
@@ -738,7 +742,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                       maxLength={11}
                     />
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button" hitSlop={12}
                     style={[
                       styles.validateBtn,
                       (validatingNin || ninInput.length !== 11) && { opacity: 0.6 },
@@ -747,7 +751,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                     disabled={validatingNin || ninInput.length !== 11}
                   >
                     {validatingNin ? (
-                      <ActivityIndicator size="small" color="#ffffff" />
+                      <ActivityIndicator size="small" color={brand.colors.white} />
                     ) : (
                       <Text style={styles.validateBtnText}>{ninVerified ? 'Re-check' : 'Validate'}</Text>
                     )}
@@ -758,7 +762,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
               {ninVerified && ninData && (
                 <>
                   <View style={styles.successBox}>
-                    <Ionicons name="checkmark-circle" size={20} color="#059669" />
+                    <Ionicons name="checkmark-circle" size={20} color={brand.colors.success} />
                     <Text style={styles.successText}>NIMC identity confirmed</Text>
                   </View>
 
@@ -790,7 +794,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                   </View>
                   {age !== null && age < MIN_AGE && (
                     <View style={styles.warnBox}>
-                      <Ionicons name="alert-circle" size={20} color="#b45309" />
+                      <Ionicons name="alert-circle" size={20} color={brand.colors.warning} />
                       <Text style={styles.warnText}>
                         This person is under {MIN_AGE} and cannot be enrolled as head of household.
                       </Text>
@@ -813,11 +817,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>First Name *</Text>
                 <View style={[styles.inputContainer, ninVerified && styles.inputLocked]}>
-                  <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                  <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     placeholder="First name"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor={brand.colors.gray}
                     value={headFirstName}
                     onChangeText={setHeadFirstName}
                     editable={!ninVerified}
@@ -828,11 +832,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Middle Name</Text>
                 <View style={[styles.inputContainer, ninVerified && styles.inputLocked]}>
-                  <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                  <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     placeholder="Middle name (optional)"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor={brand.colors.gray}
                     value={headMiddleName}
                     onChangeText={setHeadMiddleName}
                     editable={!ninVerified}
@@ -843,11 +847,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Last Name *</Text>
                 <View style={[styles.inputContainer, ninVerified && styles.inputLocked]}>
-                  <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                  <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     placeholder="Last name"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor={brand.colors.gray}
                     value={headLastName}
                     onChangeText={setHeadLastName}
                     editable={!ninVerified}
@@ -860,11 +864,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                 <View
                   style={[styles.inputContainer, ninData?.dateOfBirth ? styles.inputLocked : null]}
                 >
-                  <Ionicons name="calendar-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                  <Ionicons name="calendar-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     placeholder="YYYY-MM-DD"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor={brand.colors.gray}
                     value={headDateOfBirth}
                     onChangeText={setHeadDateOfBirth}
                     editable={!ninData?.dateOfBirth}
@@ -910,11 +914,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Major Occupation</Text>
                 <View style={styles.inputContainer}>
-                  <Ionicons name="briefcase-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                  <Ionicons name="briefcase-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     placeholder="e.g. Crop Farmer, Trader, Civil Servant"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor={brand.colors.gray}
                     value={headOccupation}
                     onChangeText={setHeadOccupation}
                   />
@@ -924,7 +928,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                     {COMMON_OCCUPATIONS.map((occ) => {
                       const selected = headOccupation.toLowerCase() === occ.toLowerCase();
                       return (
-                        <TouchableOpacity
+                        <TouchableOpacity accessibilityRole="button" hitSlop={12}
                           key={occ}
                           onPress={() => setHeadOccupation(occ)}
                           style={[
@@ -934,7 +938,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                           ]}
                           activeOpacity={0.7}
                         >
-                          <Text style={[styles.chipText, selected && styles.chipTextSelected, { fontSize: 12 }]}>
+                          <Text style={[styles.chipText, selected && styles.chipTextSelected, { fontSize: 13 }]}>
                             {occ}
                           </Text>
                         </TouchableOpacity>
@@ -957,11 +961,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Phone Number *</Text>
                 <View style={styles.inputContainer}>
-                  <Ionicons name="call-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                  <Ionicons name="call-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     placeholder="e.g. 08012345678"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor={brand.colors.gray}
                     value={headPhone}
                     onChangeText={(val) => {
                       setHeadPhone(val);
@@ -972,14 +976,14 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                     maxLength={11}
                   />
                   {headPhoneVerified && (
-                    <Ionicons name="checkmark-circle" size={20} color="#10b981" style={{ marginRight: 12 }} />
+                    <Ionicons name="checkmark-circle" size={20} color={brand.colors.success} style={{ marginRight: 12 }} />
                   )}
                 </View>
 
                 {/* Verification Status & Action */}
                 {headPhoneVerified ? (
                   <View style={styles.phoneStatusRow}>
-                    <Ionicons name="checkmark-circle" size={16} color="#059669" />
+                    <Ionicons name="checkmark-circle" size={16} color={brand.colors.success} />
                     <Text style={styles.phoneVerifiedText}>Phone Number Validated via OTP</Text>
                   </View>
                 ) : (
@@ -988,24 +992,24 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                       <Ionicons
                         name={phoneVerificationSkipped ? 'alert-circle-outline' : 'time-outline'}
                         size={14}
-                        color={phoneVerificationSkipped ? '#d97706' : '#6b7280'}
+                        color={phoneVerificationSkipped ? brand.colors.warning : brand.colors.darkGray}
                       />
                       <Text
                         style={[
                           styles.phoneUnverifiedText,
-                          phoneVerificationSkipped && { color: '#d97706' },
+                          phoneVerificationSkipped && { color: brand.colors.warning },
                         ]}
                       >
                         {phoneVerificationSkipped ? 'Not Validated (Skipped)' : 'Not Validated'}
                       </Text>
                     </View>
 
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" hitSlop={12}
                       style={styles.verifyPhoneBtn}
                       onPress={handleVerifyPhone}
                       activeOpacity={0.7}
                     >
-                      <Ionicons name="shield-checkmark-outline" size={14} color="#ffffff" />
+                      <Ionicons name="shield-checkmark-outline" size={14} color={brand.colors.white} />
                       <Text style={styles.verifyPhoneBtnText}>
                         {phoneVerificationSkipped ? 'Retry OTP' : 'Verify via OTP'}
                       </Text>
@@ -1017,11 +1021,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
               <View style={styles.inputGroup}>
                 <Text style={styles.label}>Email</Text>
                 <View style={styles.inputContainer}>
-                  <Ionicons name="mail-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                  <Ionicons name="mail-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                   <TextInput
                     style={styles.input}
                     placeholder="Email (optional)"
-                    placeholderTextColor="#9ca3af"
+                    placeholderTextColor={brand.colors.gray}
                     value={headEmail}
                     onChangeText={setHeadEmail}
                     keyboardType="email-address"
@@ -1064,9 +1068,9 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                       <Text style={styles.gpsMeta}>{locating ? 'Acquiring GPS fix…' : 'Location not captured yet'}</Text>
                     )}
                   </View>
-                  <TouchableOpacity style={styles.gpsButton} onPress={captureLocation} disabled={locating}>
+                  <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.gpsButton} onPress={captureLocation} disabled={locating}>
                     {locating ? (
-                      <ActivityIndicator size="small" color="#ffffff" />
+                      <ActivityIndicator size="small" color={brand.colors.white} />
                     ) : (
                       <Text style={styles.gpsButtonText}>{gpsCaptured ? 'Re-pin' : 'Capture'}</Text>
                     )}
@@ -1145,11 +1149,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                   <View style={styles.inputGroup}>
                     <Text style={styles.label}>Compound / Street Address / Landmark</Text>
                     <View style={styles.inputContainer}>
-                      <Ionicons name="map-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                      <Ionicons name="map-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. Unguwar Sarki, Near Central Mosque"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={address}
                         onChangeText={setAddress}
                       />
@@ -1166,11 +1170,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                     />
                     {houseType === 'Other' && (
                       <View style={[styles.inputContainer, { marginTop: 8 }]}>
-                        <Ionicons name="home-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                        <Ionicons name="home-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                         <TextInput
                           style={styles.input}
                           placeholder="Specify dwelling type"
-                          placeholderTextColor="#9ca3af"
+                          placeholderTextColor={brand.colors.gray}
                           value={customHouseType}
                           onChangeText={setCustomHouseType}
                         />
@@ -1183,14 +1187,14 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                     {houseFrontPhoto ? (
                       <View>
                         <Image source={{ uri: houseFrontPhoto }} style={styles.housePhoto} />
-                        <TouchableOpacity onPress={handleCaptureHouseFront} style={styles.linkBtn}>
-                          <Ionicons name="camera" size={16} color="#013358" />
+                        <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={handleCaptureHouseFront} style={styles.linkBtn}>
+                          <Ionicons name="camera" size={16} color={brand.colors.primary} />
                           <Text style={styles.linkBtnText}>Retake photo</Text>
                         </TouchableOpacity>
                       </View>
                     ) : (
-                      <TouchableOpacity style={styles.takePhotoBox} onPress={handleCaptureHouseFront}>
-                        <Ionicons name="camera-outline" size={30} color="#013358" />
+                      <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.takePhotoBox} onPress={handleCaptureHouseFront}>
+                        <Ionicons name="camera-outline" size={30} color={brand.colors.primary} />
                         <Text style={styles.takePhotoTitle}>Take dwelling front photo</Text>
                       </TouchableOpacity>
                     )}
@@ -1239,11 +1243,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                 <View key={f.label} style={styles.inputGroup}>
                   <Text style={styles.label}>{f.label}</Text>
                   <View style={styles.inputContainer}>
-                    <Ionicons name={f.icon as any} size={20} color="#9ca3af" style={styles.inputIcon} />
+                    <Ionicons name={f.icon as any} size={20} color={brand.colors.gray} style={styles.inputIcon} />
                     <TextInput
                       style={styles.input}
                       placeholder="0"
-                      placeholderTextColor="#9ca3af"
+                      placeholderTextColor={brand.colors.gray}
                       value={f.value}
                       onChangeText={(v) => f.set(v.replace(/\D/g, ''))}
                       keyboardType="numeric"
@@ -1253,12 +1257,12 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
               ))}
 
               {/* Livestock & Domestic Animals */}
-              <View style={{ marginTop: 20, paddingTop: 16, borderTopWidth: 1, borderTopColor: '#e5e7eb' }}>
+              <View style={{ marginTop: 20, paddingTop: 16, borderTopWidth: 1, borderTopColor: brand.colors.lightGray }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
-                  <Ionicons name="paw-outline" size={20} color="#013358" style={{ marginRight: 8 }} />
+                  <Ionicons name="paw-outline" size={20} color={brand.colors.primary} style={{ marginRight: 8 }} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ fontSize: 16, fontWeight: '700', color: '#111827' }}>Livestock & Domestic Animals</Text>
-                    <Text style={{ fontSize: 12, color: '#6b7280' }}>Record domestic animals owned or kept by the household.</Text>
+                    <Text style={{ fontSize: 16, fontWeight: '700', color: brand.colors.text }}>Livestock & Domestic Animals</Text>
+                    <Text style={{ fontSize: 13, color: brand.colors.darkGray }}>Record domestic animals owned or kept by the household.</Text>
                   </View>
                 </View>
 
@@ -1266,7 +1270,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                 <View style={styles.inputGroup}>
                   <Text style={styles.label}>Does this household keep or own animals?</Text>
                   <View style={{ flexDirection: 'row', gap: 10, marginTop: 4 }}>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" hitSlop={12}
                       style={[
                         styles.chip,
                         hasLivestock && styles.chipSelected,
@@ -1279,7 +1283,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                         Yes, has animals
                       </Text>
                     </TouchableOpacity>
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button" hitSlop={12}
                       style={[
                         styles.chip,
                         !hasLivestock && styles.chipSelected,
@@ -1309,7 +1313,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                   <View style={{ marginTop: 8 }}>
                     {/* Total animals badge */}
                     <View style={[styles.totalRow, { backgroundColor: '#f0fdf4', borderColor: '#bbf7d0', borderWidth: 1 }]}>
-                      <Text style={[styles.totalNumber, { color: '#15803d' }]}>{calculatedTotalAnimals}</Text>
+                      <Text style={[styles.totalNumber, { color: brand.colors.success }]}>{calculatedTotalAnimals}</Text>
                       <Text style={[styles.totalLabel, { color: '#166534' }]}>total domestic animals recorded</Text>
                     </View>
 
@@ -1325,11 +1329,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                       <View key={animal.label} style={styles.inputGroup}>
                         <Text style={styles.label}>{animal.label}</Text>
                         <View style={styles.inputContainer}>
-                          <Ionicons name={animal.icon as any} size={20} color="#9ca3af" style={styles.inputIcon} />
+                          <Ionicons name={animal.icon as any} size={20} color={brand.colors.gray} style={styles.inputIcon} />
                           <TextInput
                             style={styles.input}
                             placeholder="0"
-                            placeholderTextColor="#9ca3af"
+                            placeholderTextColor={brand.colors.gray}
                             value={animal.value}
                             onChangeText={(v) => animal.set(v.replace(/\D/g, ''))}
                             keyboardType="numeric"
@@ -1341,11 +1345,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                     <View style={styles.inputGroup}>
                       <Text style={styles.label}>Other Animal Details / Notes (Optional)</Text>
                       <View style={styles.inputContainer}>
-                        <Ionicons name="document-text-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                        <Ionicons name="document-text-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                         <TextInput
                           style={styles.input}
                           placeholder="e.g. 5 Ducks, 2 Camels, mixed local breeds"
-                          placeholderTextColor="#9ca3af"
+                          placeholderTextColor={brand.colors.gray}
                           value={livestockNotes}
                           onChangeText={setLivestockNotes}
                         />
@@ -1372,7 +1376,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                   {TELCO_OPTIONS.map((telco) => {
                     const selected = telcoProviders.includes(telco);
                     return (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" hitSlop={12}
                         key={telco}
                         style={[styles.chip, selected && styles.chipSelected]}
                         onPress={() => toggleTelco(telco)}
@@ -1391,7 +1395,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                   {NETWORK_TYPES.map((type) => {
                     const selected = networkType === type;
                     return (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button" hitSlop={12}
                         key={type}
                         style={[styles.chip, selected && styles.chipSelected]}
                         onPress={() => setNetworkType(type)}
@@ -1429,7 +1433,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                   <Text style={[styles.label, { marginBottom: 2 }]}>Productive Use of Energy</Text>
                   <Text style={styles.fieldHint}>Does this dwelling host an income-generating business?</Text>
                 </View>
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   style={[styles.toggleSwitch, hasPue && styles.toggleSwitchActive]}
                   onPress={() => setHasPue(!hasPue)}
                 >
@@ -1452,11 +1456,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                   <View style={styles.inputGroup}>
                     <Text style={styles.label}>Daily Customers</Text>
                     <View style={styles.inputContainer}>
-                      <Ionicons name="people-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                      <Ionicons name="people-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. 25"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={commercialCustomers}
                         onChangeText={(v) => setCommercialCustomers(v.replace(/\D/g, ''))}
                         keyboardType="numeric"
@@ -1467,11 +1471,11 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                   <View style={styles.inputGroup}>
                     <Text style={styles.label}>Machinery / Equipment</Text>
                     <View style={styles.inputContainer}>
-                      <Ionicons name="hardware-chip-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                      <Ionicons name="hardware-chip-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                       <TextInput
                         style={styles.input}
                         placeholder="e.g. 5HP Grinding Mill, Deep Freezer"
-                        placeholderTextColor="#9ca3af"
+                        placeholderTextColor={brand.colors.gray}
                         value={pueEquipment}
                         onChangeText={setPueEquipment}
                       />
@@ -1487,8 +1491,8 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                   {headPhotoUrl ? (
                     <Image source={{ uri: headPhotoUrl }} style={styles.reviewAvatar} />
                   ) : (
-                    <View style={[styles.reviewAvatar, { backgroundColor: '#e2e8f0', alignItems: 'center', justifyContent: 'center' }]}>
-                      <Ionicons name="person" size={26} color="#64748b" />
+                    <View style={[styles.reviewAvatar, { backgroundColor: brand.colors.lightGray, alignItems: 'center', justifyContent: 'center' }]}>
+                      <Ionicons name="person" size={26} color={brand.colors.darkGray} />
                     </View>
                   )}
                   <View style={{ flex: 1 }}>
@@ -1520,8 +1524,8 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
         {/* Bottom navigation */}
         <View style={styles.navigation}>
           {currentStep > 1 ? (
-            <TouchableOpacity style={styles.backButton} onPress={handlePrev}>
-              <Ionicons name="arrow-back" size={20} color="#6b7280" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" style={styles.backButton} onPress={handlePrev}>
+              <Ionicons name="arrow-back" size={20} color={brand.colors.darkGray} />
               <Text style={styles.backButtonText}>Back</Text>
             </TouchableOpacity>
           ) : (
@@ -1529,17 +1533,17 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
           )}
 
           {currentStep < STEPS.length ? (
-            <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.nextButton} onPress={handleNext}>
               <Text style={styles.nextButtonText}>Next</Text>
-              <Ionicons name="arrow-forward" size={20} color="#ffffff" />
+              <Ionicons name="arrow-forward" size={20} color={brand.colors.white} />
             </TouchableOpacity>
           ) : (
-            <TouchableOpacity style={styles.submitButton} onPress={handleSubmit} disabled={saving}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.submitButton} onPress={() => void handleSubmit()} disabled={saving}>
               {saving ? (
-                <ActivityIndicator size="small" color="#ffffff" />
+                <ActivityIndicator size="small" color={brand.colors.white} />
               ) : (
                 <>
-                  <Ionicons name="checkmark" size={20} color="#ffffff" style={{ marginRight: 8 }} />
+                  <Ionicons name="checkmark" size={20} color={brand.colors.white} style={{ marginRight: 8 }} />
                   <Text style={styles.submitButtonText}>Register Household</Text>
                 </>
               )}
@@ -1560,48 +1564,48 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#ffffff' },
+  container: { flex: 1, backgroundColor: brand.colors.white },
   keyboardView: { flex: 1 },
   header: {
     paddingHorizontal: 24,
     paddingTop: 16,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
+    borderBottomColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.offWhite,
   },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#1f2937' },
-  stepText: { fontSize: 14, color: '#6b7280', marginTop: 4, marginBottom: 12 },
-  progressBar: { height: 6, backgroundColor: '#e5e7eb', borderRadius: 3, overflow: 'hidden' },
-  progressFill: { height: '100%', backgroundColor: '#013358', borderRadius: 3 },
+  title: { fontSize: 24, fontWeight: 'bold', color: brand.colors.text },
+  stepText: { fontSize: 14, color: brand.colors.darkGray, marginTop: 4, marginBottom: 12 },
+  progressBar: { height: 6, backgroundColor: brand.colors.lightGray, borderRadius: 3, overflow: 'hidden' },
+  progressFill: { height: '100%', backgroundColor: brand.colors.primary, borderRadius: 3 },
   content: { flex: 1, paddingHorizontal: 24, paddingVertical: 20 },
   stepContainer: { paddingBottom: 24 },
   stepHeader: { alignItems: 'center', marginBottom: 28 },
-  stepTitle: { fontSize: 24, fontWeight: 'bold', color: '#1f2937', marginTop: 12, marginBottom: 8 },
-  stepDesc: { fontSize: 16, color: '#6b7280', textAlign: 'center', lineHeight: 24 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#1f2937', marginBottom: 10, marginTop: 8 },
+  stepTitle: { fontSize: 24, fontWeight: 'bold', color: brand.colors.text, marginTop: 12, marginBottom: 8 },
+  stepDesc: { fontSize: 16, color: brand.colors.darkGray, textAlign: 'center', lineHeight: 24 },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: brand.colors.text, marginBottom: 10, marginTop: 8 },
 
   inputGroup: { marginBottom: 20 },
   row: { flexDirection: 'row' },
-  label: { fontSize: 16, fontWeight: '600', color: '#374151', marginBottom: 8 },
-  fieldHint: { fontSize: 13, color: '#6b7280', marginTop: 6, lineHeight: 18 },
+  label: { fontSize: 16, fontWeight: '600', color: brand.colors.text, marginBottom: 8 },
+  fieldHint: { fontSize: 13, color: brand.colors.darkGray, marginTop: 6, lineHeight: 18 },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     minHeight: 56,
   },
   inputLocked: { backgroundColor: '#f3f4f6' },
   inputIcon: { marginLeft: 16, marginRight: 4 },
-  input: { flex: 1, paddingVertical: 14, paddingHorizontal: 12, fontSize: 16, color: '#1f2937' },
-  ageTag: { fontSize: 13, fontWeight: '600', color: '#013358', marginRight: 14 },
+  input: { flex: 1, paddingVertical: 14, paddingHorizontal: 12, fontSize: 16, color: brand.colors.text },
+  ageTag: { fontSize: 13, fontWeight: '600', color: brand.colors.primary, marginRight: 14 },
 
   ninInputRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   validateBtn: {
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 18,
     height: 56,
     borderRadius: 12,
@@ -1609,7 +1613,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minWidth: 96,
   },
-  validateBtnText: { color: '#ffffff', fontSize: 15, fontWeight: '600' },
+  validateBtnText: { color: brand.colors.white, fontSize: 15, fontWeight: '600' },
 
   successBox: {
     flexDirection: 'row',
@@ -1627,19 +1631,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 8,
-    backgroundColor: '#fef3c7',
+    backgroundColor: brand.colors.warningSoft,
     borderRadius: 12,
     padding: 14,
     marginTop: 14,
   },
   warnText: { fontSize: 14, color: '#92400e', flex: 1, lineHeight: 20 },
-  warnInline: { fontSize: 13, color: '#b45309', marginTop: 8, lineHeight: 18 },
+  warnInline: { fontSize: 13, color: brand.colors.warning, marginTop: 8, lineHeight: 18 },
 
   infoCard: {
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     paddingHorizontal: 16,
     paddingVertical: 6,
   },
@@ -1651,36 +1655,36 @@ const styles = StyleSheet.create({
     borderBottomColor: '#f3f4f6',
     gap: 16,
   },
-  infoLabel: { fontSize: 14, color: '#6b7280' },
-  infoValue: { fontSize: 14, color: '#111827', fontWeight: '600', flex: 1, textAlign: 'right' },
+  infoLabel: { fontSize: 14, color: brand.colors.darkGray },
+  infoValue: { fontSize: 14, color: brand.colors.text, fontWeight: '600', flex: 1, textAlign: 'right' },
 
   photoSection: { alignItems: 'center', marginBottom: 24 },
   avatarWrap: { marginBottom: 8 },
-  avatar: { width: 112, height: 112, borderRadius: 56, borderWidth: 2, borderColor: '#013358' },
+  avatar: { width: 112, height: 112, borderRadius: 56, borderWidth: 2, borderColor: brand.colors.primary },
   avatarEmpty: {
-    backgroundColor: '#f9fafb',
-    borderColor: '#d1d5db',
+    backgroundColor: brand.colors.offWhite,
+    borderColor: brand.colors.lightGray,
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
   },
   linkBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, alignSelf: 'center' },
-  linkBtnText: { fontSize: 15, fontWeight: '600', color: '#013358' },
+  linkBtnText: { fontSize: 15, fontWeight: '600', color: brand.colors.primary },
 
   gpsBox: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     padding: 14,
     gap: 12,
   },
-  gpsCoords: { fontSize: 16, fontWeight: '600', color: '#1f2937' },
-  gpsMeta: { fontSize: 13, color: '#6b7280', marginTop: 2 },
+  gpsCoords: { fontSize: 16, fontWeight: '600', color: brand.colors.text },
+  gpsMeta: { fontSize: 13, color: brand.colors.darkGray, marginTop: 2 },
   gpsButton: {
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 16,
     height: 40,
     borderRadius: 8,
@@ -1688,67 +1692,67 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     minWidth: 82,
   },
-  gpsButtonText: { color: '#ffffff', fontSize: 14, fontWeight: '600' },
+  gpsButtonText: { color: brand.colors.white, fontSize: 14, fontWeight: '600' },
 
   houseNumberBox: {
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     padding: 16,
     marginBottom: 8,
   },
-  houseNumberLabel: { fontSize: 13, color: '#6b7280', marginBottom: 4 },
-  houseNumberValue: { fontSize: 20, fontWeight: '700', color: '#013358', letterSpacing: 0.5 },
+  houseNumberLabel: { fontSize: 13, color: brand.colors.darkGray, marginBottom: 4 },
+  houseNumberValue: { fontSize: 20, fontWeight: '700', color: brand.colors.primary, letterSpacing: 0.5 },
 
   housePhoto: { width: '100%', height: 180, borderRadius: 12, resizeMode: 'cover' },
   takePhotoBox: {
     borderWidth: 1.5,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderStyle: 'dashed',
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     paddingVertical: 24,
     alignItems: 'center',
   },
-  takePhotoTitle: { fontSize: 15, fontWeight: '600', color: '#013358', marginTop: 8 },
+  takePhotoTitle: { fontSize: 15, fontWeight: '600', color: brand.colors.primary, marginTop: 8 },
 
   totalRow: {
     flexDirection: 'row',
     alignItems: 'baseline',
     gap: 10,
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     borderRadius: 12,
     padding: 16,
     marginBottom: 20,
   },
-  totalNumber: { fontSize: 28, fontWeight: '700', color: '#013358' },
+  totalNumber: { fontSize: 28, fontWeight: '700', color: brand.colors.primary },
   totalLabel: { fontSize: 14, color: '#1e3a8a', flex: 1 },
 
   chipsContainer: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 20,
   },
-  chipSelected: { backgroundColor: '#013358', borderColor: '#013358' },
-  chipText: { fontSize: 14, color: '#374151', fontWeight: '500' },
-  chipTextSelected: { color: '#ffffff', fontWeight: '600' },
+  chipSelected: { backgroundColor: brand.colors.primary, borderColor: brand.colors.primary },
+  chipText: { fontSize: 14, color: brand.colors.text, fontWeight: '500' },
+  chipTextSelected: { color: brand.colors.white, fontWeight: '600' },
 
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   toggleSwitch: {
     width: 50,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#d1d5db',
+    backgroundColor: brand.colors.lightGray,
     padding: 2,
     justifyContent: 'center',
   },
-  toggleSwitchActive: { backgroundColor: '#059669' },
-  toggleThumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: '#ffffff' },
+  toggleSwitchActive: { backgroundColor: brand.colors.success },
+  toggleThumb: { width: 24, height: 24, borderRadius: 12, backgroundColor: brand.colors.white },
   toggleThumbActive: { alignSelf: 'flex-end' },
 
   reviewHead: {
@@ -1760,8 +1764,8 @@ const styles = StyleSheet.create({
     borderBottomColor: '#f3f4f6',
   },
   reviewAvatar: { width: 52, height: 52, borderRadius: 26 },
-  reviewName: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  reviewSub: { fontSize: 13, color: '#6b7280', marginTop: 2 },
+  reviewName: { fontSize: 16, fontWeight: '700', color: brand.colors.text },
+  reviewSub: { fontSize: 13, color: brand.colors.darkGray, marginTop: 2 },
 
   navigation: {
     flexDirection: 'row',
@@ -1770,29 +1774,29 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingVertical: 18,
     borderTopWidth: 1,
-    borderTopColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
+    borderTopColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.white,
   },
   backButton: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 16 },
-  backButtonText: { fontSize: 16, color: '#6b7280', marginLeft: 8, fontWeight: '500' },
+  backButtonText: { fontSize: 16, color: brand.colors.darkGray, marginLeft: 8, fontWeight: '500' },
   nextButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 8,
   },
-  nextButtonText: { fontSize: 16, color: '#ffffff', marginRight: 8, fontWeight: '600' },
+  nextButtonText: { fontSize: 16, color: brand.colors.white, marginRight: 8, fontWeight: '600' },
   submitButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#059669',
+    backgroundColor: brand.colors.success,
     paddingVertical: 12,
     paddingHorizontal: 22,
     borderRadius: 8,
   },
-  submitButtonText: { fontSize: 16, color: '#ffffff', fontWeight: '600' },
+  submitButtonText: { fontSize: 16, color: brand.colors.white, fontWeight: '600' },
 
   phoneStatusRow: {
     flexDirection: 'row',
@@ -1803,7 +1807,7 @@ const styles = StyleSheet.create({
   },
   phoneVerifiedText: {
     fontSize: 13,
-    color: '#059669',
+    color: brand.colors.success,
     fontWeight: '600',
   },
   phoneVerificationActionRow: {
@@ -1823,22 +1827,22 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   phoneUnverifiedText: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     fontWeight: '500',
   },
   verifyPhoneBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 8,
   },
   verifyPhoneBtnText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#ffffff',
+    color: brand.colors.white,
   },
 });

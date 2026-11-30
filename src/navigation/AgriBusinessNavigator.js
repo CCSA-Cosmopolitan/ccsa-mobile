@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import AgriBusinessScreen from '../screens/AgriBusinessScreen';
@@ -11,7 +12,7 @@ export default function AgriBusinessNavigator() {
       initialRouteName="AgriBusinessList"
       screenOptions={{
         headerShown: false,
-        cardStyle: { backgroundColor: '#f8fafc' },
+        cardStyle: { backgroundColor: brand.colors.offWhite },
       }}
     >
       <Stack.Screen name="AgriBusinessList" component={AgriBusinessScreen} />

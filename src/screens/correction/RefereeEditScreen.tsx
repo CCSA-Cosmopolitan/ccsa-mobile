@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView,
@@ -7,8 +8,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useCorrectionStore } from '../../store/correctionStore';
 import type { CorrectionReferee, RefereeOp } from '../../types/correction';
 
-const PRIMARY = '#013358';
-const BG = '#f1f5f9';
+const PRIMARY = brand.colors.primary;
+const BG = brand.colors.infoSoft;
 
 interface LocalReferee extends CorrectionReferee {
   _deleted?: boolean;
@@ -34,8 +35,8 @@ function RefereeCard({
         borderWidth: 1, borderColor: '#fecaca', borderStyle: 'dashed',
         flexDirection: 'row', alignItems: 'center',
       }}>
-        <Ionicons name="trash-outline" size={16} color="#ef4444" style={{ marginRight: 10 }} />
-        <Text style={{ flex: 1, color: '#ef4444', fontSize: 13, fontStyle: 'italic' }}>
+        <Ionicons name="trash-outline" size={16} color={brand.colors.error} style={{ marginRight: 10 }} />
+        <Text style={{ flex: 1, color: brand.colors.error, fontSize: 13, fontStyle: 'italic' }}>
           {referee.firstName} {referee.lastName} — will be removed
         </Text>
       </View>
@@ -44,16 +45,16 @@ function RefereeCard({
 
   return (
     <View style={{
-      backgroundColor: '#fff', borderRadius: 12, padding: 14, marginBottom: 10,
+      backgroundColor: brand.colors.white, borderRadius: 12, padding: 14, marginBottom: 10,
       shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
       shadowOpacity: 0.05, shadowRadius: 4, elevation: 1,
       borderLeftWidth: 3,
-      borderLeftColor: referee._isNew ? '#22c55e' : referee._dirty ? '#f59e0b' : '#e2e8f0',
+      borderLeftColor: referee._isNew ? '#22c55e' : referee._dirty ? brand.colors.warning : brand.colors.lightGray,
     }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
         <View style={{
           width: 38, height: 38, borderRadius: 19,
-          backgroundColor: '#eff6ff', alignItems: 'center', justifyContent: 'center',
+          backgroundColor: brand.colors.infoSoft, alignItems: 'center', justifyContent: 'center',
           marginRight: 12,
         }}>
           <Text style={{ color: PRIMARY, fontWeight: '700', fontSize: 15 }}>
@@ -61,25 +62,25 @@ function RefereeCard({
           </Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={{ fontWeight: '700', color: '#0f172a', fontSize: 14 }}>
+          <Text style={{ fontWeight: '700', color: brand.colors.text, fontSize: 14 }}>
             {referee.firstName} {referee.lastName}
             {referee._isNew && (
-              <Text style={{ color: '#22c55e', fontSize: 11 }}> · New</Text>
+              <Text style={{ color: '#22c55e', fontSize: 13 }}> · New</Text>
             )}
             {referee._dirty && !referee._isNew && (
-              <Text style={{ color: '#f59e0b', fontSize: 11 }}> · Modified</Text>
+              <Text style={{ color: brand.colors.warning, fontSize: 13 }}> · Modified</Text>
             )}
           </Text>
-          <Text style={{ fontSize: 12, color: '#64748b', marginTop: 1 }}>
+          <Text style={{ fontSize: 13, color: brand.colors.darkGray, marginTop: 1 }}>
             {referee.relationship} · {referee.phone}
           </Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TouchableOpacity onPress={onEdit} style={{ padding: 4 }}>
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={onEdit} style={{ padding: 4 }}>
             <Ionicons name="create-outline" size={18} color={PRIMARY} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={onDelete} style={{ padding: 4 }}>
-            <Ionicons name="trash-outline" size={18} color="#ef4444" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={onDelete} style={{ padding: 4 }}>
+            <Ionicons name="trash-outline" size={18} color={brand.colors.error} />
           </TouchableOpacity>
         </View>
       </View>
@@ -109,24 +110,24 @@ function EditRefereeModal({
       backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end', zIndex: 100,
     }}>
       <View style={{
-        backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20,
+        backgroundColor: brand.colors.white, borderTopLeftRadius: 20, borderTopRightRadius: 20,
         padding: 24, paddingBottom: 40,
       }}>
-        <Text style={{ fontSize: 16, fontWeight: '700', color: '#0f172a', marginBottom: 20 }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: brand.colors.text, marginBottom: 20 }}>
           {referee.id ? 'Edit Referee' : 'Add Referee'}
         </Text>
         {(['firstName', 'lastName', 'phone', 'relationship'] as const).map((field) => (
           <View key={field} style={{ marginBottom: 14 }}>
-            <Text style={{ fontSize: 12, color: '#64748b', fontWeight: '500', marginBottom: 5 }}>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>
               {field === 'firstName' ? 'First Name' :
                field === 'lastName' ? 'Last Name' :
                field === 'phone' ? 'Phone' : 'Relationship'}
             </Text>
             <TextInput
               style={{
-                backgroundColor: '#f8fafc', borderRadius: 10, borderWidth: 1,
-                borderColor: '#e2e8f0', paddingHorizontal: 14, paddingVertical: 11,
-                fontSize: 14, color: '#0f172a',
+                backgroundColor: brand.colors.offWhite, borderRadius: 10, borderWidth: 1,
+                borderColor: brand.colors.lightGray, paddingHorizontal: 14, paddingVertical: 11,
+                fontSize: 14, color: brand.colors.text,
               }}
               value={form[field]}
               onChangeText={(v) => setForm((p) => ({ ...p, [field]: v }))}
@@ -136,13 +137,13 @@ function EditRefereeModal({
           </View>
         ))}
         <View style={{ flexDirection: 'row', gap: 12, marginTop: 8 }}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             onPress={onCancel}
-            style={{ flex: 1, paddingVertical: 13, borderRadius: 10, backgroundColor: '#f1f5f9', alignItems: 'center' }}
+            style={{ flex: 1, paddingVertical: 13, borderRadius: 10, backgroundColor: brand.colors.infoSoft, alignItems: 'center' }}
           >
-            <Text style={{ color: '#64748b', fontWeight: '600' }}>Cancel</Text>
+            <Text style={{ color: brand.colors.darkGray, fontWeight: '600' }}>Cancel</Text>
           </TouchableOpacity>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             onPress={() => {
               if (!form.firstName || !form.lastName || !form.phone || !form.relationship) {
                 Alert.alert('Required', 'All referee fields are required.');
@@ -152,7 +153,7 @@ function EditRefereeModal({
             }}
             style={{ flex: 2, paddingVertical: 13, borderRadius: 10, backgroundColor: PRIMARY, alignItems: 'center' }}
           >
-            <Text style={{ color: '#fff', fontWeight: '700' }}>Save</Text>
+            <Text style={{ color: brand.colors.white, fontWeight: '700' }}>Save</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -256,34 +257,34 @@ export default function RefereeEditScreen({ route, navigation }: { route: any; n
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: BG }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar barStyle="light-content" backgroundColor={PRIMARY} />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
       {/* Header */}
-      <View style={{ backgroundColor: PRIMARY, paddingTop: 52, paddingBottom: 20, paddingHorizontal: 20 }}>
+      <View style={{ backgroundColor: PRIMARY, paddingTop: 16, paddingBottom: 20, paddingHorizontal: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 4 }}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
-            <Ionicons name="arrow-back" size={22} color="#fff" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
+            <Ionicons name="arrow-back" size={22} color={brand.colors.white} />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: '#93c5fd', fontSize: 11, fontWeight: '600' }}>REFEREE CORRECTION</Text>
-            <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>Edit Referees</Text>
+            <Text style={{ color: brand.colors.primaryLight, fontSize: 13, fontWeight: '600' }}>REFEREE CORRECTION</Text>
+            <Text style={{ color: brand.colors.white, fontSize: 18, fontWeight: '700' }}>Edit Referees</Text>
           </View>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             onPress={handleAddNew}
             style={{
               backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 20,
               paddingHorizontal: 12, paddingVertical: 6, flexDirection: 'row', alignItems: 'center',
             }}
           >
-            <Ionicons name="add" size={16} color="#fff" style={{ marginRight: 4 }} />
-            <Text style={{ color: '#fff', fontSize: 13, fontWeight: '600' }}>Add</Text>
+            <Ionicons name="add" size={16} color={brand.colors.white} style={{ marginRight: 4 }} />
+            <Text style={{ color: brand.colors.white, fontSize: 13, fontWeight: '600' }}>Add</Text>
           </TouchableOpacity>
         </View>
         <View style={{
           backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 8,
           paddingHorizontal: 12, paddingVertical: 8, marginTop: 8,
         }}>
-          <Text style={{ color: '#bfdbfe', fontSize: 12 }}>
+          <Text style={{ color: '#bfdbfe', fontSize: 13 }}>
             Changes are submitted for admin review before taking effect.
           </Text>
         </View>
@@ -295,18 +296,18 @@ export default function RefereeEditScreen({ route, navigation }: { route: any; n
             backgroundColor: '#fef2f2', borderRadius: 10, padding: 12,
             flexDirection: 'row', alignItems: 'center', marginBottom: 16,
           }}>
-            <Ionicons name="warning-outline" size={18} color="#ef4444" style={{ marginRight: 8 }} />
-            <Text style={{ color: '#b91c1c', fontSize: 13, flex: 1 }}>{saveRefereesError}</Text>
+            <Ionicons name="warning-outline" size={18} color={brand.colors.error} style={{ marginRight: 8 }} />
+            <Text style={{ color: brand.colors.error, fontSize: 13, flex: 1 }}>{saveRefereesError}</Text>
           </View>
         )}
 
         {referees.length === 0 && (
           <View style={{
-            backgroundColor: '#fff', borderRadius: 12, padding: 32,
+            backgroundColor: brand.colors.white, borderRadius: 12, padding: 32,
             alignItems: 'center',
           }}>
-            <Ionicons name="people-outline" size={44} color="#cbd5e1" />
-            <Text style={{ color: '#94a3b8', marginTop: 12, textAlign: 'center' }}>
+            <Ionicons name="people-outline" size={44} color={brand.colors.lightGray} />
+            <Text style={{ color: brand.colors.gray, marginTop: 12, textAlign: 'center' }}>
               No referees on record.{'\n'}Tap Add to add a referee.
             </Text>
           </View>
@@ -322,10 +323,10 @@ export default function RefereeEditScreen({ route, navigation }: { route: any; n
           />
         ))}
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           onPress={handleAddNew}
           style={{
-            borderWidth: 2, borderColor: '#e2e8f0', borderStyle: 'dashed',
+            borderWidth: 2, borderColor: brand.colors.lightGray, borderStyle: 'dashed',
             borderRadius: 12, padding: 16, alignItems: 'center', marginTop: 8,
             flexDirection: 'row', justifyContent: 'center', gap: 8,
           }}
@@ -339,27 +340,27 @@ export default function RefereeEditScreen({ route, navigation }: { route: any; n
       {/* Submit footer */}
       <View style={{
         position: 'absolute', bottom: 0, left: 0, right: 0,
-        backgroundColor: '#fff', padding: 16,
-        borderTopWidth: 1, borderTopColor: '#e2e8f0',
+        backgroundColor: brand.colors.white, padding: 16,
+        borderTopWidth: 1, borderTopColor: brand.colors.lightGray,
         shadowColor: '#000', shadowOffset: { width: 0, height: -2 },
         shadowOpacity: 0.06, shadowRadius: 6, elevation: 8,
       }}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           onPress={handleSubmit}
           disabled={savingReferees}
           activeOpacity={0.85}
           style={{
-            backgroundColor: savingReferees ? '#94a3b8' : PRIMARY,
+            backgroundColor: savingReferees ? brand.colors.gray : PRIMARY,
             borderRadius: 12, paddingVertical: 15,
             flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
           }}
         >
           {savingReferees ? (
-            <ActivityIndicator color="#fff" size="small" />
+            <ActivityIndicator color={brand.colors.white} size="small" />
           ) : (
-            <Ionicons name="checkmark-circle-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
+            <Ionicons name="checkmark-circle-outline" size={20} color={brand.colors.white} style={{ marginRight: 8 }} />
           )}
-          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 15 }}>
+          <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 15 }}>
             {savingReferees ? 'Submitting…' : 'Submit Referee Corrections'}
           </Text>
         </TouchableOpacity>

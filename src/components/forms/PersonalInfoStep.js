@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React from 'react';
 import {
   View,
@@ -36,7 +37,7 @@ export default function PersonalInfoStep({ control, errors }) {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Ionicons name="person-outline" size={48} color="#013358" />
+        <Ionicons name="person-outline" size={48} color={brand.colors.primary} />
         <Text style={styles.title}>Personal Information</Text>
         <Text style={styles.description}>
           Complete the farmer's personal details
@@ -52,7 +53,7 @@ export default function PersonalInfoStep({ control, errors }) {
             name="personalInfo.firstName"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, errors.personalInfo?.firstName && styles.inputError]}
                   placeholder="Enter first name"
@@ -77,7 +78,7 @@ export default function PersonalInfoStep({ control, errors }) {
             name="personalInfo.middleName"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
                   placeholder="Enter middle name (optional)"
@@ -99,7 +100,7 @@ export default function PersonalInfoStep({ control, errors }) {
             name="personalInfo.lastName"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="person-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="person-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, errors.personalInfo?.lastName && styles.inputError]}
                   placeholder="Enter last name"
@@ -124,7 +125,7 @@ export default function PersonalInfoStep({ control, errors }) {
             name="personalInfo.dateOfBirth"
             render={({ field: { onChange, onBlur, value } }) => (
               <View style={styles.inputContainer}>
-                <Ionicons name="calendar-outline" size={20} color="#9ca3af" style={styles.inputIcon} />
+                <Ionicons name="calendar-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.input, errors.personalInfo?.dateOfBirth && styles.inputError]}
                   placeholder="YYYY-MM-DD"
@@ -227,13 +228,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   description: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
   },
   form: {
@@ -245,16 +246,16 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 8,
   },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   inputIcon: {
     marginLeft: 16,
@@ -264,14 +265,14 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
     paddingHorizontal: 12,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   inputError: {
-    borderColor: '#ef4444',
+    borderColor: brand.colors.error,
   },
   errorText: {
     fontSize: 14,
-    color: '#ef4444',
+    color: brand.colors.error,
     marginTop: 4,
   },
 });

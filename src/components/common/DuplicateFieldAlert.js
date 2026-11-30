@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React from 'react';
 import {
   View,
@@ -35,7 +36,7 @@ export default function DuplicateFieldAlert({
     <View style={styles.container}>
       <View style={styles.alertBox}>
         <View style={styles.iconContainer}>
-          <Ionicons name="warning" size={24} color="#f59e0b" />
+          <Ionicons name="warning" size={24} color={brand.colors.warning} />
         </View>
         
         <View style={styles.contentContainer}>
@@ -47,16 +48,16 @@ export default function DuplicateFieldAlert({
         </View>
         
         <View style={styles.buttonContainer}>
-          <TouchableOpacity style={styles.viewButton} onPress={handleViewRecord}>
-            <Ionicons name="eye-outline" size={16} color="#3b82f6" />
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.viewButton} onPress={handleViewRecord}>
+            <Ionicons name="eye-outline" size={16} color={brand.colors.info} />
             <Text style={styles.viewButtonText}>View Details</Text>
           </TouchableOpacity>
           
-          <TouchableOpacity style={styles.ignoreButton} onPress={onIgnore}>
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.ignoreButton} onPress={onIgnore}>
             <Text style={styles.ignoreButtonText}>Continue Anyway</Text>
           </TouchableOpacity>
           
-          <TouchableOpacity style={styles.cancelButton} onPress={onCancel}>
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.cancelButton} onPress={onCancel}>
             <Text style={styles.cancelButtonText}>Cancel</Text>
           </TouchableOpacity>
         </View>
@@ -78,7 +79,7 @@ const styles = StyleSheet.create({
     zIndex: 1000,
   },
   alertBox: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 12,
     padding: 20,
     margin: 20,
@@ -104,13 +105,13 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 8,
     textAlign: 'center',
   },
   message: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 8,
@@ -118,11 +119,11 @@ const styles = StyleSheet.create({
   fieldValue: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#f59e0b',
+    color: brand.colors.warning,
     textAlign: 'center',
     paddingVertical: 8,
     paddingHorizontal: 12,
-    backgroundColor: '#fef3c7',
+    backgroundColor: brand.colors.warningSoft,
     borderRadius: 6,
   },
   buttonContainer: {
@@ -132,28 +133,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: '#3b82f6',
+    borderColor: brand.colors.info,
     gap: 6,
   },
   viewButtonText: {
-    color: '#3b82f6',
+    color: brand.colors.info,
     fontSize: 14,
     fontWeight: '600',
   },
   ignoreButton: {
-    backgroundColor: '#f59e0b',
+    backgroundColor: brand.colors.warning,
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 8,
     alignItems: 'center',
   },
   ignoreButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -164,10 +165,10 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
   },
   cancelButtonText: {
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     fontSize: 14,
     fontWeight: '500',
   },

@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, Alert, TouchableOpacity } from 'react-native';
 import LocationPicker from '../components/LocationPicker';
@@ -52,7 +53,7 @@ const ExampleFormWithLocation = () => {
         <Text>Polling Unit: {formData.location.pollingUnit || 'Not selected'}</Text>
       </View>
 
-      <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
+      <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.submitButton} onPress={handleSubmit}>
         <Text style={styles.submitButtonText}>Submit Form</Text>
       </TouchableOpacity>
     </ScrollView>
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   section: {
-    backgroundColor: '#fff',
+    backgroundColor: brand.colors.white,
     padding: 20,
     borderRadius: 10,
     marginBottom: 20,
@@ -113,7 +114,7 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   submitButtonText: {
-    color: '#fff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
   },

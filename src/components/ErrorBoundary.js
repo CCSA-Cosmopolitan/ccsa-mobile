@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -58,8 +59,8 @@ class ErrorBoundary extends React.Component {
               </View>
             )}
             
-            <TouchableOpacity style={styles.button} onPress={this.handleRestart}>
-              <Ionicons name="refresh" size={24} color="#ffffff" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.button} onPress={this.handleRestart}>
+              <Ionicons name="refresh" size={24} color={brand.colors.white} />
               <Text style={styles.buttonText}>Restart App</Text>
             </TouchableOpacity>
           </View>
@@ -80,7 +81,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   errorContainer: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     padding: 30,
     alignItems: 'center',
@@ -123,13 +124,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   debugText: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#666',
     fontFamily: 'monospace',
     marginBottom: 5,
   },
   button: {
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -138,7 +139,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   buttonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,

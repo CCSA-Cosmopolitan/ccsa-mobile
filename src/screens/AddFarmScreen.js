@@ -1,15 +1,7 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  SafeAreaView,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, StyleSheet, Alert, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from '../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import NetInfo from '@react-native-community/netinfo';
 import { useForm } from 'react-hook-form';
@@ -358,15 +350,15 @@ export default function AddFarmScreen({ navigation, route }) {
         {/* Network Status & Sync Indicator */}
         <View style={styles.statusBar}>
           <View style={[styles.networkIndicator, isOnline ? styles.online : styles.offline]}>
-            <Ionicons name={isOnline ? 'wifi' : 'wifi-outline'} size={16} color="#ffffff" />
+            <Ionicons name={isOnline ? 'wifi' : 'wifi-outline'} size={16} color={brand.colors.white} />
             <Text style={styles.networkText}>{isOnline ? 'Online' : 'Offline Mode'}</Text>
           </View>
           {pendingSyncCount > 0 && (
-            <TouchableOpacity 
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.syncBadge} 
               onPress={() => setSyncModalVisible(true)}
             >
-              <Ionicons name="cloud-upload-outline" size={16} color="#f59e0b" />
+              <Ionicons name="cloud-upload-outline" size={16} color={brand.colors.warning} />
               <Text style={styles.syncBadgeText}>{pendingSyncCount} pending</Text>
             </TouchableOpacity>
           )}
@@ -396,7 +388,7 @@ export default function AddFarmScreen({ navigation, route }) {
 
         {/* Submit Button */}
         <View style={styles.footer}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.submitButton}
             onPress={() => {
               // Try form submission
@@ -427,7 +419,7 @@ export default function AddFarmScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   keyboardAvoidingView: {
     flex: 1,
@@ -436,11 +428,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: brand.colors.lightGray,
   },
   networkIndicator: {
     flexDirection: 'row',
@@ -451,14 +443,14 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   online: {
-    backgroundColor: '#10b981',
+    backgroundColor: brand.colors.success,
   },
   offline: {
-    backgroundColor: '#ef4444',
+    backgroundColor: brand.colors.error,
   },
   networkText: {
-    color: '#ffffff',
-    fontSize: 12,
+    color: brand.colors.white,
+    fontSize: 13,
     fontWeight: '600',
   },
   syncBadge: {
@@ -466,17 +458,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    backgroundColor: '#fef3c7',
+    backgroundColor: brand.colors.warningSoft,
     borderRadius: 12,
     gap: 4,
   },
   syncBadgeText: {
-    color: '#f59e0b',
-    fontSize: 12,
+    color: brand.colors.warning,
+    fontSize: 13,
     fontWeight: '600',
   },
   farmerSummary: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     padding: 20,
     marginHorizontal: 16,
     marginTop: 16,
@@ -493,19 +485,19 @@ const styles = StyleSheet.create({
   },
   farmerSummaryTitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 8,
     fontWeight: '500',
   },
   farmerName: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   farmerNin: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
   },
   formContainer: {
     flex: 1,
@@ -516,12 +508,12 @@ const styles = StyleSheet.create({
   },
   footer: {
     padding: 20,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderTopWidth: 1,
-    borderTopColor: '#e5e7eb',
+    borderTopColor: brand.colors.lightGray,
   },
   submitButton: {
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 16,
     borderRadius: 12,
     alignItems: 'center',
@@ -535,7 +527,7 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   submitButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
   },

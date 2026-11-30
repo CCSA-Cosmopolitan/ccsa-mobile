@@ -1,3 +1,8 @@
+import { SafeAreaView } from '../../components/ui/SafeArea';
+import { Button } from '../../components/ui/kit';
+import { formDrafts, draftKey } from '../../services/formDrafts';
+import { auth } from '../../services/firebase';
+import brand from '../../theme/brand';
 import React from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert,
@@ -29,9 +34,9 @@ export default function SurveyReviewScreen({ navigation }: { navigation: any }) 
   if (!selectedSurvey || !selectedFarmer) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}>
-        <Text style={{ color: '#64748b' }}>Session expired.</Text>
-        <TouchableOpacity onPress={() => navigation.navigate('SurveyList')}>
-          <Text style={{ color: '#013358', marginTop: 12, fontWeight: '600' }}>Back to surveys</Text>
+        <Text style={{ color: brand.colors.darkGray }}>Session expired.</Text>
+        <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={() => navigation.navigate('SurveyList')}>
+          <Text style={{ color: brand.colors.primary, marginTop: 12, fontWeight: '600' }}>Back to surveys</Text>
         </TouchableOpacity>
       </View>
     );
@@ -56,12 +61,13 @@ export default function SurveyReviewScreen({ navigation }: { navigation: any }) 
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#f1f5f9' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: brand.colors.infoSoft }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 8 }}><Button title="Back to answers" variant="secondary" icon="arrow-back-outline" onPress={() => navigation.goBack()} /></View>
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 120 }}>
         {/* Farmer summary */}
         <View
           style={{
-            backgroundColor: '#fff', borderRadius: 14, padding: 16, marginBottom: 20,
+            backgroundColor: brand.colors.white, borderRadius: 14, padding: 16, marginBottom: 20,
             flexDirection: 'row', alignItems: 'center',
             shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.05,
             shadowRadius: 4, elevation: 1,
@@ -73,17 +79,17 @@ export default function SurveyReviewScreen({ navigation }: { navigation: any }) 
               alignItems: 'center', justifyContent: 'center', marginRight: 14,
             }}
           >
-            <Ionicons name="person" size={20} color="#013358" />
+            <Ionicons name="person" size={20} color={brand.colors.primary} />
           </View>
           <View>
-            <Text style={{ fontWeight: '700', fontSize: 15, color: '#0f172a' }}>
+            <Text style={{ fontWeight: '700', fontSize: 15, color: brand.colors.text }}>
               {selectedFarmer.firstName} {selectedFarmer.lastName}
             </Text>
-            <Text style={{ fontSize: 12, color: '#64748b' }}>NIN: {selectedFarmer.nin}</Text>
+            <Text style={{ fontSize: 13, color: brand.colors.darkGray }}>NIN: {selectedFarmer.nin}</Text>
           </View>
         </View>
 
-        <Text style={{ fontSize: 12, fontWeight: '700', color: '#94a3b8', letterSpacing: 1, textTransform: 'uppercase', marginBottom: 12 }}>
+        <Text style={{ fontSize: 13, fontWeight: '700', color: brand.colors.gray, letterSpacing: 1, textTransform: 'uppercase', marginBottom: 12 }}>
           Your Answers
         </Text>
 
@@ -95,25 +101,25 @@ export default function SurveyReviewScreen({ navigation }: { navigation: any }) 
           const unanswered = answer === '—';
 
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               key={q.id}
               onPress={() => navigation.navigate('Questionnaire')}
               activeOpacity={0.85}
               style={{
-                backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 10,
+                backgroundColor: brand.colors.white, borderRadius: 12, padding: 16, marginBottom: 10,
                 borderLeftWidth: 4,
-                borderLeftColor: unanswered && q.isRequired ? '#fca5a5' : '#e2e8f0',
+                borderLeftColor: unanswered && q.isRequired ? '#fca5a5' : brand.colors.lightGray,
                 shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
                 shadowOpacity: 0.04, shadowRadius: 3, elevation: 1,
               }}
             >
-              <Text style={{ fontSize: 11, color: '#94a3b8', marginBottom: 4 }}>
+              <Text style={{ fontSize: 13, color: brand.colors.gray, marginBottom: 4 }}>
                 Q{idx + 1}{q.isRequired ? ' · Required' : ''}
               </Text>
-              <Text style={{ fontSize: 13, fontWeight: '600', color: '#1e293b', marginBottom: 6 }}>
+              <Text style={{ fontSize: 13, fontWeight: '600', color: brand.colors.text, marginBottom: 6 }}>
                 {q.questionText}
               </Text>
-              <Text style={{ fontSize: 13, color: unanswered ? '#f87171' : '#013358' }}>
+              <Text style={{ fontSize: 13, color: unanswered ? '#f87171' : brand.colors.primary }}>
                 {answer}
               </Text>
             </TouchableOpacity>
@@ -127,8 +133,8 @@ export default function SurveyReviewScreen({ navigation }: { navigation: any }) 
               flexDirection: 'row', alignItems: 'flex-start',
             }}
           >
-            <Ionicons name="warning-outline" size={18} color="#ef4444" style={{ marginRight: 8, marginTop: 1 }} />
-            <Text style={{ color: '#b91c1c', fontSize: 13, flex: 1 }}>{submitError}</Text>
+            <Ionicons name="warning-outline" size={18} color={brand.colors.error} style={{ marginRight: 8, marginTop: 1 }} />
+            <Text style={{ color: brand.colors.error, fontSize: 13, flex: 1 }}>{submitError}</Text>
           </View>
         )}
       </ScrollView>
@@ -137,31 +143,31 @@ export default function SurveyReviewScreen({ navigation }: { navigation: any }) 
       <View
         style={{
           position: 'absolute', bottom: 0, left: 0, right: 0,
-          backgroundColor: '#fff', padding: 20,
-          borderTopWidth: 1, borderTopColor: '#f1f5f9',
+          backgroundColor: brand.colors.white, padding: 20,
+          borderTopWidth: 1, borderTopColor: brand.colors.infoSoft,
           shadowColor: '#000', shadowOffset: { width: 0, height: -2 },
           shadowOpacity: 0.04, shadowRadius: 6, elevation: 4,
         }}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           onPress={handleSubmit}
           disabled={submitting}
           style={{
-            backgroundColor: submitting ? '#94a3b8' : '#013358',
+            backgroundColor: submitting ? brand.colors.gray : brand.colors.primary,
             borderRadius: 14, paddingVertical: 16, alignItems: 'center',
             flexDirection: 'row', justifyContent: 'center', gap: 8,
           }}
         >
           {submitting ? (
-            <ActivityIndicator color="#fff" size="small" />
+            <ActivityIndicator color={brand.colors.white} size="small" />
           ) : (
-            <Ionicons name="checkmark-circle-outline" size={20} color="#fff" />
+            <Ionicons name="checkmark-circle-outline" size={20} color={brand.colors.white} />
           )}
-          <Text style={{ color: '#fff', fontWeight: '700', fontSize: 16 }}>
+          <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 16 }}>
             {submitting ? 'Submitting…' : 'Submit Survey'}
           </Text>
         </TouchableOpacity>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }

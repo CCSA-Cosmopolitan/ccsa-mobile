@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -51,11 +52,11 @@ const AppInitializer = ({ children }) => {
   if (initError) {
     return (
       <View style={styles.container}>
-        <Ionicons name="warning-outline" size={60} color="#ef4444" />
+        <Ionicons name="warning-outline" size={60} color={brand.colors.error} />
         <Text style={styles.errorTitle}>Initialization Error</Text>
         <Text style={styles.errorMessage}>{initError}</Text>
         <Text style={styles.waitMessage}>Attempting to continue...</Text>
-        <ActivityIndicator size="large" color="#3b82f6" style={styles.loader} />
+        <ActivityIndicator size="large" color={brand.colors.info} style={styles.loader} />
       </View>
     );
   }
@@ -63,10 +64,10 @@ const AppInitializer = ({ children }) => {
   if (!isInitialized) {
     return (
       <View style={styles.container}>
-        <Ionicons name="rocket-outline" size={80} color="#3b82f6" />
+        <Ionicons name="rocket-outline" size={80} color={brand.colors.info} />
         <Text style={styles.title}>CCSA FIMS</Text>
         <Text style={styles.subtitle}>Initializing...</Text>
-        <ActivityIndicator size="large" color="#3b82f6" style={styles.loader} />
+        <ActivityIndicator size="large" color={brand.colors.info} style={styles.loader} />
       </View>
     );
   }
@@ -79,39 +80,39 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     padding: 24,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 24,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 32,
   },
   errorTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#ef4444',
+    color: brand.colors.error,
     marginTop: 16,
     marginBottom: 8,
     textAlign: 'center',
   },
   errorMessage: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     marginBottom: 16,
     paddingHorizontal: 16,
   },
   waitMessage: {
-    fontSize: 12,
-    color: '#9ca3af',
+    fontSize: 13,
+    color: brand.colors.gray,
     textAlign: 'center',
     marginBottom: 16,
   },

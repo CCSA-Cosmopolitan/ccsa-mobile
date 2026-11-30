@@ -1,21 +1,11 @@
+import brand from '../../theme/brand';
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  TextInput,
-  ActivityIndicator,
-  RefreshControl,
-  StyleSheet,
-  Alert,
-  SafeAreaView,
-  StatusBar,
-  Image,
-} from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, TextInput, ActivityIndicator, RefreshControl, StyleSheet, Alert, StatusBar, Image } from 'react-native';
+import { SafeAreaView } from '../../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import { householdService, HouseholdRecord } from '../../services/householdService';
 import { formatPollingUnit } from '../../utils/textUtils';
+import { Notice } from '../../components/ui/kit';
 
 export default function HouseholdListScreen({ navigation }: { navigation: any }) {
   const [households, setHouseholds] = useState<HouseholdRecord[]>([]);
@@ -29,6 +19,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
   const [pendingCount, setPendingCount] = useState(0);
   const [syncing, setSyncing] = useState(false);
   const [search, setSearch] = useState('');
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     const unsubscribe = navigation.addListener('focus', () => {
@@ -48,6 +39,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
   const loadInitialHouseholds = async () => {
     try {
       setLoading(true);
+      setLoadError('');
       const res = await householdService.getPaginatedHouseholds({
         page: 1,
         limit: 20,
@@ -62,6 +54,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
       setHasMore(res.hasMore);
       setPage(1);
     } catch (e) {
+      setLoadError('Could not refresh households. Existing records remain available. Check your connection and retry.');
       console.error('Error loading initial households:', e);
     } finally {
       setLoading(false);
@@ -96,6 +89,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
         setHasMore(false);
       }
     } catch (e) {
+      setLoadError('Could not load the next page. Retry to refresh the registry.');
       console.error('Error loading more households:', e);
     } finally {
       setLoadingMore(false);
@@ -120,7 +114,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f9fafb" />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
       {/* ── Top App Bar ── */}
       <View style={styles.header}>
@@ -130,25 +124,25 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
             <Text style={styles.subtitle}>Field Operations & Dwelling Records</Text>
           </View>
           <View style={styles.headerActions}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               onPress={handleManualSync}
               disabled={syncing}
               style={[styles.syncBtn, syncing && { opacity: 0.6 }]}
             >
               {syncing ? (
-                <ActivityIndicator size="small" color="#013358" />
+                <ActivityIndicator size="small" color={brand.colors.primary} />
               ) : (
                 <>
-                  <Ionicons name="cloud-upload-outline" size={16} color="#013358" style={{ marginRight: 4 }} />
+                  <Ionicons name="cloud-upload-outline" size={16} color={brand.colors.primary} style={{ marginRight: 4 }} />
                   <Text style={styles.syncBtnText}>Sync</Text>
                 </>
               )}
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.addButton}
               onPress={() => navigation.navigate('HouseholdCapture')}
             >
-              <Ionicons name="add" size={18} color="#ffffff" />
+              <Ionicons name="add" size={18} color={brand.colors.white} />
               <Text style={styles.addButtonText}>Enroll</Text>
             </TouchableOpacity>
           </View>
@@ -158,7 +152,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
         <View style={styles.perfHeader}>
           <View style={styles.perfCard}>
             <View style={styles.perfIconBox}>
-              <Ionicons name="home" size={16} color="#013358" />
+              <Ionicons name="home" size={16} color={brand.colors.primary} />
             </View>
             <View>
               <Text style={styles.perfValue}>{totalRecords}</Text>
@@ -167,29 +161,29 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
           </View>
 
           <View style={styles.perfCard}>
-            <View style={[styles.perfIconBox, { backgroundColor: '#ecfdf5' }]}>
-              <Ionicons name="today" size={16} color="#059669" />
+            <View style={[styles.perfIconBox, { backgroundColor: brand.colors.successSoft }]}>
+              <Ionicons name="today" size={16} color={brand.colors.success} />
             </View>
             <View>
-              <Text style={[styles.perfValue, { color: '#059669' }]}>{todayCount}</Text>
+              <Text style={[styles.perfValue, { color: brand.colors.success }]}>{todayCount}</Text>
               <Text style={styles.perfLabel}>Today</Text>
             </View>
           </View>
 
-          <TouchableOpacity
-            style={[styles.perfCard, pendingCount > 0 && { borderColor: '#fde68a', backgroundColor: '#fffbeb' }]}
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
+            style={[styles.perfCard, pendingCount > 0 && { borderColor: '#fde68a', backgroundColor: brand.colors.warningSoft }]}
             onPress={pendingCount > 0 ? handleManualSync : undefined}
             activeOpacity={pendingCount > 0 ? 0.7 : 1}
           >
-            <View style={[styles.perfIconBox, pendingCount > 0 ? { backgroundColor: '#fef3c7' } : { backgroundColor: '#ecfdf5' }]}>
+            <View style={[styles.perfIconBox, pendingCount > 0 ? { backgroundColor: brand.colors.warningSoft } : { backgroundColor: brand.colors.successSoft }]}>
               <Ionicons
                 name={pendingCount > 0 ? 'time-outline' : 'checkmark-circle'}
                 size={16}
-                color={pendingCount > 0 ? '#d97706' : '#059669'}
+                color={pendingCount > 0 ? brand.colors.warning : brand.colors.success}
               />
             </View>
             <View>
-              <Text style={[styles.perfValue, pendingCount > 0 ? { color: '#d97706' } : { color: '#059669' }]}>
+              <Text style={[styles.perfValue, pendingCount > 0 ? { color: brand.colors.warning } : { color: brand.colors.success }]}>
                 {pendingCount > 0 ? pendingCount : 'Synced'}
               </Text>
               <Text style={styles.perfLabel}>{pendingCount > 0 ? 'Pending Sync' : 'All Cloud Synced'}</Text>
@@ -198,20 +192,21 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
         </View>
       </View>
 
+      {loadError ? <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}><Notice tone="error" title="Households could not be refreshed" message={loadError} action={loadInitialHouseholds} /></View> : null}
       {/* ── Search Bar ── */}
       <View style={styles.searchContainer}>
         <View style={styles.searchInputContainer}>
-          <Ionicons name="search" size={20} color="#9ca3af" style={styles.searchIcon} />
+          <Ionicons name="search" size={20} color={brand.colors.gray} style={styles.searchIcon} />
           <TextInput
             placeholder="Search house code, leader name, NIN or ward…"
-            placeholderTextColor="#9ca3af"
+            placeholderTextColor={brand.colors.gray}
             value={search}
             onChangeText={setSearch}
             style={styles.searchInput}
           />
           {search.length > 0 && (
-            <TouchableOpacity onPress={() => setSearch('')} style={{ padding: 4 }}>
-              <Ionicons name="close-circle" size={18} color="#9ca3af" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Clear search" onPress={() => setSearch('')} style={{ padding: 4 }}>
+              <Ionicons name="close-circle" size={18} color={brand.colors.gray} />
             </TouchableOpacity>
           )}
         </View>
@@ -220,8 +215,8 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
       {/* ── List Content with Instagram-style Endless Scroll ── */}
       {loading && households.length === 0 ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#013358" />
-          <Text style={{ marginTop: 12, color: '#6b7280', fontSize: 14 }}>
+          <ActivityIndicator size="large" color={brand.colors.primary} />
+          <Text style={{ marginTop: 12, color: brand.colors.darkGray, fontSize: 14 }}>
             Loading household registry...
           </Text>
         </View>
@@ -248,7 +243,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
           ListFooterComponent={
             loadingMore ? (
               <View style={styles.footerLoader}>
-                <ActivityIndicator size="small" color="#013358" />
+                <ActivityIndicator size="small" color={brand.colors.primary} />
                 <Text style={styles.footerLoaderText}>Loading more households...</Text>
               </View>
             ) : !hasMore && households.length > 0 ? (
@@ -259,7 +254,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
           }
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <Ionicons name="home-outline" size={64} color="#d1d5db" />
+              <Ionicons name="home-outline" size={64} color={brand.colors.lightGray} />
               <Text style={styles.emptyTitle}>No Households Found</Text>
               <Text style={styles.emptySub}>
                 {search
@@ -267,18 +262,18 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
                   : 'Start capturing households with NIN verification & GPS.'}
               </Text>
               {!search && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   style={styles.emptyButton}
                   onPress={() => navigation.navigate('HouseholdCapture')}
                 >
-                  <Ionicons name="add" size={18} color="#ffffff" style={{ marginRight: 6 }} />
+                  <Ionicons name="add" size={18} color={brand.colors.white} style={{ marginRight: 6 }} />
                   <Text style={styles.emptyButtonText}>Capture Household</Text>
                 </TouchableOpacity>
               )}
             </View>
           }
           renderItem={({ item }) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.card}
               onPress={() => navigation.navigate('HouseholdDetails', { household: item })}
               activeOpacity={0.7}
@@ -313,7 +308,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
                   <Ionicons
                     name={item.status === 'synced' ? 'checkmark-circle' : 'time-outline'}
                     size={11}
-                    color={item.status === 'synced' ? '#059669' : '#d97706'}
+                    color={item.status === 'synced' ? brand.colors.success : brand.colors.warning}
                   />
                   <Text
                     style={[
@@ -324,21 +319,21 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
                     {item.status === 'synced' ? 'SYNCED' : 'OFFLINE'}
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color="#9ca3af" style={{ marginLeft: 6 }} />
+                <Ionicons name="chevron-forward" size={18} color={brand.colors.gray} style={{ marginLeft: 6 }} />
               </View>
 
               <View style={styles.cardDivider} />
 
               <View style={styles.cardDetails}>
                 <View style={styles.detailRow}>
-                  <Ionicons name="location-outline" size={14} color="#64748b" />
+                  <Ionicons name="location-outline" size={14} color={brand.colors.darkGray} />
                   <Text style={styles.detailText}>
                     {[item.ward, item.lga, item.state].filter(Boolean).join(', ')} • PU: {formatPollingUnit(item.pollingUnit)}
                   </Text>
                 </View>
 
                 <View style={styles.detailRow}>
-                  <Ionicons name="people-outline" size={14} color="#64748b" />
+                  <Ionicons name="people-outline" size={14} color={brand.colors.darkGray} />
                   <Text style={styles.detailText}>
                     {item.totalHouseholdMembers} Residents ({item.wivesCount} Spouses, {item.childrenCount} Children)
                   </Text>
@@ -346,8 +341,8 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
 
                 {item.hasPUE && (
                   <View style={[styles.detailRow, { marginTop: 4 }]}>
-                    <Ionicons name="flash" size={14} color="#d97706" />
-                    <Text style={[styles.detailText, { color: '#b45309', fontWeight: '600' }]}>
+                    <Ionicons name="flash" size={14} color={brand.colors.warning} />
+                    <Text style={[styles.detailText, { color: brand.colors.warning, fontWeight: '600' }]}>
                       PUE Business: {item.pueType || 'Active'}
                     </Text>
                   </View>
@@ -363,8 +358,8 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
                     </View>
                   ))}
                   {item.networkType && (
-                    <View style={[styles.telcoPill, { backgroundColor: '#f1f5f9' }]}>
-                      <Text style={[styles.telcoPillText, { color: '#64748b' }]}>{item.networkType}</Text>
+                    <View style={[styles.telcoPill, { backgroundColor: brand.colors.infoSoft }]}>
+                      <Text style={[styles.telcoPillText, { color: brand.colors.darkGray }]}>{item.networkType}</Text>
                     </View>
                   )}
                 </View>
@@ -380,14 +375,14 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
   },
   header: {
     paddingHorizontal: 24,
     paddingVertical: 18,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
+    borderBottomColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.offWhite,
   },
   headerTop: {
     flexDirection: 'row',
@@ -397,11 +392,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 4,
   },
   headerActions: {
@@ -412,7 +407,7 @@ const styles = StyleSheet.create({
   syncBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#e0f2fe',
+    backgroundColor: brand.colors.infoSoft,
     borderWidth: 1,
     borderColor: '#bae6fd',
     paddingHorizontal: 12,
@@ -420,21 +415,21 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   syncBtnText: {
-    color: '#013358',
+    color: brand.colors.primary,
     fontSize: 13,
     fontWeight: '600',
   },
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
     gap: 4,
   },
   addButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },
@@ -447,9 +442,9 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: brand.colors.lightGray,
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 10,
@@ -464,20 +459,20 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 8,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: brand.colors.infoSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
   perfValue: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#0f172a',
+    color: brand.colors.text,
     lineHeight: 18,
   },
   perfLabel: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '600',
-    color: '#64748b',
+    color: brand.colors.darkGray,
     marginTop: 1,
   },
   footerLoader: {
@@ -489,7 +484,7 @@ const styles = StyleSheet.create({
   },
   footerLoaderText: {
     fontSize: 13,
-    color: '#64748b',
+    color: brand.colors.darkGray,
     fontWeight: '500',
   },
   footerEnd: {
@@ -498,24 +493,24 @@ const styles = StyleSheet.create({
     paddingVertical: 20,
   },
   footerEndText: {
-    fontSize: 12,
-    color: '#94a3b8',
+    fontSize: 13,
+    color: brand.colors.gray,
     fontWeight: '500',
   },
   searchContainer: {
     paddingHorizontal: 24,
     paddingVertical: 14,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: brand.colors.lightGray,
   },
   searchInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     paddingHorizontal: 12,
   },
   searchIcon: {
@@ -525,7 +520,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     fontSize: 15,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   listContent: {
     padding: 20,
@@ -537,12 +532,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   card: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 12,
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: brand.colors.lightGray,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -557,7 +552,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 10,
-    backgroundColor: '#e0f2fe',
+    backgroundColor: brand.colors.infoSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -568,27 +563,27 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginRight: 12,
     borderWidth: 1.5,
-    borderColor: '#013358',
+    borderColor: brand.colors.primary,
   },
   avatarText: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#013358',
+    color: brand.colors.primary,
   },
   houseNumber: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#013358',
+    color: brand.colors.primary,
   },
   leaderName: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 1,
   },
   contactDetails: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     marginTop: 2,
   },
   syncBadge: {
@@ -601,28 +596,28 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   syncedBadge: {
-    backgroundColor: '#ecfdf5',
+    backgroundColor: brand.colors.successSoft,
     borderWidth: 1,
     borderColor: '#a7f3d0',
   },
   pendingBadge: {
-    backgroundColor: '#fef3c7',
+    backgroundColor: brand.colors.warningSoft,
     borderWidth: 1,
     borderColor: '#fde68a',
   },
   syncText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '800',
   },
   syncedText: {
-    color: '#059669',
+    color: brand.colors.success,
   },
   pendingText: {
-    color: '#d97706',
+    color: brand.colors.warning,
   },
   cardDivider: {
     height: 1,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: brand.colors.infoSoft,
     marginVertical: 12,
   },
   cardDetails: {
@@ -635,7 +630,7 @@ const styles = StyleSheet.create({
   },
   detailText: {
     fontSize: 13,
-    color: '#475569',
+    color: brand.colors.darkGray,
   },
   telcoRow: {
     flexDirection: 'row',
@@ -644,16 +639,16 @@ const styles = StyleSheet.create({
     marginTop: 12,
     paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#f1f5f9',
+    borderTopColor: brand.colors.infoSoft,
   },
   telcoPill: {
-    backgroundColor: '#e2e8f0',
+    backgroundColor: brand.colors.lightGray,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
   },
   telcoPillText: {
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '600',
     color: '#334155',
   },
@@ -666,13 +661,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#374151',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 6,
   },
   emptySub: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 20,
@@ -680,13 +675,13 @@ const styles = StyleSheet.create({
   emptyButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 8,
   },
   emptyButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },

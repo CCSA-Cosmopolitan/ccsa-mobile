@@ -1,13 +1,7 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
-import { 
-  View, 
-  Text, 
-  ActivityIndicator, 
-  StyleSheet, 
-  Alert,
-  TouchableOpacity,
-  SafeAreaView
-} from 'react-native';
+import { View, Text, ActivityIndicator, StyleSheet, Alert, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from './ui/SafeArea';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const EarlyCrashDetector = ({ children, onCrashDetected }) => {
@@ -187,7 +181,7 @@ const EarlyCrashDetector = ({ children, onCrashDetected }) => {
     return (
       <SafeAreaView style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#3b82f6" />
+          <ActivityIndicator size="large" color={brand.colors.info} />
           <Text style={styles.loadingText}>{initializationStep}</Text>
           <Text style={styles.loadingSubtext}>Ensuring safe startup...</Text>
         </View>
@@ -213,14 +207,14 @@ const EarlyCrashDetector = ({ children, onCrashDetected }) => {
           <Text style={styles.crashStep}>Failed at: {initializationStep}</Text>
           
           <View style={styles.crashActions}>
-            <TouchableOpacity 
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.resetButton} 
               onPress={resetApp}
             >
               <Text style={styles.resetButtonText}>Reset App Data</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity 
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.debugButton} 
               onPress={() => setShowDebug(!showDebug)}
             >
@@ -249,7 +243,7 @@ const EarlyCrashDetector = ({ children, onCrashDetected }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   loadingContainer: {
     flex: 1,
@@ -259,13 +253,13 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 20,
     textAlign: 'center',
   },
   loadingSubtext: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 8,
     textAlign: 'center',
   },
@@ -277,13 +271,13 @@ const styles = StyleSheet.create({
   crashTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#dc2626',
+    color: brand.colors.error,
     textAlign: 'center',
     marginBottom: 20,
   },
   crashMessage: {
     fontSize: 16,
-    color: '#374151',
+    color: brand.colors.text,
     textAlign: 'center',
     marginBottom: 20,
     lineHeight: 24,
@@ -301,7 +295,7 @@ const styles = StyleSheet.create({
   },
   crashStep: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     marginBottom: 30,
     fontStyle: 'italic',
@@ -310,24 +304,24 @@ const styles = StyleSheet.create({
     gap: 15,
   },
   resetButton: {
-    backgroundColor: '#dc2626',
+    backgroundColor: brand.colors.error,
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',
   },
   resetButtonText: {
-    color: '#fff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: 'bold',
   },
   debugButton: {
-    backgroundColor: '#6b7280',
+    backgroundColor: brand.colors.darkGray,
     padding: 15,
     borderRadius: 8,
     alignItems: 'center',
   },
   debugButtonText: {
-    color: '#fff',
+    color: brand.colors.white,
     fontSize: 16,
   },
   debugInfo: {
@@ -339,12 +333,12 @@ const styles = StyleSheet.create({
   debugTitle: {
     fontSize: 14,
     fontWeight: 'bold',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 10,
   },
   debugText: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     marginBottom: 5,
     fontFamily: 'monospace',
   },

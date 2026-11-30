@@ -1,30 +1,23 @@
 import React, { useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
-  StyleSheet,
-  StatusBar,
-  ActivityIndicator,
-  RefreshControl,
-  SafeAreaView,
-  TextInput,
-} from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, StatusBar, ActivityIndicator, RefreshControl, TextInput } from 'react-native';
+import { SafeAreaView } from '../components/ui/SafeArea';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import brand from '../theme/brand';
 import API_CONFIG from '../config/api';
 import { auth } from '../services/firebase';
+import { Notice } from '../components/ui/kit';
 
 export default function AgriBusinessScreen({ navigation }) {
   const [leads, setLeads] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [loadError, setLoadError] = useState('');
 
   const fetchLeads = async () => {
     try {
+      setLoadError('');
       const token = await auth.currentUser?.getIdToken();
       const response = await fetch(`${API_CONFIG.BASE_URL}${API_CONFIG.ENDPOINTS.AGRIBUSINESS_MOBILE}`, {
         headers: { Authorization: `Bearer ${token}` }
@@ -32,8 +25,9 @@ export default function AgriBusinessScreen({ navigation }) {
       const data = await response.json();
       if (response.ok) {
         setLeads(data.stakeholders || []);
-      }
+      } else throw new Error(response.status === 401 ? 'Your session needs to be renewed. Please sign in again.' : response.status === 403 ? 'This account cannot access agri-business records.' : 'The server could not load agri-business records. Please retry.');
     } catch (error) {
+      setLoadError(error.message || 'Could not reach FIMS. Check your connection and retry.');
       console.error('Failed to fetch leads:', error);
     } finally {
       setLoading(false);
@@ -92,7 +86,7 @@ export default function AgriBusinessScreen({ navigation }) {
 
       <View style={styles.cardFooter}>
         <View style={styles.locationInfo}>
-          <Ionicons name="location-outline" size={14} color="#6b7280" />
+          <Ionicons name="location-outline" size={14} color={brand.colors.darkGray} />
           <Text style={styles.locationText}>
             {[item.ward, item.lga, item.state].filter(Boolean).join(', ') || 'Nigeria'}
           </Text>
@@ -118,17 +112,17 @@ export default function AgriBusinessScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.root}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f9fafb" />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
       {/* Header matching FarmersListScreen */}
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <Text style={styles.title}>Agri-Business Directory</Text>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.addButton}
             onPress={() => navigation.navigate('AgriBusinessLeadForm')}
           >
-            <Ionicons name="add" size={18} color="#ffffff" />
+            <Ionicons name="add" size={18} color={brand.colors.white} />
             <Text style={styles.addButtonText}>Enroll</Text>
           </TouchableOpacity>
         </View>
@@ -140,26 +134,27 @@ export default function AgriBusinessScreen({ navigation }) {
       {/* Search Bar */}
       <View style={styles.searchContainer}>
         <View style={styles.searchInputContainer}>
-          <Ionicons name="search" size={20} color="#9ca3af" style={styles.searchIcon} />
+          <Ionicons name="search" size={20} color={brand.colors.gray} style={styles.searchIcon} />
           <TextInput
             style={styles.searchInput}
             placeholder="Search enterprise name, contact, type..."
-            placeholderTextColor="#9ca3af"
+            placeholderTextColor={brand.colors.gray}
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
           {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
-              <Ionicons name="close-circle" size={18} color="#9ca3af" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Clear search" onPress={() => setSearchQuery('')} style={{ padding: 4 }}>
+              <Ionicons name="close-circle" size={18} color={brand.colors.gray} />
             </TouchableOpacity>
           )}
         </View>
       </View>
 
+      {loadError ? <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}><Notice tone="error" title="Records could not be refreshed" message={loadError} action={fetchLeads} /></View> : null}
       {loading ? (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#013358" />
-          <Text style={{ marginTop: 12, color: '#6b7280', fontSize: 14 }}>
+          <ActivityIndicator size="large" color={brand.colors.primary} />
+          <Text style={{ marginTop: 12, color: brand.colors.darkGray, fontSize: 14 }}>
             Loading agri-business partners...
           </Text>
         </View>
@@ -170,9 +165,9 @@ export default function AgriBusinessScreen({ navigation }) {
           renderItem={renderLead}
           contentContainerStyle={styles.listContent}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-          ListEmptyComponent={
+          ListEmptyComponent={loadError ? null :
             <View style={styles.emptyState}>
-              <Ionicons name="business-outline" size={64} color="#d1d5db" />
+              <Ionicons name="business-outline" size={64} color={brand.colors.lightGray} />
               <Text style={styles.emptyTitle}>No Enterprises Found</Text>
               <Text style={styles.emptyDesc}>
                 {searchQuery
@@ -180,11 +175,11 @@ export default function AgriBusinessScreen({ navigation }) {
                   : 'Start by enrolling your first commercial agri-business partner.'}
               </Text>
               {!searchQuery && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   style={styles.emptyButton}
                   onPress={() => navigation.navigate('AgriBusinessLeadForm')}
                 >
-                  <Ionicons name="add" size={18} color="#ffffff" style={{ marginRight: 6 }} />
+                  <Ionicons name="add" size={18} color={brand.colors.white} style={{ marginRight: 6 }} />
                   <Text style={styles.emptyButtonText}>Enroll Agri-Business</Text>
                 </TouchableOpacity>
               )}
@@ -197,13 +192,13 @@ export default function AgriBusinessScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#f8fafc' },
+  root: { flex: 1, backgroundColor: brand.colors.offWhite },
   header: {
     paddingHorizontal: 24,
     paddingVertical: 18,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
+    borderBottomColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.offWhite,
   },
   headerTop: {
     flexDirection: 'row',
@@ -213,41 +208,41 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   subtitle: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginTop: 4,
   },
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 8,
     gap: 4,
   },
   addButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },
   searchContainer: {
     paddingHorizontal: 24,
     paddingVertical: 14,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: brand.colors.lightGray,
   },
   searchInputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     paddingHorizontal: 12,
   },
   searchIcon: {
@@ -257,7 +252,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     fontSize: 15,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   listContent: {
     padding: 20,
@@ -269,12 +264,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   leadCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 12,
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: brand.colors.lightGray,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -289,7 +284,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 10,
-    backgroundColor: '#e0f2fe',
+    backgroundColor: brand.colors.infoSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -297,7 +292,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#013358',
+    color: brand.colors.primary,
   },
   leadInfo: {
     flex: 1,
@@ -305,21 +300,21 @@ const styles = StyleSheet.create({
   businessName: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 2,
   },
   leadCategory: {
     fontSize: 13,
-    color: '#013358',
+    color: brand.colors.primary,
     fontWeight: '600',
     marginBottom: 4,
   },
   contactInfo: {
     fontSize: 13,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
   },
   statusBadge: {
-    backgroundColor: '#ecfdf5',
+    backgroundColor: brand.colors.successSoft,
     borderWidth: 1,
     borderColor: '#a7f3d0',
     paddingHorizontal: 8,
@@ -328,14 +323,14 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   statusText: {
-    fontSize: 10,
+    fontSize: 13,
     fontWeight: '800',
-    color: '#059669',
+    color: brand.colors.success,
     textTransform: 'uppercase',
   },
   cardDivider: {
     height: 1,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: brand.colors.infoSoft,
     marginVertical: 12,
   },
   cardFooter: {
@@ -351,22 +346,22 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   locationText: {
-    fontSize: 12,
-    color: '#6b7280',
+    fontSize: 13,
+    color: brand.colors.darkGray,
   },
   chips: {
     flexDirection: 'row',
     gap: 6,
   },
   chip: {
-    backgroundColor: '#f1f5f9',
+    backgroundColor: brand.colors.infoSoft,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
   },
   chipText: {
-    fontSize: 11,
-    color: '#475569',
+    fontSize: 13,
+    color: brand.colors.darkGray,
     fontWeight: '500',
   },
   emptyState: {
@@ -378,13 +373,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#374151',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 6,
   },
   emptyDesc: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 20,
@@ -392,13 +387,13 @@ const styles = StyleSheet.create({
   emptyButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingHorizontal: 18,
     paddingVertical: 10,
     borderRadius: 8,
   },
   emptyButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 14,
     fontWeight: '600',
   },

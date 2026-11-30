@@ -1,19 +1,11 @@
+import { registrationDocument, certificateVerificationUrl } from '../utils/registrationDocument';
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  SafeAreaView,
-  Alert,
-  ScrollView,
-  Platform,
-  Linking,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ScrollView, Platform, Linking } from 'react-native';
+import { SafeAreaView } from '../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import * as Print from 'expo-print';
 import { useFarmerStore } from '../store/farmerStore';
@@ -84,9 +76,9 @@ export default function CertificateScreen({ navigation, route }) {
       const { uri } = await Print.printToFileAsync({
         html: htmlContent,
         base64: false,
-        width: 841, 
-        height: 595,
-        orientation: Print.Orientation.landscape,
+        width: 595,
+        height: 842,
+        orientation: Print.Orientation.portrait,
         margins: {
           left: 36,   // 0.5 inch margins
           top: 36,
@@ -105,7 +97,7 @@ export default function CertificateScreen({ navigation, route }) {
       
       Alert.alert(
         'Certificate Generated',
-        'Farmer certificate PDF has been generated successfully!',
+        'Registration record PDF has been created. Certificate issuance and validity must be checked in FIMS.',
         [
           {
             text: 'View/Share',
@@ -148,11 +140,7 @@ export default function CertificateScreen({ navigation, route }) {
   };
 
   // Generate certificate verification URL (matching backend format)
-  const generateVerificationUrl = (farmer) => {
-    if (!farmer?.id) return farmer?.nin || '';
-    const certificateId = `CCSA-${new Date().getFullYear()}-${farmer.id.slice(-6).toUpperCase()}`;
-    return `${API_CONFIG.BASE_URL}/verify-certificate/${certificateId}`;
-  };
+  const generateVerificationUrl = farmer => certificateVerificationUrl(farmer, API_CONFIG.BASE_URL);
 
   const generatePolygonSVG = (polygonData) => {
     if (!polygonData) return '';
@@ -253,376 +241,7 @@ export default function CertificateScreen({ navigation, route }) {
     return [];
   };
 
-  const generateCertificateHTML = (farmer) => {
-    const currentDate = new Date().toLocaleDateString('en-GB');
-    const certificateId = `CCSA-${new Date().getFullYear()}-${farmer.id.slice(-6).toUpperCase()}`;
-    const verificationUrl = generateVerificationUrl(farmer);
-    
-    return `
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="utf-8">
-        <title>Farmer Registration Certificate</title>
-        <style>
-            @page {
-                size: A4 landscape;
-                margin: 15px;
-            }
-            
-            body {
-                font-family: 'Times New Roman', serif;
-                margin: 0;
-                padding: 15px;
-                background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-                color: #1a202c;
-                height: calc(100vh - 100px);
-                box-sizing: border-box;
-            }
-            
-            .certificate-container {
-                background: white;
-                border: 4px solid #2b6cb0;
-                border-radius: 10px;
-                padding: 20px;
-                height: 100%;
-                position: relative;
-                box-shadow: 0 6px 20px rgba(0,0,0,0.1);
-                box-sizing: border-box;
-                overflow: hidden;
-            }
-            
-            .decorative-border {
-                position: absolute;
-                top: 10px;
-                left: 10px;
-                right: 10px;
-                bottom: 10px;
-                border: 1px solid #3182ce;
-                border-radius: 8px;
-                background: 
-                    radial-gradient(circle at 20% 80%, #e6fffa 0%, transparent 50%),
-                    radial-gradient(circle at 80% 20%, #fef5e7 0%, transparent 50%),
-                    radial-gradient(circle at 40% 40%, #e6f3ff 0%, transparent 50%);
-            }
-            
-            .content {
-                position: relative;
-                z-index: 1;
-                height: 100%;
-                display: flex;
-                flex-direction: column;
-            }
-            
-            .header {
-                text-align: center;
-                margin-bottom: 15px;
-                border-bottom: 2px solid #2b6cb0;
-                padding-bottom: 10px;
-            }
-            
-            .coat-of-arms {
-                width: 400px;
-                height: 35px;
-                background: #2b6cb0;
-                border-radius: 50%;
-                margin: 0 auto 8px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: white;
-                font-size: 14px;
-                font-weight: bold;
-            }
-            
-            .title-main {
-                font-size: 20px;
-                font-weight: bold;
-                color: #2b6cb0;
-                margin: 6px 0 4px;
-                text-transform: uppercase;
-                letter-spacing: 1.2px;
-                text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-            }
-            
-            .title-sub {
-                font-size: 13px;
-                color: #4a5568;
-                margin: 4px 0;
-                font-style: italic;
-            }
-            
-            .certificate-text {
-                font-size: 12px;
-                text-align: center;
-                margin: 10px 0;
-                line-height: 1.4;
-                color: #000000;
-            }
-            
-            .farmer-name {
-                font-size: 18px;
-                font-weight: bold;
-                color: #000000;
-                text-decoration: underline;
-                text-decoration-color: #3182ce;
-                text-decoration-thickness: 2px;
-                margin: 8px 0;
-                display: inline-block;
-            }
-            
-            .details-section {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 4px;
-                margin: 4px 0;
-                flex: 1;
-                overflow: hidden;
-            }
-            
-            .details-column {
-                background: rgba(237, 250, 253, 0.5);
-                padding: 6px 8px;
-                max-height: 100%;
-                border-radius: 6px;
-                border: 1px solid #bee3f8;
-                overflow: hidden;
-            }
-            
-            .section-title {
-                font-size: 11px;
-                font-weight: bold;
-                color: #2b6cb0;
-                margin-bottom: 4px;
-                border-bottom: 1px solid #3182ce;
-                padding-bottom: 2px;
-                text-transform: uppercase;
-                letter-spacing: 0.6px;
-                margin-top: 0 !important;
-            }
-            
-            .detail-row {
-                display: flex;
-                margin: 2px 0;
-                align-items: center;
-            }
-            
-            .detail-label {
-                font-weight: 600;
-                width: 90px;
-                color: #1a202c;
-                font-size: 10px;
-                flex-shrink: 0;
-            }
-            
-            .detail-value {
-                flex: 1;
-                color: #000000;
-                font-size: 10px;
-                font-weight: 500;
-                word-break: break-word;
-            }
-            
-            .footer {
-                display: flex;
-                justify-content: space-between;
-                align-items: flex-end;
-                margin-top: auto;
-                padding-top: 10px;
-                border-top: 1px solid #e2e8f0;
-                height: 50px;
-            }
-            
-            .signature-section {
-                text-align: center;
-                width: 140px;
-            }
-            
-            .signature-line {
-                border-top: 2px solid #000000;
-                margin-top: 25px;
-                padding-top: 4px;
-                font-size: 10px;
-                font-weight: 600;
-                color: #000000;
-            }
-            
-            .certificate-info {
-                text-align: center;
-                font-size: 9px;
-                color: #718096;
-                line-height: 1.2;
-            }
-            
-            .qr-placeholder {
-                width: 50px;
-                height: 50px;
-                border: 2px dashed #cbd5e0;
-                border-radius: 4px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 8px;
-                color: #a0aec0;
-                text-align: center;
-                margin: 0 auto 6px;
-            }
-            
-            .valid-stamp {
-                position: absolute;
-                top: 100px;
-                right: 35px;
-                width: 70px;
-                height: 70px;
-                border: 2px solid #48bb78;
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: #48bb78;
-                font-weight: bold;
-                font-size: 9px;
-                text-align: center;
-                transform: rotate(-15deg);
-                background: rgba(72, 187, 120, 0.1);
-            }
-        </style>
-    </head>
-    <body>
-        <div class="certificate-container">
-            <div class="decorative-border"></div>
-            <div class="valid-stamp">
-                VALID<br>CERTIFICATE
-            </div>
-            
-            <div class="content">
-                <div class="header">
-                    <div class="coat-of-arms">COSMOPOLITAN UNIVERSITY ABUJA</div>
-                    <div class="title-main">Centre for Climate-Smart Agriculture (CCSA)</div>
-                    <div class="title-sub">Farmers Information Management System</div>
-                    <div style="font-size: 12px; font-weight: bold; color: #2b6cb0; margin-top: 6px;">
-                        FARMER REGISTRATION CERTIFICATE
-                    </div>
-                </div>
-                
-                <div class="certificate-text">
-                    This is to certify that
-                    <div class="farmer-name">${farmer.firstName} ${farmer.middleName || ''} ${farmer.lastName}</div>
-                    has been duly registered in the National Farmers Database and is hereby recognized as a legitimate farmer under the Farmers Information Management System.
-                </div>
-                
-                <div class="details-section">
-                    <div class="details-column">
-                        <div class="section-title">Personal Information</div>
-                        <div class="detail-row">
-                            <div class="detail-label">NIN:</div>
-                            <div class="detail-value">${farmer.nin}</div>
-                        </div>
-                        <div class="detail-row">
-                            <div class="detail-label">Phone:</div>
-                            <div class="detail-value">${farmer.phone}</div>
-                        </div>
-                        ${farmer.email ? `
-                        <div class="detail-row">
-                            <div class="detail-label">Email:</div>
-                            <div class="detail-value">${farmer.email}</div>
-                        </div>
-                        ` : ''}
-                        <div class="detail-row">
-                            <div class="detail-label">Gender:</div>
-                            <div class="detail-value">${farmer.gender || 'N/A'}</div>
-                        </div>
-                        <div class="detail-row">
-                            <div class="detail-label">Date of Birth:</div>
-                            <div class="detail-value">${farmer.dateOfBirth ? new Date(farmer.dateOfBirth).toLocaleDateString('en-GB') : 'N/A'}</div>
-                        </div>
-                        
-                        <div class="section-title" style="margin-top: 10px;">Banking Information</div>
-                        <div class="detail-row">
-                            <div class="detail-label">Bank:</div>
-                            <div class="detail-value">${farmer.bankName || 'N/A'}</div>
-                        </div>
-                        ${farmer.accountName ? `
-                        <div class="detail-row">
-                            <div class="detail-label">Account Name:</div>
-                            <div class="detail-value">${farmer.accountName}</div>
-                        </div>
-                        ` : ''}
-                        <div class="detail-row">
-                            <div class="detail-label">Account:</div>
-                            <div class="detail-value">${farmer.accountNumber || 'N/A'}</div>
-                        </div>
-                        ${farmer.bvn ? `
-                        <div class="detail-row">
-                            <div class="detail-label">BVN:</div>
-                            <div class="detail-value">${farmer.bvn}</div>
-                        </div>
-                        ` : ''}
-                    </div>
-                    
-                    <div class="details-column">
-                        <div class="section-title">Location Information</div>
-                        <div class="detail-row">
-                            <div class="detail-label">State:</div>
-                            <div class="detail-value">${farmer.state || 'N/A'}</div>
-                        </div>
-                        <div class="detail-row">
-                            <div class="detail-label">LGA:</div>
-                            <div class="detail-value">${farmer.lga || 'N/A'}</div>
-                        </div>
-                        <div class="detail-row">
-                            <div class="detail-label">Ward:</div>
-                            <div class="detail-value">${farmer.ward || 'N/A'}</div>
-                        </div>
-                        <div class="detail-row">
-                            <div class="detail-label">Address:</div>
-                            <div class="detail-value">${farmer.address || 'N/A'}</div>
-                        </div>
-                        
-                        <div class="section-title" style="margin-top: 10px;">Certificate Details</div>
-                        <div class="detail-row">
-                            <div class="detail-label">Cert. ID:</div>
-                            <div class="detail-value">${certificateId}</div>
-                        </div>
-                        <div class="detail-row">
-                            <div class="detail-label">Reg. Date:</div>
-                            <div class="detail-value">${farmer.createdAt ? new Date(farmer.createdAt).toLocaleDateString('en-GB') : 'N/A'}</div>
-                        </div>
-                        <div class="detail-row">
-                            <div class="detail-label">Issue Date:</div>
-                            <div class="detail-value">${currentDate}</div>
-                        </div>
-                        
-                        ${farmer.farms && farmer.farms.length > 0 && farmer.farms[0].farmPolygon ? generatePolygonSVG(farmer.farms[0].farmPolygon) : ''}
-        
-                    </div>
-                </div>
-                
-                <div class="footer">
-                    <div class="signature-section">
-                        <div class="signature-line">Registering Agent</div>
-                    </div>
-                    
-                    <div class="certificate-info">
-                        <div style="font-weight: bold; margin-bottom: 5px;">Certificate of Registration</div>
-                        <div>Generated: ${currentDate}</div>
-                        <div>Certificate ID: ${certificateId}</div>
-                        <div style="margin-top: 10px; font-style: italic;">
-                            This certificate is valid and can be verified<br>
-                            through the FIMS verification system
-                        </div>
-                    </div>
-                    
-                    <div class="signature-section">
-                        <div class="signature-line">Official Seal</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </body>
-    </html>
-    `;
-  };
+  const generateCertificateHTML = farmer => registrationDocument(farmer, API_CONFIG.BASE_URL, generatePolygonSVG(farmer.farmInfo?.farmPolygon || farmer.farms?.[0]?.farmPolygon));
 
   const clearSearch = () => {
     setNin('');
@@ -639,7 +258,7 @@ export default function CertificateScreen({ navigation, route }) {
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Header */}
         <View style={styles.header}>
-          <Ionicons name="document-text-outline" size={48} color="#013358" />
+          <Ionicons name="document-text-outline" size={48} color={brand.colors.primary} />
           <Text style={styles.title}>Generate Certificate</Text>
           <Text style={styles.subtitle}>
             {farmer ? 'Certificate ready for generation' : 'Search farmer by NIN to generate certificate'}
@@ -651,7 +270,7 @@ export default function CertificateScreen({ navigation, route }) {
           <Text style={styles.searchLabel}>National Identification Number (NIN)</Text>
           <View style={styles.searchContainer}>
             <View style={styles.searchInputContainer}>
-              <Ionicons name="card-outline" size={20} color="#9ca3af" style={styles.searchIcon} />
+              <Ionicons name="card-outline" size={20} color={brand.colors.gray} style={styles.searchIcon} />
               <TextInput
                 style={styles.searchInput}
                 placeholder="Enter 11-digit NIN"
@@ -663,21 +282,21 @@ export default function CertificateScreen({ navigation, route }) {
                 onSubmitEditing={searchFarmerByNin}
               />
               {nin.length > 0 && (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Clear search"
                   style={styles.clearButton}
                   onPress={clearSearch}
                 >
-                  <Ionicons name="close-circle" size={20} color="#9ca3af" />
+                  <Ionicons name="close-circle" size={20} color={brand.colors.gray} />
                 </TouchableOpacity>
               )}
             </View>
             
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={[styles.searchButton, nin.length !== 11 && styles.searchButtonDisabled]}
               onPress={searchFarmerByNin}
               disabled={nin.length !== 11}
             >
-              <Ionicons name="search" size={20} color="#ffffff" />
+              <Ionicons name="search" size={20} color={brand.colors.white} />
               <Text style={styles.searchButtonText}>Search</Text>
             </TouchableOpacity>
           </View>
@@ -714,17 +333,17 @@ export default function CertificateScreen({ navigation, route }) {
 
                 {/* QR Code Section */}
                 <View style={styles.qrSection}>
-                  <Text style={styles.qrTitle}>Certificate Verification QR Code</Text>
+                  <Text style={styles.qrTitle}>Public certificate verification</Text>
                   <View style={styles.qrContainer}>
                     <QRCode
                       value={generateVerificationUrl(farmer)}
                       size={120}
-                      color="#1f2937"
-                      backgroundColor="#ffffff"
+                      color={brand.colors.text}
+                      backgroundColor={brand.colors.white}
                     />
                   </View>
                   <Text style={styles.qrDescription}>
-                    Scan to verify certificate and farmer identity
+                    An issued reference can be checked online. A QR code does not itself verify identity.
                   </Text>
                 </View>
 
@@ -835,17 +454,17 @@ export default function CertificateScreen({ navigation, route }) {
                 </View>
 
                 {/* Generate Certificate Button */}
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button" hitSlop={12}
                   style={styles.generateButton}
                   onPress={generateCertificate}
                 >
-                  <Ionicons name="document-text" size={20} color="#ffffff" />
+                  <Ionicons name="document-text" size={20} color={brand.colors.white} />
                   <Text style={styles.generateButtonText}>Generate PDF Certificate</Text>
                 </TouchableOpacity>
               </View>
             ) : (
               <View style={styles.notFoundCard}>
-                <Ionicons name="alert-circle-outline" size={64} color="#f59e0b" />
+                <Ionicons name="alert-circle-outline" size={64} color={brand.colors.warning} />
                 <Text style={styles.notFoundTitle}>Farmer Not Found</Text>
                 <Text style={styles.notFoundDescription}>
                   No farmer registered with NIN: {nin}
@@ -862,19 +481,19 @@ export default function CertificateScreen({ navigation, route }) {
         {!hasSearched && (
           <View style={styles.instructionsSection}>
             <View style={styles.instructionItem}>
-              <Ionicons name="search-outline" size={24} color="#013358" />
+              <Ionicons name="search-outline" size={24} color={brand.colors.primary} />
               <Text style={styles.instructionText}>
                 Enter the farmer's 11-digit NIN to search for their record
               </Text>
             </View>
             <View style={styles.instructionItem}>
-              <Ionicons name="document-text-outline" size={24} color="#013358" />
+              <Ionicons name="document-text-outline" size={24} color={brand.colors.primary} />
               <Text style={styles.instructionText}>
                 Review farmer details and generate PDF certificate
               </Text>
             </View>
             <View style={styles.instructionItem}>
-              <Ionicons name="qr-code-outline" size={24} color="#013358" />
+              <Ionicons name="qr-code-outline" size={24} color={brand.colors.primary} />
               <Text style={styles.instructionText}>
                 Certificate includes QR code for verification
               </Text>
@@ -889,7 +508,7 @@ export default function CertificateScreen({ navigation, route }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   scrollContent: {
     padding: 24,
@@ -902,17 +521,17 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   subtitle: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
   },
   searchSection: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     padding: 20,
     marginBottom: 24,
@@ -928,7 +547,7 @@ const styles = StyleSheet.create({
   searchLabel: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 12,
   },
   searchContainer: {
@@ -951,7 +570,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 14,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
     letterSpacing: 1,
   },
   clearButton: {
@@ -960,16 +579,16 @@ const styles = StyleSheet.create({
   searchButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderRadius: 12,
   },
   searchButtonDisabled: {
-    backgroundColor: '#9ca3af',
+    backgroundColor: brand.colors.gray,
   },
   searchButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
@@ -978,7 +597,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   farmerCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     padding: 24,
     shadowColor: '#000',
@@ -1002,7 +621,7 @@ const styles = StyleSheet.create({
     width: 60,
     height: 60,
     borderRadius: 30,
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -1010,7 +629,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#ffffff',
+    color: brand.colors.white,
   },
   farmerInfo: {
     flex: 1,
@@ -1018,36 +637,36 @@ const styles = StyleSheet.create({
   farmerName: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   farmerDetails: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 2,
   },
   qrSection: {
     alignItems: 'center',
     marginBottom: 24,
     paddingVertical: 20,
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
     borderRadius: 12,
   },
   qrTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 16,
   },
   qrContainer: {
     padding: 16,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 12,
     marginBottom: 12,
   },
   qrDescription: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
   },
   detailsSection: {
@@ -1056,12 +675,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginTop: 20,
     marginBottom: 12,
     paddingBottom: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: brand.colors.lightGray,
   },
   detailRow: {
     flexDirection: 'row',
@@ -1071,32 +690,32 @@ const styles = StyleSheet.create({
   detailLabel: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     width: 120,
     marginRight: 12,
   },
   detailValue: {
     fontSize: 14,
-    color: '#1f2937',
+    color: brand.colors.text,
     flex: 1,
   },
   generateButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#059669',
+    backgroundColor: brand.colors.success,
     paddingVertical: 16,
     paddingHorizontal: 24,
     borderRadius: 12,
   },
   generateButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 18,
     fontWeight: '600',
     marginLeft: 8,
   },
   notFoundCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     padding: 40,
     alignItems: 'center',
@@ -1112,24 +731,24 @@ const styles = StyleSheet.create({
   notFoundTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#374151',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   notFoundDescription: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     marginBottom: 8,
   },
   notFoundHint: {
     fontSize: 14,
-    color: '#9ca3af',
+    color: brand.colors.gray,
     textAlign: 'center',
     fontStyle: 'italic',
   },
   instructionsSection: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     borderRadius: 16,
     padding: 20,
   },

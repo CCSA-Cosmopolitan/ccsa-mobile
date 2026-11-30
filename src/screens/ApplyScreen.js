@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React, { useState, useMemo } from 'react';
 import {
   View,
@@ -75,14 +76,14 @@ const EDUCATION_OPTIONS = [
 function PickerField({ icon, value, onValueChange, placeholder, items }) {
   return (
     <View style={styles.inputRow}>
-      <Ionicons name={icon} size={18} color="#9ca3af" style={styles.icon} />
+      <Ionicons name={icon} size={18} color={brand.colors.gray} style={styles.icon} />
       <Picker
         selectedValue={value}
         onValueChange={onValueChange}
         style={styles.picker}
-        dropdownIconColor="#9ca3af"
+        dropdownIconColor={brand.colors.gray}
       >
-        <Picker.Item label={placeholder} value="" color="#9ca3af" />
+        <Picker.Item label={placeholder} value="" color={brand.colors.gray} />
         {items.map((item) => (
           <Picker.Item key={item.value} label={item.label} value={item.value} />
         ))}
@@ -184,8 +185,8 @@ export default function ApplyScreen({ navigation }) {
   if (submitting) {
     return (
       <View style={[styles.loadingContainer, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-        <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
-        <ActivityIndicator size="large" color="#013358" />
+        <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
+        <ActivityIndicator size="large" color={brand.colors.primary} />
         <Text style={styles.loadingText}>Submitting your application…</Text>
       </View>
     );
@@ -193,7 +194,7 @@ export default function ApplyScreen({ navigation }) {
 
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom }]}>
-      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
+      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <ScrollView
           contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top + 16 }]}
@@ -202,11 +203,11 @@ export default function ApplyScreen({ navigation }) {
         >
           {/* Header */}
           <View style={styles.header}>
-            <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-              <Ionicons name="arrow-back" size={22} color="#374151" />
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" style={styles.backButton} onPress={() => navigation.goBack()}>
+              <Ionicons name="arrow-back" size={22} color={brand.colors.text} />
             </TouchableOpacity>
             <View style={styles.iconWrapper}>
-              <Ionicons name="briefcase-outline" size={36} color="#013358" />
+              <Ionicons name="briefcase-outline" size={36} color={brand.colors.primary} />
             </View>
             <Text style={styles.title}>Apply as Field Agent</Text>
             <Text style={styles.subtitle}>
@@ -221,7 +222,7 @@ export default function ApplyScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>First Name *</Text>
               <View style={styles.inputRow}>
-                <Ionicons name="person-outline" size={18} color="#9ca3af" style={styles.icon} />
+                <Ionicons name="person-outline" size={18} color={brand.colors.gray} style={styles.icon} />
                 <TextInput style={styles.input} placeholder="e.g. Aminu" value={firstName}
                   onChangeText={setFirstName} autoCapitalize="words" />
               </View>
@@ -230,7 +231,7 @@ export default function ApplyScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Last Name *</Text>
               <View style={styles.inputRow}>
-                <Ionicons name="person-outline" size={18} color="#9ca3af" style={styles.icon} />
+                <Ionicons name="person-outline" size={18} color={brand.colors.gray} style={styles.icon} />
                 <TextInput style={styles.input} placeholder="e.g. Bello" value={lastName}
                   onChangeText={setLastName} autoCapitalize="words" />
               </View>
@@ -239,7 +240,7 @@ export default function ApplyScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Email Address *</Text>
               <View style={styles.inputRow}>
-                <Ionicons name="mail-outline" size={18} color="#9ca3af" style={styles.icon} />
+                <Ionicons name="mail-outline" size={18} color={brand.colors.gray} style={styles.icon} />
                 <TextInput style={styles.input} placeholder="you@example.com" value={email}
                   onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
               </View>
@@ -248,7 +249,7 @@ export default function ApplyScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Phone Number *</Text>
               <View style={styles.inputRow}>
-                <Ionicons name="call-outline" size={18} color="#9ca3af" style={styles.icon} />
+                <Ionicons name="call-outline" size={18} color={brand.colors.gray} style={styles.icon} />
                 <TextInput style={styles.input} placeholder="08012345678" value={phone}
                   onChangeText={setPhone} keyboardType="phone-pad" />
               </View>
@@ -257,7 +258,7 @@ export default function ApplyScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Enrollment Code <Text style={styles.optional}>(if provided)</Text></Text>
               <View style={styles.inputRow}>
-                <Ionicons name="barcode-outline" size={18} color="#9ca3af" style={styles.icon} />
+                <Ionicons name="barcode-outline" size={18} color={brand.colors.gray} style={styles.icon} />
                 <TextInput style={styles.input} placeholder="e.g. ENR-12345" value={enrollmentCode}
                   onChangeText={setEnrollmentCode} autoCapitalize="characters" />
               </View>
@@ -266,7 +267,7 @@ export default function ApplyScreen({ navigation }) {
             <View style={styles.inputGroup}>
               <Text style={styles.label}>NIN <Text style={styles.optional}>(optional)</Text></Text>
               <View style={styles.inputRow}>
-                <Ionicons name="card-outline" size={18} color="#9ca3af" style={styles.icon} />
+                <Ionicons name="card-outline" size={18} color={brand.colors.gray} style={styles.icon} />
                 <TextInput style={styles.input} placeholder="11-digit national ID number" value={nin}
                   onChangeText={setNin} keyboardType="numeric" maxLength={11} />
               </View>
@@ -341,7 +342,7 @@ export default function ApplyScreen({ navigation }) {
             </View>
 
             {/* Submit */}
-            <TouchableOpacity style={styles.submitButton} onPress={handleSubmit} activeOpacity={0.85}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.submitButton} onPress={handleSubmit} activeOpacity={0.85}>
               <Text style={styles.submitButtonText}>Submit Application</Text>
             </TouchableOpacity>
 
@@ -356,32 +357,32 @@ export default function ApplyScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container:      { flex: 1, backgroundColor: '#ffffff' },
-  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#ffffff' },
-  loadingText:    { marginTop: 12, fontSize: 15, color: '#64748b' },
+  container:      { flex: 1, backgroundColor: brand.colors.white },
+  loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: brand.colors.white },
+  loadingText:    { marginTop: 12, fontSize: 15, color: brand.colors.darkGray },
   scrollContent:  { paddingHorizontal: 24, paddingBottom: 40 },
 
   header:         { alignItems: 'center', paddingTop: 8, paddingBottom: 28 },
   backButton:     { alignSelf: 'flex-start', padding: 8, marginLeft: -4, marginBottom: 20 },
   iconWrapper:    { width: 72, height: 72, borderRadius: 36, backgroundColor: '#f0f6ff', justifyContent: 'center', alignItems: 'center', marginBottom: 14 },
-  title:          { fontSize: 22, fontWeight: '800', color: '#0f172a', marginBottom: 6, textAlign: 'center' },
-  subtitle:       { fontSize: 13, color: '#64748b', textAlign: 'center', lineHeight: 20 },
+  title:          { fontSize: 22, fontWeight: '800', color: brand.colors.text, marginBottom: 6, textAlign: 'center' },
+  subtitle:       { fontSize: 13, color: brand.colors.darkGray, textAlign: 'center', lineHeight: 20 },
 
-  sectionHeader:  { fontSize: 11, fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 8, marginBottom: 14 },
+  sectionHeader:  { fontSize: 13, fontWeight: '700', color: brand.colors.gray, textTransform: 'uppercase', letterSpacing: 0.8, marginTop: 8, marginBottom: 14 },
 
   form:           { width: '100%' },
   inputGroup:     { marginBottom: 16 },
-  label:          { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 },
-  optional:       { fontWeight: '400', color: '#94a3b8' },
+  label:          { fontSize: 13, fontWeight: '600', color: brand.colors.text, marginBottom: 6 },
+  optional:       { fontWeight: '400', color: brand.colors.gray },
 
-  inputRow:       { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#c7d2e0', borderRadius: 10, backgroundColor: '#f8fafc', overflow: 'hidden' },
+  inputRow:       { flexDirection: 'row', alignItems: 'center', borderWidth: 1.5, borderColor: '#c7d2e0', borderRadius: 10, backgroundColor: brand.colors.offWhite, overflow: 'hidden' },
   icon:           { marginLeft: 12 },
-  input:          { flex: 1, paddingVertical: 12, paddingHorizontal: 10, fontSize: 14, color: '#1f2937' },
-  picker:         { flex: 1, height: 50, color: '#1f2937' },
+  input:          { flex: 1, paddingVertical: 12, paddingHorizontal: 10, fontSize: 14, color: brand.colors.text },
+  picker:         { flex: 1, height: 50, color: brand.colors.text },
 
-  textarea:       { borderWidth: 1.5, borderColor: '#c7d2e0', borderRadius: 10, backgroundColor: '#f8fafc', paddingVertical: 12, paddingHorizontal: 14, fontSize: 14, color: '#1f2937', minHeight: 96 },
+  textarea:       { borderWidth: 1.5, borderColor: '#c7d2e0', borderRadius: 10, backgroundColor: brand.colors.offWhite, paddingVertical: 12, paddingHorizontal: 14, fontSize: 14, color: brand.colors.text, minHeight: 96 },
 
-  submitButton:   { backgroundColor: '#013358', borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 8, marginBottom: 14 },
-  submitButtonText: { color: '#ffffff', fontSize: 15, fontWeight: '700' },
-  disclaimer:     { fontSize: 11, color: '#94a3b8', textAlign: 'center', lineHeight: 17 },
+  submitButton:   { backgroundColor: brand.colors.primary, borderRadius: 10, paddingVertical: 14, alignItems: 'center', marginTop: 8, marginBottom: 14 },
+  submitButtonText: { color: brand.colors.white, fontSize: 15, fontWeight: '700' },
+  disclaimer:     { fontSize: 13, color: brand.colors.gray, textAlign: 'center', lineHeight: 17 },
 });

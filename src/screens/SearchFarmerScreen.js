@@ -1,14 +1,7 @@
+import brand from '../theme/brand';
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  FlatList,
-  StyleSheet,
-  SafeAreaView,
-  Alert,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet, Alert } from 'react-native';
+import { SafeAreaView } from '../components/ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import { useFarmerStore } from '../store/farmerStore';
 import LoadingScreen from './LoadingScreen';
@@ -45,7 +38,7 @@ export default function SearchFarmerScreen({ navigation }) {
   };
 
   const renderFarmerResult = ({ item: farmer }) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button" hitSlop={12}
       style={styles.resultCard}
       onPress={() => navigation.navigate('FarmerDetails', { farmerId: farmer.id, farmer })}
     >
@@ -72,13 +65,13 @@ export default function SearchFarmerScreen({ navigation }) {
           )}
         </View>
         <View style={styles.cardActions}>
-          <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
+          <Ionicons name="chevron-forward" size={20} color={brand.colors.gray} />
         </View>
       </View>
       
       <View style={styles.cardFooter}>
         <View style={styles.locationInfo}>
-          <Ionicons name="location-outline" size={16} color="#6b7280" />
+          <Ionicons name="location-outline" size={16} color={brand.colors.darkGray} />
           <Text style={styles.locationText}>
             {farmer.ward && `${farmer.ward}, `}{farmer.lga && `${farmer.lga}, `}{farmer.state || 'Location not available'}
           </Text>
@@ -94,7 +87,7 @@ export default function SearchFarmerScreen({ navigation }) {
     if (!hasSearched) {
       return (
         <View style={styles.initialState}>
-          <Ionicons name="search-outline" size={80} color="#d1d5db" />
+          <Ionicons name="search-outline" size={80} color={brand.colors.lightGray} />
           <Text style={styles.initialTitle}>Search Farmers</Text>
           <Text style={styles.initialDescription}>
             Enter a farmer's NIN, name, phone number, or email address to find their record
@@ -112,7 +105,7 @@ export default function SearchFarmerScreen({ navigation }) {
 
     return (
       <View style={styles.emptyResults}>
-        <Ionicons name="alert-circle-outline" size={64} color="#f59e0b" />
+        <Ionicons name="alert-circle-outline" size={64} color={brand.colors.warning} />
         <Text style={styles.emptyTitle}>No Results Found</Text>
         <Text style={styles.emptyDescription}>
           No farmers match your search criteria: "{searchQuery}"
@@ -142,7 +135,7 @@ export default function SearchFarmerScreen({ navigation }) {
       <View style={styles.searchSection}>
         <View style={styles.searchContainer}>
           <View style={styles.searchInputContainer}>
-            <Ionicons name="search" size={20} color="#9ca3af" style={styles.searchIcon} />
+            <Ionicons name="search" size={20} color={brand.colors.gray} style={styles.searchIcon} />
             <TextInput
               style={styles.searchInput}
               placeholder="Enter NIN, name, phone, or email"
@@ -153,21 +146,21 @@ export default function SearchFarmerScreen({ navigation }) {
               onSubmitEditing={handleSearch}
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Clear search"
                 style={styles.clearButton}
                 onPress={clearSearch}
               >
-                <Ionicons name="close-circle" size={20} color="#9ca3af" />
+                <Ionicons name="close-circle" size={20} color={brand.colors.gray} />
               </TouchableOpacity>
             )}
           </View>
           
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={[styles.searchButton, !searchQuery.trim() && styles.searchButtonDisabled]}
             onPress={handleSearch}
             disabled={!searchQuery.trim()}
           >
-            <Ionicons name="search" size={20} color="#ffffff" />
+            <Ionicons name="search" size={20} color={brand.colors.white} />
             <Text style={styles.searchButtonText}>Search</Text>
           </TouchableOpacity>
         </View>
@@ -176,19 +169,19 @@ export default function SearchFarmerScreen({ navigation }) {
         <View style={styles.quickSearchContainer}>
           <Text style={styles.quickSearchLabel}>Quick Search:</Text>
           <View style={styles.quickSearchButtons}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.quickSearchButton}
               onPress={() => setSearchQuery('NIN:')}
             >
               <Text style={styles.quickSearchText}>NIN</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.quickSearchButton}
               onPress={() => setSearchQuery('080')}
             >
               <Text style={styles.quickSearchText}>Phone</Text>
             </TouchableOpacity>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12}
               style={styles.quickSearchButton}
               onPress={() => setSearchQuery('@')}
             >
@@ -205,7 +198,7 @@ export default function SearchFarmerScreen({ navigation }) {
             <Text style={styles.resultsCount}>
               {searchResults.length} result{searchResults.length !== 1 ? 's' : ''} found
             </Text>
-            <TouchableOpacity onPress={clearSearch}>
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} onPress={clearSearch}>
               <Text style={styles.clearResultsText}>Clear</Text>
             </TouchableOpacity>
           </View>
@@ -227,27 +220,27 @@ export default function SearchFarmerScreen({ navigation }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   header: {
     paddingHorizontal: 24,
     paddingVertical: 20,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: brand.colors.lightGray,
   },
   title: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
   },
   searchSection: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     paddingHorizontal: 24,
     paddingBottom: 20,
   },
@@ -272,7 +265,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 14,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   clearButton: {
     padding: 4,
@@ -280,16 +273,16 @@ const styles = StyleSheet.create({
   searchButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderRadius: 12,
   },
   searchButtonDisabled: {
-    backgroundColor: '#9ca3af',
+    backgroundColor: brand.colors.gray,
   },
   searchButtonText: {
-    color: '#ffffff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: '600',
     marginLeft: 8,
@@ -300,7 +293,7 @@ const styles = StyleSheet.create({
   quickSearchLabel: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 8,
   },
   quickSearchButtons: {
@@ -308,7 +301,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   quickSearchButton: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: brand.colors.infoSoft,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
@@ -316,8 +309,8 @@ const styles = StyleSheet.create({
     borderColor: '#dbeafe',
   },
   quickSearchText: {
-    fontSize: 12,
-    color: '#013358',
+    fontSize: 13,
+    color: brand.colors.primary,
     fontWeight: '500',
   },
   resultsContainer: {
@@ -329,18 +322,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 24,
     paddingVertical: 16,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
+    borderBottomColor: brand.colors.lightGray,
   },
   resultsCount: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   clearResultsText: {
     fontSize: 16,
-    color: '#013358',
+    color: brand.colors.primary,
     fontWeight: '500',
   },
   listContainer: {
@@ -348,7 +341,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   resultCard: {
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     borderRadius: 16,
     padding: 20,
     marginBottom: 16,
@@ -370,7 +363,7 @@ const styles = StyleSheet.create({
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#013358',
+    backgroundColor: brand.colors.primary,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -378,7 +371,7 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#ffffff',
+    color: brand.colors.white,
   },
   farmerInfo: {
     flex: 1,
@@ -386,12 +379,12 @@ const styles = StyleSheet.create({
   farmerName: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
     marginBottom: 4,
   },
   farmerDetails: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 2,
   },
   cardActions: {
@@ -409,13 +402,13 @@ const styles = StyleSheet.create({
   },
   locationText: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginLeft: 4,
     flex: 1,
   },
   registrationDate: {
-    fontSize: 12,
-    color: '#9ca3af',
+    fontSize: 13,
+    color: brand.colors.gray,
     textAlign: 'right',
   },
   initialState: {
@@ -427,19 +420,19 @@ const styles = StyleSheet.create({
   initialTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#374151',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   initialDescription: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     marginBottom: 32,
     lineHeight: 24,
   },
   searchTips: {
-    backgroundColor: '#f8fafc',
+    backgroundColor: brand.colors.offWhite,
     padding: 20,
     borderRadius: 12,
     width: '100%',
@@ -447,12 +440,12 @@ const styles = StyleSheet.create({
   tipsTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#374151',
+    color: brand.colors.text,
     marginBottom: 12,
   },
   tipText: {
     fontSize: 14,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     marginBottom: 4,
     lineHeight: 20,
   },
@@ -465,20 +458,20 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 20,
     fontWeight: 'bold',
-    color: '#374151',
+    color: brand.colors.text,
     marginTop: 16,
     marginBottom: 8,
   },
   emptyDescription: {
     fontSize: 16,
-    color: '#6b7280',
+    color: brand.colors.darkGray,
     textAlign: 'center',
     marginBottom: 8,
     lineHeight: 22,
   },
   emptyHint: {
     fontSize: 14,
-    color: '#9ca3af',
+    color: brand.colors.gray,
     textAlign: 'center',
     fontStyle: 'italic',
   },

@@ -1,3 +1,4 @@
+import brand from '../theme/brand';
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -149,7 +150,7 @@ const EditProfileScreen = ({ navigation }) => {
         
         {/* Photo Section */}
         <View style={styles.photoSection}>
-          <TouchableOpacity style={styles.photoContainer} onPress={handlePickImage}>
+          <TouchableOpacity accessibilityRole="button" hitSlop={12} style={styles.photoContainer} onPress={handlePickImage}>
             {formData.photoUrl ? (
               <Image source={{ uri: formData.photoUrl }} style={styles.photo} />
             ) : (
@@ -159,7 +160,7 @@ const EditProfileScreen = ({ navigation }) => {
               </View>
             )}
             <View style={styles.editBadge}>
-              <Ionicons name="pencil" size={14} color="#fff" />
+              <Ionicons name="pencil" size={14} color={brand.colors.white} />
             </View>
           </TouchableOpacity>
         </View>
@@ -305,13 +306,13 @@ const EditProfileScreen = ({ navigation }) => {
 
       {/* Save Button Fixed at Bottom */}
       <View style={styles.footer}>
-        <TouchableOpacity 
+        <TouchableOpacity accessibilityRole="button" hitSlop={12}
           style={[styles.saveButton, saving && styles.saveButtonDisabled]} 
           onPress={handleSave}
           disabled={saving}
         >
           {saving ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={brand.colors.white} />
           ) : (
             <Text style={styles.saveButtonText}>Save Changes</Text>
           )}
@@ -353,7 +354,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 3,
-    borderColor: '#fff',
+    borderColor: brand.colors.white,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -371,7 +372,7 @@ const styles = StyleSheet.create({
   },
   photoText: {
     color: '#999',
-    fontSize: 12,
+    fontSize: 13,
     marginTop: 4,
   },
   editBadge: {
@@ -385,10 +386,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#fff',
+    borderColor: brand.colors.white,
   },
   section: {
-    backgroundColor: '#fff',
+    backgroundColor: brand.colors.white,
     borderRadius: 8,
     padding: 16,
     marginBottom: 16,
@@ -435,7 +436,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundColor: '#fff',
+    backgroundColor: brand.colors.white,
     padding: 16,
     borderTopWidth: 1,
     borderTopColor: '#e0e0e0',
@@ -451,7 +452,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#82b7f5',
   },
   saveButtonText: {
-    color: '#fff',
+    color: brand.colors.white,
     fontSize: 16,
     fontWeight: 'bold',
   },

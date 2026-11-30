@@ -1,3 +1,4 @@
+import brand from '../../theme/brand';
 import React, { useState } from 'react';
 import {
   View,
@@ -38,28 +39,28 @@ export default function BankSelect({ selectedValue, onValueChange, placeholder, 
   };
 
   const renderBankItem = ({ item }) => (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button" hitSlop={12}
       style={styles.bankItem}
       onPress={() => handleSelect(item)}
     >
       <Text style={styles.bankItemText}>{item.name}</Text>
       {selectedValue === item.value && (
-        <Ionicons name="checkmark" size={20} color="#013358" />
+        <Ionicons name="checkmark" size={20} color={brand.colors.primary} />
       )}
     </TouchableOpacity>
   );
 
   return (
     <View>
-      <TouchableOpacity
+      <TouchableOpacity accessibilityRole="button" hitSlop={12}
         style={[styles.selectButton, error && styles.selectButtonError]}
         onPress={() => setModalVisible(true)}
       >
-        <Ionicons name="card-outline" size={20} color="#9ca3af" style={styles.selectIcon} />
+        <Ionicons name="card-outline" size={20} color={brand.colors.gray} style={styles.selectIcon} />
         <Text style={[styles.selectText, !selectedValue && styles.placeholderText]}>
           {getSelectedBankName()}
         </Text>
-        <Ionicons name="chevron-down" size={20} color="#9ca3af" />
+        <Ionicons name="chevron-down" size={20} color={brand.colors.gray} />
       </TouchableOpacity>
 
       <Modal
@@ -70,18 +71,18 @@ export default function BankSelect({ selectedValue, onValueChange, placeholder, 
       >
         <View style={styles.modalContainer}>
           <View style={styles.modalHeader}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Close"
               onPress={() => setModalVisible(false)}
               style={styles.closeButton}
             >
-              <Ionicons name="close" size={24} color="#374151" />
+              <Ionicons name="close" size={24} color={brand.colors.text} />
             </TouchableOpacity>
             <Text style={styles.modalTitle}>Select Bank</Text>
             <View style={styles.headerSpacer} />
           </View>
 
           <View style={styles.searchContainer}>
-            <Ionicons name="search" size={20} color="#9ca3af" style={styles.searchIcon} />
+            <Ionicons name="search" size={20} color={brand.colors.gray} style={styles.searchIcon} />
             <TextInput
               style={styles.searchInput}
               placeholder="Search banks..."
@@ -91,11 +92,11 @@ export default function BankSelect({ selectedValue, onValueChange, placeholder, 
               autoCorrect={false}
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Clear search"
                 onPress={() => setSearchQuery('')}
                 style={styles.clearButton}
               >
-                <Ionicons name="close-circle" size={20} color="#9ca3af" />
+                <Ionicons name="close-circle" size={20} color={brand.colors.gray} />
               </TouchableOpacity>
             )}
           </View>
@@ -125,13 +126,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 16,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
     minHeight: 56,
   },
   selectButtonError: {
-    borderColor: '#ef4444',
+    borderColor: brand.colors.error,
   },
   selectIcon: {
     marginRight: 10,
@@ -139,14 +140,14 @@ const styles = StyleSheet.create({
   selectText: {
     flex: 1,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   placeholderText: {
-    color: '#9ca3af',
+    color: brand.colors.gray,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#ffffff',
+    backgroundColor: brand.colors.white,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -155,8 +156,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
+    borderBottomColor: brand.colors.lightGray,
+    backgroundColor: brand.colors.offWhite,
   },
   closeButton: {
     padding: 4,
@@ -164,7 +165,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   headerSpacer: {
     width: 32,
@@ -176,9 +177,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 15,
     paddingVertical: 12,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: brand.colors.lightGray,
     borderRadius: 12,
-    backgroundColor: '#f9fafb',
+    backgroundColor: brand.colors.offWhite,
   },
   searchIcon: {
     marginRight: 10,
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
   },
   clearButton: {
     padding: 2,
@@ -206,7 +207,7 @@ const styles = StyleSheet.create({
   },
   bankItemText: {
     fontSize: 16,
-    color: '#1f2937',
+    color: brand.colors.text,
     flex: 1,
   },
   emptyContainer: {
@@ -215,7 +216,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: 16,
-    color: '#9ca3af',
+    color: brand.colors.gray,
     textAlign: 'center',
   },
 });
