@@ -112,112 +112,7 @@ export const ninService = {
       
       // Wrap the lookup logic in retry mechanism
       return await retryNetworkRequest(async () => {
-        // First try the temp endpoint for testing
-        const tempUrl = `${API_BASE_URL}/api/temp-nin/lookup?nin=${nin}`;
-        console.log('🔍 Making request to temp endpoint:', tempUrl);
-        
-        try {
-          const tempResponse = await fetchWithTimeout(tempUrl, {
-            method: 'GET',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          });
-
-          console.log('📊 Temp response status:', tempResponse.status);
-          console.log('📊 Temp response headers:', Object.fromEntries(tempResponse.headers.entries()));
-          
-          if (tempResponse.ok) {
-            const result = await tempResponse.json();
-            console.log('📊 Temp NIN endpoint raw response:', JSON.stringify(result, null, 2));
-            
-            if (result.success && result.data) {
-              // Destructure the API response based on actual structure
-              const {
-                firstname,
-                middlename,
-                surname,
-                dateofbirth,
-                gender,
-                email,
-                telephoneno,
-                msisdn,
-                emplymentstatus,
-                educationallevel,
-                maritalstatus,
-                residence_state,
-                residence_lga,
-                residence_address,
-                birthstate,
-                birthlga,
-                'residence-address1': residenceAddress1,
-                photo,
-                signature,
-                ...rest
-              } = result.data;
-
-              console.log('📋 Destructured fields:', {
-                firstname,
-                middlename,
-                surname,
-                dateofbirth,
-                gender,
-                email,
-                telephoneno,
-                msisdn,
-                emplymentstatus,
-                educationallevel,
-                maritalstatus,
-                residence_state,
-                residence_lga,
-                residence_address,
-                birthstate,
-                birthlga,
-                residenceAddress1,
-                photo: photo ? 'present' : 'null',
-                signature: signature ? 'present' : 'null'
-              });
-
-              // Map the API response to our form structure (only essential fields)
-              const mappedData = {
-                nin: nin,
-                firstName: firstname || '',
-                middleName: middlename || '',
-                lastName: surname || '',
-                dateOfBirth: parseNINDate(dateofbirth), // Convert to proper format
-                gender: gender?.toUpperCase() || '',
-                state: birthstate || residence_state || '', // Use birthstate as primary, fallback to residence_state
-                lga: birthlga || residence_lga || '', // Use birthlga as primary, fallback to residence_lga
-                maritalStatus: maritalstatus || '',
-                employmentStatus: emplymentstatus || '',
-                photoUrl: photo || '', // Add photo URL from NIN API
-                email: email || '',
-                phone: telephoneno || msisdn || '',
-                educationLevel: educationallevel || '',
-                birthState: birthstate || '',
-                birthLga: birthlga || '',
-                residenceState: residence_state || '',
-                residenceLga: residence_lga || '',
-                residenceAddress: residence_address || residenceAddress1 || '',
-                // Raw data for debugging
-                _rawData: result.data
-              };
-
-              console.log('📋 Mapped data:', JSON.stringify(mappedData, null, 2));
-              console.log('✅ NIN LOOKUP SUCCESS (TEMP ENDPOINT)');
-              return mappedData;
-            } else {
-              throw new Error(result.message || 'No data found for this NIN');
-            }
-          } else {
-            const error = await tempResponse.json().catch(() => ({ message: 'Server error occurred' }));
-            console.log('⚠️ Temp endpoint error, trying authenticated endpoint:', error);
-            throw new Error('Temp endpoint failed');
-          }
-        } catch (tempError) {
-          console.log('⚠️ Temp endpoint failed, trying authenticated endpoint...');
-          
-          // Fall back to authenticated endpoint (real NIN API)
+          // Call authenticated NIN endpoint directly
           console.log('🔑 Getting auth token...');
           const token = await getAuthToken();
           console.log('� Auth token obtained, making authenticated API request...');
@@ -341,7 +236,6 @@ export const ninService = {
           } else {
             throw new Error(authResult.message || 'No data found for this NIN');
           }
-        }
       });
     } catch (error) {
       console.error('❌ NIN lookup error:', error);

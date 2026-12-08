@@ -112,19 +112,9 @@ export default function FarmersListScreen({ navigation }) {
       onPress={() => navigation.navigate('FarmerDetails', { farmerId: farmer.id, farmer })}
     >
       <View style={styles.cardHeader}>
-        <View style={styles.avatarContainer}>
-          {farmer.photoUrl ? (
-            <Image
-              source={{ uri: farmer.photoUrl }}
-              style={styles.avatarImage}
-              defaultSource={require('../../assets/icon.png')}
-            />
-          ) : (
-            <Text style={styles.avatarText}>
-              {farmer.firstName?.[0] || '?'}{farmer.lastName?.[0] || '?'}
-            </Text>
-          )}
-        </View>
+        {typeof farmer.photoUrl === 'string' && /^(https?:|data:image\/)/i.test(farmer.photoUrl) ? (
+          <Image source={{ uri: farmer.photoUrl }} style={[styles.avatarImage, { marginRight: 14 }]} />
+        ) : null}
         <View style={styles.farmerInfo}>
           <Text style={styles.farmerName}>
             {farmer.firstName} {farmer.lastName}
@@ -149,7 +139,7 @@ export default function FarmersListScreen({ navigation }) {
               farmer: farmer 
             })}
           >
-            <Ionicons name="add-circle" size={24} color={brand.colors.success} />
+            <Ionicons name="add-circle" size={20} color={brand.colors.primary} />
             <Text style={styles.addFarmText}>Add Farm</Text>
           </TouchableOpacity>
         </View>
@@ -226,9 +216,9 @@ export default function FarmersListScreen({ navigation }) {
             <View style={styles.perfIconBox}>
               <Ionicons name="people" size={16} color={brand.colors.primary} />
             </View>
-            <View>
-              <Text style={styles.perfValue}>{totalCount || farmers?.length || 0}</Text>
-              <Text style={styles.perfLabel}>Total Enrolled</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.perfValue} numberOfLines={1}>{totalCount || farmers?.length || 0}</Text>
+              <Text style={styles.perfLabel} numberOfLines={1}>Enrolled</Text>
             </View>
           </View>
 
@@ -236,9 +226,9 @@ export default function FarmersListScreen({ navigation }) {
             <View style={[styles.perfIconBox, { backgroundColor: brand.colors.successSoft }]}>
               <Ionicons name="today" size={16} color={brand.colors.success} />
             </View>
-            <View>
-              <Text style={[styles.perfValue, { color: brand.colors.success }]}>{todayFarmersCount}</Text>
-              <Text style={styles.perfLabel}>Today</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[styles.perfValue, { color: brand.colors.success }]} numberOfLines={1}>{todayFarmersCount}</Text>
+              <Text style={styles.perfLabel} numberOfLines={1}>Today</Text>
             </View>
           </View>
 
@@ -250,11 +240,9 @@ export default function FarmersListScreen({ navigation }) {
                 color={pendingFarmersCount > 0 ? brand.colors.warning : brand.colors.success}
               />
             </View>
-            <View>
-              <Text style={[styles.perfValue, pendingFarmersCount > 0 ? { color: brand.colors.warning } : { color: brand.colors.success }]}>
-                {pendingFarmersCount}
-              </Text>
-              <Text style={styles.perfLabel}>Offline in this list</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[styles.perfValue, pendingFarmersCount > 0 ? { color: brand.colors.warning } : { color: brand.colors.success }]} numberOfLines={1}>{pendingFarmersCount}</Text>
+              <Text style={styles.perfLabel} numberOfLines={1}>Offline</Text>
             </View>
           </View>
         </View>
@@ -408,7 +396,7 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   perfLabel: {
-    fontSize: 13,
+    fontSize: 11.5,
     fontWeight: '600',
     color: brand.colors.darkGray,
     marginTop: 1,

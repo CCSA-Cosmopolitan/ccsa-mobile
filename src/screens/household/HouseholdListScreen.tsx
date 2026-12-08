@@ -154,9 +154,9 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
             <View style={styles.perfIconBox}>
               <Ionicons name="home" size={16} color={brand.colors.primary} />
             </View>
-            <View>
-              <Text style={styles.perfValue}>{totalRecords}</Text>
-              <Text style={styles.perfLabel}>Total Enrolled</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.perfValue} numberOfLines={1}>{totalRecords}</Text>
+              <Text style={styles.perfLabel} numberOfLines={1}>Enrolled</Text>
             </View>
           </View>
 
@@ -164,9 +164,9 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
             <View style={[styles.perfIconBox, { backgroundColor: brand.colors.successSoft }]}>
               <Ionicons name="today" size={16} color={brand.colors.success} />
             </View>
-            <View>
-              <Text style={[styles.perfValue, { color: brand.colors.success }]}>{todayCount}</Text>
-              <Text style={styles.perfLabel}>Today</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[styles.perfValue, { color: brand.colors.success }]} numberOfLines={1}>{todayCount}</Text>
+              <Text style={styles.perfLabel} numberOfLines={1}>Today</Text>
             </View>
           </View>
 
@@ -182,11 +182,11 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
                 color={pendingCount > 0 ? brand.colors.warning : brand.colors.success}
               />
             </View>
-            <View>
-              <Text style={[styles.perfValue, pendingCount > 0 ? { color: brand.colors.warning } : { color: brand.colors.success }]}>
-                {pendingCount > 0 ? pendingCount : 'Synced'}
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={[styles.perfValue, pendingCount > 0 ? { color: brand.colors.warning } : { color: brand.colors.success }]} numberOfLines={1}>
+                {pendingCount}
               </Text>
-              <Text style={styles.perfLabel}>{pendingCount > 0 ? 'Pending Sync' : 'All Cloud Synced'}</Text>
+              <Text style={styles.perfLabel} numberOfLines={1}>{pendingCount > 0 ? 'Offline' : 'Synced'}</Text>
             </View>
           </TouchableOpacity>
         </View>

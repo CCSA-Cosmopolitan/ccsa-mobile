@@ -135,7 +135,7 @@ export default function AgentAttendanceScreen({ navigation }: { navigation: any 
     try {
       const token = await (auth as any)?.currentUser?.getIdToken();
       if (!token) return;
-      const res = await fetch(`${API_CONFIG.BASE_URL}/api/attendance`, {
+      const res = await fetch(`${API_CONFIG.BASE_URL}/api/mobile/attendance`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify(entry),

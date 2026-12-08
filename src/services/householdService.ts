@@ -1,3 +1,4 @@
+import { capturePhone } from '../utils/phoneValidation';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import API_CONFIG from '../config/api';
@@ -98,6 +99,8 @@ export const householdService = {
    */
   async saveHouseholdOffline(data: Partial<HouseholdRecord>): Promise<HouseholdRecord> {
     try {
+      const phone=capturePhone(data.headPhone||'');
+      if(!phone)throw new Error('Enter a complete 11-digit Nigerian mobile number before saving.');
       const offlineId = data.offlineId || `h_offline_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
       const record: HouseholdRecord = {
         ...data,
@@ -110,7 +113,7 @@ export const householdService = {
         pollingUnit: data.pollingUnit || '',
         headFirstName: data.headFirstName || '',
         headLastName: data.headLastName || '',
-        headPhone: data.headPhone || '',
+        headPhone: phone,
         headPhoneVerified: Boolean(data.headPhoneVerified),
         headGender: data.headGender || 'MALE',
         headEmploymentStatus: data.headEmploymentStatus || null,
@@ -250,11 +253,18 @@ export const householdService = {
       const data = await res.json();
       const returnedHouseholds: any[] = data.households || [];
       const returnedByOfflineId = new Map(returnedHouseholds.map((h: any) => [h.offlineId, h]));
+      const pendingIds=new Set(pending.map(h=>h.offlineId));
+      const failures=new Map<string,string>((data.errors||[]).map((error:any)=>{
+        const id=error.offlineId||pending[error.index]?.offlineId;
+        const phoneErrors=error.details?.headPhone?._errors;
+        return [id,Array.isArray(phoneErrors)&&phoneErrors.length?phoneErrors.join(' '):error.error||'Record was not accepted. Review its capture fields.'];
+      }));
 
       // Re-read current items in case new records were added during the sync call
       const currentItems = await this.getOfflineHouseholds();
 
       const updated = currentItems.map((h) => {
+        if(!pendingIds.has(h.offlineId))return h;
         const serverMatch = returnedByOfflineId.get(h.offlineId);
         if (serverMatch) {
           synced++;
@@ -267,7 +277,8 @@ export const householdService = {
             syncError: null,
           };
         }
-        return h;
+        failed++;
+        return {...h,status:'failed' as const,lastSyncAttempt:new Date().toISOString(),syncError:failures.get(h.offlineId)||'The server did not acknowledge this record. It remains on this device for retry.'};
       });
 
       await AsyncStorage.setItem(getHouseholdsKey(), JSON.stringify(updated));

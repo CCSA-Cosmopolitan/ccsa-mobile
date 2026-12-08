@@ -7,6 +7,7 @@ import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../store/AuthContext';
 import { auth } from '../services/firebase';
+import API_CONFIG from '../config/api';
 
 export default function AttendanceScreen({ navigation }) {
   const [isCheckedIn, setIsCheckedIn] = useState(false);
@@ -192,7 +193,7 @@ export default function AttendanceScreen({ navigation }) {
         throw new Error('Agent ID is missing');
       }
 
-      const response = await fetch(`${process.env.EXPO_PUBLIC_API_BASE_URL}/api/attendance`, {
+      const response = await fetch(`${API_CONFIG.BASE_URL}/api/mobile/attendance`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

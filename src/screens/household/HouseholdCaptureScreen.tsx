@@ -1,3 +1,4 @@
+import { capturePhone } from '../../utils/phoneValidation';
 import ReviewSheet from '../../components/ui/ReviewSheet';
 import { useFormDraft } from '../../hooks/useFormDraft';
 import DraftBanner from '../../components/ui/DraftBanner';
@@ -223,8 +224,8 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
   const [livestockNotes, setLivestockNotes] = useState('');
 
   // ── Step 5: Utilities & Energy ──
-  const [telcoProviders, setTelcoProviders] = useState<string[]>(['MTN']);
-  const [networkType, setNetworkType] = useState('4G');
+  const [telcoProviders, setTelcoProviders] = useState<string[]>([]);
+  const [networkType, setNetworkType] = useState('');
   const [commercialCustomers, setCommercialCustomers] = useState('0');
   const [hasPue, setHasPue] = useState(false);
   const [pueType, setPueType] = useState('Milling');
@@ -448,8 +449,8 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
         Alert.alert('Age Requirement', `The head of household must be at least ${MIN_AGE} years old.`);
         return false;
       }
-      if (!headPhone.trim() || headPhone.replace(/\D/g, '').length < 10) {
-        Alert.alert('Required Fields', 'Please enter a valid phone number.');
+      if (!capturePhone(headPhone)) {
+        Alert.alert('Required Fields', 'Enter a complete 11-digit Nigerian mobile number, for example 08012345678.');
         return false;
       }
       if (!headPhoneVerified && !phoneVerificationSkipped) {
@@ -479,6 +480,26 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
         Alert.alert('Email', 'Please enter a valid email address or leave it blank.');
         return false;
       }
+      if (!headGender) {
+        Alert.alert('Required Fields', 'Please select gender.');
+        return false;
+      }
+      if (!headMaritalStatus) {
+        Alert.alert('Required Fields', 'Please select marital status.');
+        return false;
+      }
+      if (!headEmployment) {
+        Alert.alert('Required Fields', 'Please select employment status.');
+        return false;
+      }
+      if (!headOccupation.trim()) {
+        Alert.alert('Required Fields', 'Please enter or select major occupation.');
+        return false;
+      }
+      if (!headEducation) {
+        Alert.alert('Required Fields', 'Please select education level.');
+        return false;
+      }
     } else if (step === 3) {
       if (!gpsCaptured) {
         Alert.alert('Location Required', 'Capture the dwelling GPS location before continuing.');
@@ -486,6 +507,27 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
       }
       if (!state || !lga || !ward || !pollingUnit) {
         Alert.alert('Location Required', 'Please select State, LGA, Ward, and Polling Unit.');
+        return false;
+      }
+      if (!houseType || (houseType === 'Other' && !customHouseType.trim())) {
+        Alert.alert('Required Fields', 'Please select or specify the dwelling / house type.');
+        return false;
+      }
+    } else if (step === 5) {
+      if (!primaryEnergySource) {
+        Alert.alert('Required Fields', 'Please select the primary energy source.');
+        return false;
+      }
+      if (!waterSource) {
+        Alert.alert('Required Fields', 'Please select the primary water source.');
+        return false;
+      }
+      if (!networkType) {
+        Alert.alert('Required Fields', 'Please select the dominant mobile network quality.');
+        return false;
+      }
+      if (hasPue && !pueType) {
+        Alert.alert('Required Fields', 'Please select the Productive Use of Energy (PUE) activity type.');
         return false;
       }
     }
@@ -561,13 +603,13 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
   }, [route?.params?.reset]);
 
   const handleSubmit = async (confirmed = false) => {
-    if (!confirmed) { setReviewVisible(true); return; }
-    for (const s of [1, 2, 3]) {
+    for (const s of [1, 2, 3, 5]) {
       if (!validateStep(s)) {
         setCurrentStep(s);
         return;
       }
     }
+    if (!confirmed) { setReviewVisible(true); return; }
 
     try {
       setSaving(true);
@@ -591,7 +633,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
         headFirstName: headFirstName.trim(),
         headMiddleName: headMiddleName.trim() || undefined,
         headLastName: headLastName.trim(),
-        headPhone: headPhone.trim(),
+        headPhone: capturePhone(headPhone)!,
         headPhoneVerified,
         headEmail: headEmail.trim() || undefined,
         headGender,
@@ -621,7 +663,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
         livestockNotes: livestockNotes.trim() || undefined,
         totalAnimalsCount: calculatedTotalAnimals,
         telcoProviders,
-        networkType,
+        networkType: networkType || null,
         commercialCustomersCount: parseInt(commercialCustomers, 10) || 0,
         hasPUE: hasPue,
         pueType: hasPue ? pueType : undefined,
@@ -1390,7 +1432,8 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
               </View>
 
               <View style={styles.inputGroup}>
-                <Text style={styles.label}>Dominant Data Quality</Text>
+                <Text style={styles.label}>Reported network class</Text>
+                <Text style={styles.label}>Select reported or verified coverage. Leave unselected when unknown.</Text>
                 <View style={styles.chipsContainer}>
                   {NETWORK_TYPES.map((type) => {
                     const selected = networkType === type;
@@ -1398,7 +1441,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                       <TouchableOpacity accessibilityRole="button" hitSlop={12}
                         key={type}
                         style={[styles.chip, selected && styles.chipSelected]}
-                        onPress={() => setNetworkType(type)}
+                        onPress={() => setNetworkType(selected ? '' : type)}
                         activeOpacity={0.7}
                       >
                         <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{type}</Text>

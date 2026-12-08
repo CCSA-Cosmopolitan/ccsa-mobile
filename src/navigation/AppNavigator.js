@@ -1,6 +1,6 @@
 import brand from '../theme/brand';
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, Image } from 'react-native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createDrawerNavigator } from '@react-navigation/drawer';
@@ -57,13 +57,101 @@ function RecordsScreen() {
   return <View style={{ padding: 24 }}><Text style={{ color: brand.colors.darkGray }}>No field module is assigned to this account.</Text></View>;
 }
 
+function HeaderUserPill({ navigation }) {
+  const { user } = useAuth();
+  const firstName = user?.firstName || user?.displayName?.split(' ')[0] || user?.email?.split('@')[0] || 'Agent';
+  const initials = (
+    (user?.firstName?.[0] || '') + (user?.lastName?.[0] || '') ||
+    firstName.slice(0, 2)
+  ).toUpperCase();
+  const hasPhoto = typeof user?.photoUrl === 'string' && /^(https?:|data:image\/)/i.test(user.photoUrl);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Open profile"
+      onPress={() => navigation.navigate('Profile')}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 8,
+        marginRight: 14,
+        paddingVertical: 4,
+        paddingLeft: 4,
+        paddingRight: 10,
+        borderRadius: 20,
+        backgroundColor: brand.colors.offWhite,
+        borderWidth: 1,
+        borderColor: brand.colors.lightGray,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      {hasPhoto ? (
+        <Image
+          source={{ uri: user.photoUrl }}
+          style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: brand.colors.primaryExtraLight }}
+        />
+      ) : (
+        <View
+          style={{
+            width: 28,
+            height: 28,
+            borderRadius: 14,
+            backgroundColor: brand.colors.primary,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text style={{ color: brand.colors.white, fontSize: 11, fontWeight: '700' }}>{initials}</Text>
+        </View>
+      )}
+      <Text
+        numberOfLines={1}
+        style={{ color: brand.colors.text, fontSize: 13, fontWeight: '600', maxWidth: 100 }}
+      >
+        {firstName}
+      </Text>
+    </Pressable>
+  );
+}
+
 function WorkspaceTabs() {
-  return <WorkspaceTab.Navigator screenOptions={({ route }) => ({
-    headerTitle: 'CCSA FIMS', headerTitleStyle: { fontWeight: '600', fontSize: 17 },
-    headerStyle: { backgroundColor: brand.colors.white }, headerTintColor: brand.colors.text,
-    tabBarActiveTintColor: brand.colors.primary, tabBarInactiveTintColor: brand.colors.darkGray,
-    tabBarLabelStyle: { fontSize: 12, fontWeight: '600' }, tabBarItemStyle: { minHeight: 48 },
-    tabBarIcon: ({ color, size }) => <Ionicons name={({ Home: 'home-outline', Records: 'folder-open-outline', Activity: 'bar-chart-outline', More: 'grid-outline' })[route.name]} color={color} size={size} />,
+  return <WorkspaceTab.Navigator screenOptions={({ route, navigation }) => ({
+    headerTitle: 'CCSA FIMS',
+    headerTitleStyle: { fontWeight: '700', fontSize: 17, color: brand.colors.primary, letterSpacing: -0.3 },
+    headerStyle: {
+      backgroundColor: brand.colors.white,
+      borderBottomWidth: 1,
+      borderBottomColor: brand.colors.lightGray,
+      elevation: 0,
+      shadowOpacity: 0,
+    },
+    headerTintColor: brand.colors.text,
+    headerRight: () => <HeaderUserPill navigation={navigation} />,
+    tabBarActiveTintColor: brand.colors.primary,
+    tabBarInactiveTintColor: brand.colors.darkGray,
+    tabBarStyle: {
+      backgroundColor: brand.colors.white,
+      borderTopColor: brand.colors.lightGray,
+      borderTopWidth: 1,
+      height: 60,
+      paddingBottom: 6,
+      paddingTop: 4,
+    },
+    tabBarLabelStyle: { fontSize: 11.5, fontWeight: '600' },
+    tabBarItemStyle: { minHeight: 46 },
+    tabBarIcon: ({ focused, color, size }) => (
+      <Ionicons
+        name={({
+          Home: focused ? 'home' : 'home-outline',
+          Records: focused ? 'folder-open' : 'folder-open-outline',
+          Activity: focused ? 'bar-chart' : 'bar-chart-outline',
+          More: focused ? 'grid' : 'grid-outline',
+        })[route.name]}
+        color={color}
+        size={22}
+      />
+    ),
   })}>
     <WorkspaceTab.Screen name="Home" component={HomeScreen} />
     <WorkspaceTab.Screen name="Records" component={RecordsScreen} />

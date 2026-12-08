@@ -38,6 +38,7 @@ const buildUserData = (firebaseUser, fimsProfile) => ({
   fimsUserId: fimsProfile?.userId ?? null,
   firstName: fimsProfile?.firstName ?? null,
   lastName: fimsProfile?.lastName ?? null,
+  photoUrl: fimsProfile?.photoUrl ?? firebaseUser.photoURL ?? null,
 });
 
 const AuthContext = createContext({});

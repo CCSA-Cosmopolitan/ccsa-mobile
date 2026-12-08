@@ -1,26 +1,32 @@
 const brand = {
   colors: {
-    primary: '#0F766E',
-    primaryHover: '#115E59',
-    primaryActive: '#134E4A',
-    primaryDark: '#134E4A',
-    primaryLight: '#DDF1ED',
-    primaryExtraLight: '#EFF8F5',
+    // CCSA Cosmopolitan Navy primary palette
+    primary: '#013358',
+    primaryHover: '#012847',
+    primaryActive: '#001F38',
+    primaryDark: '#001F38',
+    primaryLight: '#DCEAF3',
+    primaryExtraLight: '#F0F6FA',
+
+    // Clean slate neutrals
     white: '#FFFFFF',
-    offWhite: '#F5F8FA',
-    lightGray: '#D8E3E9',
-    gray: '#627985',
-    darkGray: '#516774',
-    text: '#142E3D',
-    success: '#16654C',
-    successSoft: '#EAF7F0',
-    warning: '#8A4B0E',
-    warningSoft: '#FFF5DF',
-    error: '#A62D26',
-    errorSoft: '#FFF0EE',
-    info: '#36718A',
-    infoSoft: '#EDF3F6',
-    inputBorder: '#738A98',
+    offWhite: '#F8FAFC',
+    surface: '#F1F5F9',
+    lightGray: '#E2E8F0',
+    gray: '#94A3B8',
+    darkGray: '#64748B',
+    text: '#0F172A',
+    inputBorder: '#CBD5E1',
+
+    // Semantic accents
+    success: '#059669',
+    successSoft: '#ECFDF5',
+    warning: '#D97706',
+    warningSoft: '#FFFBEB',
+    error: '#DC2626',
+    errorSoft: '#FEF2F2',
+    info: '#0284C7',
+    infoSoft: '#F0F9FF',
   },
   spacing: {
     xs: 4,
@@ -29,15 +35,15 @@ const brand = {
     lg: 16,
     xl: 20,
     xxl: 24,
-    section: 32,
+    section: 28,
   },
   radius: {
     sm: 8,
     md: 10,
-    lg: 12,
-    xl: 16,
+    lg: 14,
+    xl: 18,
   },
-  type: { title: 26, section: 19, body: 16, label: 14, caption: 13 },
+  type: { title: 24, section: 17, body: 14, label: 13, caption: 12 },
 };
 
 export default brand;
