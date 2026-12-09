@@ -1,3 +1,4 @@
+import EnrollmentReviewsScreen from '../screens/correction/EnrollmentReviewsScreen';
 import brand from '../theme/brand';
 import React from 'react';
 import { View, Text, Pressable, Image } from 'react-native';
@@ -397,6 +398,7 @@ export default function AppNavigator() {
               headerBackTitle: 'Back'
             }}
           />
+          <Stack.Screen name="EnrollmentReviews" component={EnrollmentReviewsScreen} options={{headerShown:true,title:"My corrections"}}/>
           <Stack.Screen 
             name="AddFarm" 
             component={AddFarmScreen}

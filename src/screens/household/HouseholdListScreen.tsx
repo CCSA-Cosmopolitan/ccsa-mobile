@@ -123,7 +123,7 @@ export default function HouseholdListScreen({ navigation }: { navigation: any })
             <Text style={styles.title}>Household Registry</Text>
             <Text style={styles.subtitle}>Field Operations & Dwelling Records</Text>
           </View>
-          <View style={styles.headerActions}>
+          <View style={styles.headerActions}><TouchableOpacity accessibilityRole="button" accessibilityLabel="My corrections" onPress={()=>navigation.navigate('EnrollmentReviews')} style={{padding:8}}><Ionicons name="create-outline" size={22} color={brand.colors.primary}/></TouchableOpacity>
             <TouchableOpacity accessibilityRole="button" hitSlop={12}
               onPress={handleManualSync}
               disabled={syncing}

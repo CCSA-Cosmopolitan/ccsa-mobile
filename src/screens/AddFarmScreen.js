@@ -40,7 +40,7 @@ const farmSchema = z.object({
 }).passthrough(); // Allow additional fields that might be added by components
 
 export default function AddFarmScreen({ navigation, route }) {
-  const { farmerId, farmer } = route.params || {};
+  const { farmerId, farmer, household, draft, offlineFarmId } = route.params || {};
   const [loading, setLoading] = useState(false);
   const [isOnline, setIsOnline] = useState(true);
   const [syncModalVisible, setSyncModalVisible] = useState(false);
@@ -48,14 +48,14 @@ export default function AddFarmScreen({ navigation, route }) {
 
   // Safety check for farmer data
   React.useEffect(() => {
-    if (!farmerId || !farmer) {
+    if ((!farmerId || !farmer)&&!household) {
       Alert.alert(
         'Error',
         'Missing farmer information. Returning to farmers list.',
         [{ text: 'OK', onPress: () => navigation.navigate('FarmersList') }]
       );
     }
-  }, [farmerId, farmer, navigation]);
+  }, [farmerId, farmer, household, navigation]);
 
   // Monitor network status
   useEffect(() => {
@@ -96,6 +96,7 @@ export default function AddFarmScreen({ navigation, route }) {
 
   const {
     control,
+    reset,
     handleSubmit,
     setValue,
     watch,
@@ -137,6 +138,7 @@ export default function AddFarmScreen({ navigation, route }) {
     },
   });
 
+  useEffect(()=>{if(draft)reset({farmInfo:{farmSize:String(draft.farmSize||''),primaryCrop:draft.primaryCrop||'',secondaryCrop:Array.isArray(draft.secondaryCrop)?draft.secondaryCrop:String(draft.secondaryCrop||'').split(',').filter(Boolean),farmCategory:draft.produceCategory||'',farmOwnership:draft.farmOwnership||'',state:draft.farmState||'',localGovernment:draft.farmLocalGovernment||'',ward:draft.farmWard||'',pollingUnit:draft.farmPollingUnit||'',farmSeason:draft.farmingSeason||'',farmingExperience:String(draft.farmingExperience||''),coordinates:{latitude:Number(draft.farmLatitude),longitude:Number(draft.farmLongitude)}},...draft,soilPH:String(draft.soilPH||''),farmArea:String(draft.farmArea||''),farmElevation:String(draft.farmElevation||''),year:String(draft.year||''),quantity:String(draft.quantity||'')});},[draft,reset]);
   // Watch for farmPolygon changes and auto-calculate farm size
   const watchedPolygon = watch('farmPolygon');
   
@@ -162,7 +164,7 @@ export default function AddFarmScreen({ navigation, route }) {
       setLoading(true);
 
       // Safety check
-      if (!farmerId || !farmer) {
+      if ((!farmerId || !farmer)&&!household) {
         throw new Error('Missing farmer information');
       }
 
@@ -175,7 +177,7 @@ export default function AddFarmScreen({ navigation, route }) {
         farmOwnership: data.farmInfo?.farmOwnership || '',
         farmState: data.farmInfo?.state || '',
         farmLocalGovernment: data.farmInfo?.localGovernment || '',
-        farmingSeason: data.farmInfo?.farmSeason || '',
+        farmingSeason: data.farmInfo?.farmSeason || data.farmInfo?.farmingSeason || '',
         farmWard: data.farmInfo?.ward || '',
         farmPollingUnit: data.farmInfo?.pollingUnit || '',
         secondaryCrop: Array.isArray(data.farmInfo?.secondaryCrop) 
@@ -184,8 +186,8 @@ export default function AddFarmScreen({ navigation, route }) {
         farmingExperience: data.farmInfo?.farmingExperience || '',
         
         // Coordinates from farmInfo
-        farmLatitude: data.farmInfo?.coordinates?.latitude?.toString() || '',
-        farmLongitude: data.farmInfo?.coordinates?.longitude?.toString() || '',
+        farmLatitude: String(data.farmInfo?.coordinates?.latitude??data.farmPolygon?.[0]?.latitude??''),
+        farmLongitude: String(data.farmInfo?.coordinates?.longitude??data.farmPolygon?.[0]?.longitude??''),
         
         // Top-level fields
         farmPolygon: data.farmPolygon || [],
@@ -205,87 +207,12 @@ export default function AddFarmScreen({ navigation, route }) {
       // Use the enhanced farm processing utility to handle data and calculate farm size
       const processedData = processFarmDataWithSize(flattenedData);
 
-      // Check network connectivity
-      const netInfo = await NetInfo.fetch();
-      const hasNetwork = netInfo.isConnected && netInfo.isInternetReachable;
-
-      if (!hasNetwork) {
-        // Save offline and notify user
-        await offlineSyncService.saveFarmOffline(farmerId, processedData, farmer);
-        await loadPendingSyncCount();
-        
-        Alert.alert(
-          'Saved Offline',
-          'No internet connection. Farm data has been saved locally and will sync automatically when you\'re back online.',
-          [
-            {
-              text: 'View Sync Status',
-              onPress: () => setSyncModalVisible(true)
-            },
-            { 
-              text: 'Add Another Farm', 
-              onPress: () => {
-                navigation.replace('AddFarm', { farmerId, farmer });
-              }
-            },
-            { 
-              text: 'Done', 
-              onPress: () => navigation.navigate('FarmerDetails', { farmerId, farmer })
-            }
-          ]
-        );
-      } else {
-        // Try to sync online
-        try {
-          await farmService.createFarm(farmerId, processedData);
-          
-          Alert.alert(
-            'Success', 
-            'Farm added successfully!',
-            [
-              {
-                text: 'Add Another Farm', 
-                onPress: () => {
-                  navigation.replace('AddFarm', { farmerId, farmer });
-                }
-              },
-              { 
-                text: 'View Farmer', 
-                onPress: () => navigation.navigate('FarmerDetails', { farmerId, farmer })
-              },
-              { 
-                text: 'Done (Add New Farmer)', 
-                onPress: () => {
-                  navigation.navigate('MainApp', { 
-                    screen: 'MainTabs', 
-                    params: { screen: 'AddFarmer' } 
-                  });
-                }
-              }
-            ]
-          );
-        } catch (networkError) {
-          // If online submission fails, save offline as fallback
-          console.log('Online submission failed, saving offline:', networkError);
-          await offlineSyncService.saveFarmOffline(farmerId, processedData, farmer);
-          await loadPendingSyncCount();
-          
-          Alert.alert(
-            'Saved Offline',
-            'Unable to reach server. Farm data has been saved locally and will sync when connection is restored.',
-            [
-              {
-                text: 'View Sync Status',
-                onPress: () => setSyncModalVisible(true)
-              },
-              { 
-                text: 'OK',
-                onPress: () => navigation.navigate('FarmerDetails', { farmerId, farmer })
-              }
-            ]
-          );
-        }
-      }
+      // Persist a stable offline ID before the first request. A timeout can be retried safely.
+      const saved=offlineFarmId?await offlineSyncService.updatePendingFarm(offlineFarmId,processedData):await offlineSyncService.saveFarmOffline(farmerId,processedData,farmer,household);
+      const netInfo=await NetInfo.fetch();
+      const result=netInfo.isConnected&&netInfo.isInternetReachable?await offlineSyncService.syncSingleFarm(saved):null;
+      await loadPendingSyncCount();
+      Alert.alert(result?.success?'Farm captured':'Farm saved on this device',result?.success?'The farm is linked to its owner in FIMS.':result?.error||'The capture will sync when a connection is available.',[{text:'Done',onPress:()=>navigation.goBack()}]);
     } catch (error) {
       console.error('Farm creation error:', error);
       Alert.alert('Error', error.message || 'Failed to add farm');
@@ -319,22 +246,7 @@ export default function AddFarmScreen({ navigation, route }) {
     const errorPath = firstErrorInfo?.path || errorPaths[0] || 'Unknown field';
     const errorMessage = firstErrorInfo?.message || 'Please check the form for errors';
     
-    Alert.alert(
-      'Form Validation Error', 
-      `Field: ${errorPath}\n\nError: ${errorMessage}\n\nTotal errors: ${errorPaths.length}`,
-      [
-        { text: 'Fix Errors', style: 'cancel' },
-        { 
-          text: 'Submit Anyway', 
-          style: 'destructive',
-          onPress: () => {
-            // Force submission with current data
-            const currentData = watch();
-            onSubmit(currentData);
-          }
-        }
-      ]
-    );
+    Alert.alert('Check required fields',`${errorPath}: ${errorMessage}. Your form is still available; correct it before submitting.`,[{text:'Continue editing'}]);
   };
 
   if (loading) {
@@ -368,9 +280,9 @@ export default function AddFarmScreen({ navigation, route }) {
         <View style={styles.farmerSummary}>
           <Text style={styles.farmerSummaryTitle}>Adding farm for:</Text>
           <Text style={styles.farmerName}>
-            {farmer?.firstName || 'Unknown'} {farmer?.lastName || 'Farmer'}
+            {household?`${household.headFirstName} ${household.headLastName}`:`${farmer?.firstName||''} ${farmer?.lastName||''}`}
           </Text>
-          <Text style={styles.farmerNin}>NIN: {farmer?.nin || 'Unknown'}</Text>
+          <Text style={styles.farmerNin}>{household?`Household: ${household.houseNumber}`:`NIN: ${farmer?.nin||'Not recorded'}`}</Text>
         </View>
 
         {/* Form */}

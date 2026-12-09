@@ -1,3 +1,6 @@
+import HouseholdFarmDetailsScreen from '../screens/household/HouseholdFarmDetailsScreen';
+import AddFarmScreen from '../screens/AddFarmScreen';
+import EnrollmentReviewsScreen from '../screens/correction/EnrollmentReviewsScreen';
 import brand from '../theme/brand';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
@@ -85,6 +88,9 @@ export default function HouseholdNavigator() {
         cardStyle: { backgroundColor: brand.colors.offWhite },
       }}
     >
+      <Stack.Screen name="HouseholdFarmDetails" component={HouseholdFarmDetailsScreen} options={{headerShown:true,title:"Household farm"}}/>
+      <Stack.Screen name="AddFarm" component={AddFarmScreen} options={{headerShown:true,title:"Add household farm"}}/>
+      <Stack.Screen name="EnrollmentReviews" component={EnrollmentReviewsScreen} options={{headerShown:true,title:"My corrections"}}/>
       <Stack.Screen name="HouseholdTabs" component={HouseholdTabNavigator} />
       <Stack.Screen
         name="HouseholdDetails"

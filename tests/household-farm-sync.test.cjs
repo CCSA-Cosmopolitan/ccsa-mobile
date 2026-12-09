@@ -1,0 +1,21 @@
+const fs=require('fs'),path=require('path'),vm=require('vm'),ts=require('typescript'),assert=require('node:assert/strict');
+const storage=new Map(),auth={currentUser:{uid:'fixture-agent'}},calls=[];let fail=false,parentSynced=false;
+const farmService={createFarm:async(farmerId,data)=>{calls.push({farmerId,...data});if(fail)throw Error('Fictional timeout after upload');return{id:'server-farm'};}};
+const householdService={syncHouseholds:async()=>{parentSynced=true;},getOfflineHouseholds:async()=>[{offlineId:'household-draft',id:parentSynced?'server-household':undefined}]};
+const code=ts.transpileModule(fs.readFileSync(path.join(__dirname,'../src/services/offlineSyncService.js'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText,moduleResult={exports:{}};
+const quiet={log(){},error(){},warn(){}};
+vm.runInNewContext(code,{module:moduleResult,exports:moduleResult.exports,console:quiet,setTimeout,clearTimeout,require:id=>{
+ if(id==='@react-native-async-storage/async-storage')return {__esModule:true,default:{getItem:async key=>storage.get(key)||null,setItem:async(key,value)=>storage.set(key,value),removeItem:async key=>storage.delete(key)}};
+ if(id==='@react-native-community/netinfo')return {__esModule:true,default:{fetch:async()=>({isConnected:true,isInternetReachable:true}),addEventListener:()=>()=>{}}};
+ if(id==='./farmService')return{farmService};if(id==='./farmerService')return{farmerService:{}};if(id==='./firebase')return{auth};if(id==='./householdService')return{householdService};throw Error(id);
+}});
+(async()=>{const service=moduleResult.exports.offlineSyncService;
+ const saved=await service.saveFarmOffline(undefined,{primaryCrop:'Rice',farmSize:2},undefined,{offlineId:'household-draft'});
+ assert.equal(saved.ownerUid,'fixture-agent');assert.equal(saved.farmData.offlineId,saved.id);
+ fail=true;const failed=await service.syncSingleFarm(saved);assert.equal(failed.success,false);assert.equal(calls[0].householdId,'server-household');assert.equal(calls[0].offlineId,saved.id);assert.equal((await service.getOfflineFarms())[0].status,'failed');
+ const edited=await service.updatePendingFarm(saved.id,{primaryCrop:'Wheat',farmSize:3});assert.equal(edited.farmData.offlineId,saved.id);
+ fail=false;const success=await service.syncSingleFarm(edited);assert.equal(success.success,true);assert.equal(calls[1].offlineId,calls[0].offlineId);assert.equal(calls[1].primaryCrop,'Wheat');assert.equal((await service.getOfflineFarms()).length,0);
+ const savedAgain=await service.saveFarmOffline('farmer-fixture',{primaryCrop:'Maize'},{});auth.currentUser={uid:'different-agent'};
+ assert.equal((await service.syncSingleFarm(savedAgain)).success,false);assert.equal(calls.length,2);assert.ok(JSON.parse(storage.get('@offline_farms_fixture-agent')).some(f=>f.id===savedAgain.id));
+ console.log('Household farm sync: parent-first sync, stable retries, retained failures, editable drafts and account ownership passed. HTTP and storage writes were mocked.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

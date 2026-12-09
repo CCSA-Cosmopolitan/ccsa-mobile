@@ -160,7 +160,7 @@ export default function AgentProfileScreen({ navigation }: { navigation: any }) 
           onPress={() => navigation.navigate('AgentAttendance')}
         />
 
-        <SectionLabel title="Account" />
+        <SectionLabel title="Corrections" /><MenuItem icon="create-outline" label="My corrections" sublabel="Returned farmer, farm and household records" onPress={()=>navigation.navigate('EnrollmentReviews')}/><SectionLabel title="Account" />
         <MenuItem
           icon="key-outline"
           label="Change Password"

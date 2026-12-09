@@ -3,6 +3,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { farmService } from './farmService';
 import { farmerService } from './farmerService';
 import { auth } from './firebase';
+import {householdService} from './householdService';
 
 const getFarmersKey = () => {
   const uid = auth?.currentUser?.uid;
@@ -31,14 +32,18 @@ export const offlineSyncService = {
   /**
    * Save farm data to offline queue
    */
-  async saveFarmOffline(farmerId, farmData, farmer) {
+  async saveFarmOffline(farmerId, farmData, farmer, household = null) {
     try {
+      const queueUid=auth.currentUser?.uid;if(!queueUid)throw new Error('Sign in before saving this capture.');
+      const queueKey=`@offline_farms_${queueUid}`;
       const offlineId = `offline_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       
       const offlineFarm = {
         id: offlineId,
         farmerId,
-        farmData,
+        household,
+        ownerUid:queueUid,
+        farmData:{...farmData,offlineId},
         farmer, // Store farmer info for display
         timestamp: new Date().toISOString(),
         status: 'pending', // pending, syncing, synced, failed
@@ -53,7 +58,8 @@ export const offlineSyncService = {
       const updatedFarms = [...existingFarms, offlineFarm];
       
       // Save to user-partitioned AsyncStorage
-      await AsyncStorage.setItem(getFarmsKey(), JSON.stringify(updatedFarms));
+      if(auth.currentUser?.uid!==queueUid)throw new Error('Account changed. Sign in again before saving.');
+      await AsyncStorage.setItem(queueKey, JSON.stringify(updatedFarms));
       
       console.log('Farm saved offline:', offlineId);
       return offlineFarm;
@@ -66,6 +72,13 @@ export const offlineSyncService = {
   /**
    * Get all offline farms
    */
+  async updatePendingFarm(id,farmData){
+    const uid=auth.currentUser?.uid;if(!uid)throw new Error('Sign in to edit saved captures.');const key=`@offline_farms_${uid}`;
+    const items=JSON.parse(await AsyncStorage.getItem(key)||'[]'),old=items.find(f=>f.id===id);
+    if(!old||old.ownerUid&&old.ownerUid!==uid||old.status==='syncing')throw new Error('Saved capture is unavailable or syncing.');
+    const saved={...old,farmData:{...farmData,offlineId:old.farmData.offlineId||id},status:'pending',lastError:null};
+    if(auth.currentUser?.uid!==uid)throw new Error('Account changed. Sign in again.');await AsyncStorage.setItem(key,JSON.stringify(items.map(f=>f.id===id?saved:f)));return saved;
+  },
   async getOfflineFarms() {
     try {
       const key = getFarmsKey();
@@ -197,7 +210,17 @@ export const offlineSyncService = {
       await this.updateFarmStatus(offlineFarm.id, 'syncing');
       
       // Attempt to create farm via API
-      await farmService.createFarm(offlineFarm.farmerId, offlineFarm.farmData);
+      const uid=auth.currentUser?.uid;
+      if(!uid||offlineFarm.ownerUid&&offlineFarm.ownerUid!==uid)throw new Error('Sign in with the account that saved this capture.');
+      let householdId=offlineFarm.household?.id;
+      if(offlineFarm.household&&!householdId){
+        await householdService.syncHouseholds();
+        const records=await householdService.getOfflineHouseholds();
+        householdId=records.find(h=>h.offlineId===offlineFarm.household.offlineId)?.id;
+        if(!householdId)throw new Error('Sync the parent household first. This farm remains saved.');
+      }
+      await farmService.createFarm(offlineFarm.farmerId,{...offlineFarm.farmData,offlineId:offlineFarm.farmData.offlineId||offlineFarm.id,...(householdId?{householdId}:{})});
+      if(auth.currentUser?.uid!==uid)throw new Error('Account changed during sync. Retry with the original account.');
       
       // Update status to synced
       await this.updateFarmStatus(offlineFarm.id, 'synced');

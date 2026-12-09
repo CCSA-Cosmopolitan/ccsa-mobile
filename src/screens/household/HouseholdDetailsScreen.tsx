@@ -1,3 +1,4 @@
+import HouseholdFarms from '../../components/HouseholdFarms';
 import brand from '../../theme/brand';
 import React, { useState, useEffect } from 'react';
 import {
@@ -352,6 +353,7 @@ export default function HouseholdDetailsScreen({ route, navigation }: { route: a
           </View>
         </View>
       </View>
+      <HouseholdFarms household={currentRecord} navigation={navigation}/>
     </ScrollView>
   );
 }

@@ -1,0 +1,13 @@
+import React,{useEffect,useState} from 'react';
+import {View,Text,TextInput} from 'react-native';
+import {Picker} from '@react-native-picker/picker';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import API_CONFIG from '../config/api';
+import brand from '../theme/brand';
+const fields=['state','lga','ward','pollingUnit'] as const,keys=['states','lgas','wards','pollingUnits'] as const;
+export default function ReviewLocationPicker({value,onChange}:{value:Record<string,string>;onChange:(v:Record<string,string>)=>void}){
+ const [options,setOptions]=useState<any>({states:[],lgas:[],wards:[],pollingUnits:[]}),[search,setSearch]=useState<Record<string,string>>({}),[error,setError]=useState('');
+ useEffect(()=>{const controller=new AbortController();const params=new URLSearchParams({state:value.state,lga:value.lga,ward:value.ward}).toString(),cache='fims-location-options:'+params;
+ const load=async()=>{setError('');try{const r=await fetch(API_CONFIG.BASE_URL+'/api/locations/hierarchy?'+params,{signal:controller.signal});if(!r.ok)throw Error();const data=await r.json();if(!controller.signal.aborted){setOptions(data);await AsyncStorage.setItem(cache,JSON.stringify(data));}}catch(e:any){if(e.name==='AbortError')return;const saved=await AsyncStorage.getItem(cache);if(!controller.signal.aborted){if(saved)setOptions(JSON.parse(saved));setError(saved?'Using saved location lists.':'Connect to load the location lists.');}}};void load();return()=>controller.abort();},[value.state,value.lga,value.ward]);
+ return <View style={{gap:12}}>{fields.map((field,i)=><View key={field}><Text style={{color:brand.colors.text,fontWeight:'600'}}>{['State','Local government','Ward','Polling unit'][i]}</Text><TextInput accessibilityLabel={`Search ${field}`} placeholder="Search locations" style={{padding:10,color:brand.colors.text}} value={search[field]||''} onChangeText={text=>setSearch({...search,[field]:text})}/><Picker enabled={i===0||!!value[fields[i-1]]} selectedValue={value[field]} onValueChange={next=>{if(next===value[field])return;const location={...value,[field]:String(next)};fields.slice(i+1).forEach(key=>location[key]='');onChange(location);}}><Picker.Item label="Choose a location" value=""/>{value[field]&&!options[keys[i]].some((o:any)=>o.name===value[field])&&<Picker.Item label={value[field]} value={value[field]}/>} {options[keys[i]].filter((o:any)=>!search[field]||o.name.toLowerCase().includes(search[field].toLowerCase())||o.name===value[field]).map((o:any)=><Picker.Item key={o.id} label={o.name} value={o.name}/>)}</Picker></View>)}{error?<Text style={{color:brand.colors.darkGray}}>{error}</Text>:null}</View>;
+}

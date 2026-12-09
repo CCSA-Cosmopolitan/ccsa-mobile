@@ -55,19 +55,9 @@ export const farmService = {
 
       const responseText = await response.text();
       console.log('Farm creation response status:', response.status);
-      console.log('Farm creation response text:', responseText.substring(0, 500)); // Log first 500 chars
 
-      if (!response.ok) {        
-        try {
-          const errorData = JSON.parse(responseText);
-          throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
-        } catch (parseError) {
-          // If JSON parse fails, the server returned HTML (likely an error page)
-          console.error('Failed to parse error response as JSON:', parseError);
-          console.error('Raw response:', responseText.substring(0, 1000)); // Log more detail
-          throw new Error(`Server returned HTML instead of JSON. Status: ${response.status}. Response: ${responseText.substring(0, 200)}...`);
-        }
-      }
+
+      if(!response.ok){let errorData;try{errorData=JSON.parse(responseText);}catch{throw new Error(`FIMS could not process this capture (HTTP ${response.status}). Keep the saved draft and retry.`);}throw new Error(errorData.error||`Farm capture failed (HTTP ${response.status}).`);}
 
     const data = JSON.parse(responseText);
     
