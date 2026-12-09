@@ -1,13 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import API_CONFIG from '../config/api';
 import {auth} from './firebase';
+import {cacheableReview} from '../utils/reviewFields';
 const key=(suffix:string)=>{const uid=auth.currentUser?.uid;if(!uid)throw Error('Sign in to view your corrections.');return `fims-review:${uid}:${suffix}`;};
 export async function reviewRequest(params:Record<string,string>={},body?:Record<string,unknown>){
  const user=auth.currentUser;if(!user)throw Error('Sign in to view your corrections.');const uid=user.uid;
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
  try{const response=await fetch(API_CONFIG.BASE_URL+'/api/mobile/enrollment-reviews?'+new URLSearchParams(params),{method:body?'POST':'GET',headers:{Authorization:`Bearer ${await user.getIdToken()}`,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{}),signal:controller.signal});
  const result=await response.json();if(auth.currentUser?.uid!==uid)throw Error('Account changed. Sign in again.');if(!response.ok)throw Error(result.error||'Could not load corrections.');
- if(!body)await AsyncStorage.setItem(key(JSON.stringify(params)),JSON.stringify(result));return result;
+ if(!body)try{await AsyncStorage.setItem(key(JSON.stringify(params)),JSON.stringify(cacheableReview(result)));}catch{/* A cache failure must not turn a successful FIMS response into a failed request. */}return result;
  }finally{clearTimeout(timer);}
 }
 export async function cachedReviews(params:Record<string,string>){const value=await AsyncStorage.getItem(key(JSON.stringify(params)));return value?JSON.parse(value):null;}

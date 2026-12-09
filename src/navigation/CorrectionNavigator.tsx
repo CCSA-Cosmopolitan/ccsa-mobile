@@ -1,4 +1,5 @@
 import EnrollmentReviewsScreen from '../screens/correction/EnrollmentReviewsScreen';
+import AddFarmScreen from '../screens/AddFarmScreen';
 import brand from '../theme/brand';
 import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -22,6 +23,7 @@ export default function CorrectionNavigator() {
       }}
     >
       <Stack.Screen name="EnrollmentReviews" component={EnrollmentReviewsScreen}/>
+      <Stack.Screen name="AddFarm" component={AddFarmScreen}/>
       <Stack.Screen name="CorrectionSearch"      component={FarmerSearchScreen} />
       <Stack.Screen name="CorrectionDetail"      component={FarmerCorrectionDetailScreen} />
       <Stack.Screen name="CorrectionEdit"        component={FarmerEditScreen} />
