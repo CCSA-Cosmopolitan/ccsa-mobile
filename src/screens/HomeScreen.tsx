@@ -4,6 +4,7 @@ import { useAuth } from '../store/AuthContext';
 import { Screen, Card, Button, MenuRow, styles as ui } from '../components/ui/kit';
 import { defaultModule, modulesForRole, ROLE_LABELS } from '../navigation/workspace-model';
 import brand from '../theme/brand';
+import CorrectionInboxCard from '../components/CorrectionInboxCard';
 
 const formatFirstName = (raw?: string | null) => {
   const name = (raw || '').trim();
@@ -35,6 +36,7 @@ export default function HomeScreen({ navigation }: { navigation: any }) {
         <Text style={s.subtitle}>Capture records, review enrollments, and stay in sync.</Text>
       </View>
 
+      <CorrectionInboxCard navigation={navigation}/>
       {/* Main Enrollment Card — light, airy, relaxed */}
       <Card style={s.mainCard}>
         <View style={s.roleBadge}>
