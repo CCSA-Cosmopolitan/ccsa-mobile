@@ -127,7 +127,7 @@ const getCategoryLabels = (category) => {
     case 'LIVESTOCK':
       return {
         primary: 'Primary Livestock',
-        secondary: 'Secondary Livestock',
+        secondary: 'Secondary Livestock (optional)',
         helper: 'You can select up to 5 additional livestock types raised on this farm'
       };
     case 'POULTRY':
@@ -679,6 +679,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
           <FarmPolygonMapper
             onPolygonUpdate={(polygon) => {
               setValue('farmPolygon', polygon);
+              setValue('farmInfo.farmPolygon', polygon);
             }}
             initialPolygon={watch('farmPolygon') || []}
           />
@@ -702,7 +703,8 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
                 <Ionicons name="resize-outline" size={20} color={brand.colors.gray} style={styles.inputIcon} />
                 <TextInput
                   style={styles.input}
-                  placeholder="Enter farm size in hectares (auto-calculated from boundary)"
+                  placeholder="Calculated from GPS boundary"
+                  editable={false}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
@@ -712,7 +714,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             )}
           />
           <Text style={styles.helperText}>
-            Size is auto-calculated from farm boundary. You can override this value if needed.
+            Size is calculated from GPS boundary vertices. Correct the boundary to change the area.
           </Text>
           {errors?.farmInfo?.farmSize && (
             <Text style={styles.errorText}>{errors.farmInfo.farmSize.message}</Text>
@@ -721,7 +723,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
 
         {/* Farming Experience */}
         <View style={styles.inputGroup}>
-          <Text style={styles.label}>Farming Experience (Years)</Text>
+          <Text style={styles.label}>Farming Experience (Years) *</Text>
           <Controller
             control={control}
             name="farmInfo.farmingExperience"

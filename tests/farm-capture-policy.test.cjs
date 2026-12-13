@@ -1,0 +1,9 @@
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),ts=require('typescript');
+function load(file){const module={exports:{}};const code=ts.transpileModule(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText;vm.runInNewContext(`(function(require,module,exports){${code}\n})`,{require,module,console})(require,module,module.exports);return module.exports;}
+const {farmInfoSchema}=load('src/utils/validation.js'),{calculateFarmSizeFromPolygon,processFarmDataWithSize}=load('src/utils/farmCalculations.js');
+const points=[{latitude:11,longitude:9},{latitude:11,longitude:9.001},{latitude:11.001,longitude:9.001},{latitude:11.001,longitude:9}],info={farmCategory:'CROPS',farmOwnership:'OWNED',farmSeason:'WET',farmingExperience:'0',landforms:'lowland',state:'Review State',localGovernment:'Review LGA',ward:'Review Ward',pollingUnit:'Review Unit',primaryCrop:'Wheat',coordinates:{latitude:11,longitude:9},farmPolygon:points};
+assert.equal(farmInfoSchema.safeParse(info).success,true,'Secondary crops / livestock are optional and zero years is valid');
+for(const key of ['farmCategory','farmOwnership','farmSeason','farmingExperience'])assert.equal(farmInfoSchema.safeParse({...info,[key]:''}).success,false,key);
+for(const value of ['1.5','-1','abc','101'])assert.equal(farmInfoSchema.safeParse({...info,farmingExperience:value}).success,false,value);
+const area=calculateFarmSizeFromPolygon(points);assert.ok(area>1&&area<1.3);const processed=processFarmDataWithSize({farmPolygon:points,farmSize:'99999',farmArea:'99999'});assert.equal(Number(processed.farmSize),area);assert.equal(Number(processed.farmArea),area);
+console.log('PASS compulsory farm fields, optional secondary livestock, whole-year experience and GPS-derived size/area override');

@@ -7,6 +7,7 @@ import * as Location from 'expo-location';
 import PolygonMapMobile from '../PolygonMapMobile';
 import { calculatePolygonArea } from '../../utils/farmCalculations';
 
+/** @param {{onPolygonUpdate:(points:any[])=>void,initialPolygon?:any[]}} props */
 export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = [] }) {
   const [isMapping, setIsMapping] = useState(false);
   const [polygonPoints, setPolygonPoints] = useState(initialPolygon);

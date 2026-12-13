@@ -138,7 +138,7 @@ export default function AddFarmScreen({ navigation, route }) {
     },
   });
 
-  useEffect(()=>{if(draft)reset({farmInfo:{farmSize:String(draft.farmSize||''),primaryCrop:draft.primaryCrop||'',secondaryCrop:Array.isArray(draft.secondaryCrop)?draft.secondaryCrop:String(draft.secondaryCrop||'').split(',').filter(Boolean),farmCategory:draft.produceCategory||'',farmOwnership:draft.farmOwnership||'',state:draft.farmState||'',localGovernment:draft.farmLocalGovernment||'',ward:draft.farmWard||'',pollingUnit:draft.farmPollingUnit||'',farmSeason:draft.farmingSeason||'',farmingExperience:String(draft.farmingExperience||''),coordinates:{latitude:Number(draft.farmLatitude),longitude:Number(draft.farmLongitude)}},...draft,soilPH:String(draft.soilPH||''),farmArea:String(draft.farmArea||''),farmElevation:String(draft.farmElevation||''),year:String(draft.year||''),quantity:String(draft.quantity||'')});},[draft,reset]);
+  useEffect(()=>{if(draft)reset({farmInfo:{farmSize:String(draft.farmSize||''),primaryCrop:draft.primaryCrop||'',secondaryCrop:Array.isArray(draft.secondaryCrop)?draft.secondaryCrop:String(draft.secondaryCrop||'').split(',').filter(Boolean),farmCategory:draft.produceCategory||'',farmOwnership:draft.farmOwnership||'',state:draft.farmState||'',localGovernment:draft.farmLocalGovernment||'',ward:draft.farmWard||'',pollingUnit:draft.farmPollingUnit||'',farmSeason:draft.farmingSeason||'',farmingExperience:String(draft.farmingExperience??''),farmPolygon:draft.farmPolygon||[],landforms:draft.landforms||'lowland',coordinates:{latitude:Number(draft.farmLatitude),longitude:Number(draft.farmLongitude)}},...draft,soilPH:String(draft.soilPH||''),farmArea:String(draft.farmArea||''),farmElevation:String(draft.farmElevation||''),year:String(draft.year||''),quantity:String(draft.quantity||'')});},[draft,reset]);
   // Watch for farmPolygon changes and auto-calculate farm size
   const watchedPolygon = watch('farmPolygon');
   
@@ -184,6 +184,7 @@ export default function AddFarmScreen({ navigation, route }) {
           ? data.farmInfo.secondaryCrop.join(', ') 
           : (data.farmInfo?.secondaryCrop || ''),
         farmingExperience: data.farmInfo?.farmingExperience || '',
+        landforms: data.farmInfo?.landforms || '',
         
         // Coordinates from farmInfo
         farmLatitude: String(data.farmInfo?.coordinates?.latitude??data.farmPolygon?.[0]?.latitude??''),

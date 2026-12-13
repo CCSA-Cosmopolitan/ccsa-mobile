@@ -88,7 +88,7 @@ export const farmInfoSchema = z.object({
   primaryCrop: z.string().min(1, 'Primary crop is required'),
   secondaryCrop: z.array(z.string()).optional(), // Allow array for multiple crops
   farmSeason: z.string().min(1, 'Farm season is required'),
-  farmingExperience: z.string().min(1, 'Farming experience is required'),
+  farmingExperience: z.string().regex(/^\d+$/, 'Enter farming experience in whole years').refine(v=>Number(v)<=100,'Use 0–100 years of farming experience'),
   coordinates: z.object({
     latitude: z.number({ required_error: 'Farm latitude is required' }),
     longitude: z.number({ required_error: 'Farm longitude is required' }),

@@ -55,6 +55,7 @@ export interface HouseholdRecord {
   gpsAddress?: string | null;
   locationCapturedAt?: string | null;
 
+  farmingMembersCount?: number | null;
   wivesCount: number;
   childrenCount: number;
   otherDependentsCount: number;

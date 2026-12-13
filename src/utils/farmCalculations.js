@@ -81,7 +81,7 @@ export function calculateFarmSizeFromPolygon(farmPolygon) {
     const areaInSquareMeters = calculatePolygonArea(coordinates);
     const areaInHectares = metersToHectares(areaInSquareMeters);
     
-    return Math.round(areaInHectares * 100) / 100; // Round to 2 decimal places
+    return Math.round(areaInHectares * 10000) / 10000; // Round to 2 decimal places
   } catch (error) {
     console.error('Error calculating farm size:', error);
     return 0;
@@ -99,7 +99,8 @@ export function processFarmDataWithSize(farmData) {
     // Calculate farm size if polygon exists
     if (farmData.farmPolygon && Array.isArray(farmData.farmPolygon)) {
       const calculatedSize = calculateFarmSizeFromPolygon(farmData.farmPolygon);
-      processedData.farmSize = calculatedSize.toString(); // Store as string to match expected format
+      processedData.farmSize = calculatedSize.toString();
+      processedData.farmArea = calculatedSize.toString(); // Store as string to match expected format
       
       console.log('🌾 Farm size calculated:', {
         polygonPoints: farmData.farmPolygon.length,

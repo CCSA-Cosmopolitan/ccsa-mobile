@@ -210,6 +210,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
   const [customHouseType, setCustomHouseType] = useState('');
 
   // ── Step 4: Family & Livestock ──
+  const [farmingMembersCount,setFarmingMembersCount]=useState('');
   const [wivesCount, setWivesCount] = useState('0');
   const [childrenCount, setChildrenCount] = useState('0');
   const [otherDependentsCount, setOtherDependentsCount] = useState('0');
@@ -513,6 +514,8 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
         Alert.alert('Required Fields', 'Please select or specify the dwelling / house type.');
         return false;
       }
+    } else if (step === 4) {
+      if(!/^\d+$/.test(farmingMembersCount)||Number(farmingMembersCount)>calculatedTotalMembers){Alert.alert('Household farmers','Enter how many household members farm, including the head when applicable. The count cannot exceed total members.');return false;}
     } else if (step === 5) {
       if (!primaryEnergySource) {
         Alert.alert('Required Fields', 'Please select the primary energy source.');
@@ -576,6 +579,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
     setHouseFrontPhoto(null);
     setHouseType('Bungalow');
     setCustomHouseType('');
+    setFarmingMembersCount('');
     setWivesCount('0');
     setChildrenCount('0');
     setOtherDependentsCount('0');
@@ -648,6 +652,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
         headNin: ninInput.trim(),
         headNinVerified: ninVerified,
         headPhotoUrl,
+        farmingMembersCount:Number(farmingMembersCount),
         wivesCount: parseInt(wivesCount, 10) || 0,
         childrenCount: parseInt(childrenCount, 10) || 0,
         otherDependentsCount: parseInt(otherDependentsCount, 10) || 0,
@@ -693,10 +698,10 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
             },
           },
           {
-            text: 'View Household List',
+            text: Number(farmingMembersCount)>0?'Capture household farmers':'View Household List',
             onPress: () => {
               resetForm();
-              navigation.navigate('HouseholdList');
+              if(Number(farmingMembersCount)>0&&result.household)navigation.navigate('HouseholdDetails',{household:result.household});else navigation.navigate('HouseholdList');
             },
           },
         ]
@@ -708,9 +713,9 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
     }
   };
 
-  const draftValues = { ninInput, headFirstName, headMiddleName, headLastName, headPhone, headEmail, headGender, headDateOfBirth, headMaritalStatus, headEmployment, headOccupation, headEducation, latitude, longitude, accuracy, locationCapturedAt, gpsAddress, state, lga, ward, pollingUnit, address, houseNumber, houseType, customHouseType, wivesCount, childrenCount, otherDependentsCount, hasLivestock, cattleCount, horsesCount, sheepCount, goatsCount, poultryCount, donkeysCount, otherAnimalsCount, livestockNotes, telcoProviders, networkType, commercialCustomers, hasPue, pueType, pueEquipment, primaryEnergySource, waterSource };
+  const draftValues = { farmingMembersCount, ninInput, headFirstName, headMiddleName, headLastName, headPhone, headEmail, headGender, headDateOfBirth, headMaritalStatus, headEmployment, headOccupation, headEducation, latitude, longitude, accuracy, locationCapturedAt, gpsAddress, state, lga, ward, pollingUnit, address, houseNumber, houseType, customHouseType, wivesCount, childrenCount, otherDependentsCount, hasLivestock, cattleCount, horsesCount, sheepCount, goatsCount, poultryCount, donkeysCount, otherAnimalsCount, livestockNotes, telcoProviders, networkType, commercialCustomers, hasPue, pueType, pueEquipment, primaryEnergySource, waterSource };
   const draft = useFormDraft('household-capture', draftValues, (values: any) => {
-    const setters: Record<string, (value: any) => void> = { ninInput: setNinInput, headFirstName: setHeadFirstName, headMiddleName: setHeadMiddleName, headLastName: setHeadLastName, headPhone: setHeadPhone, headEmail: setHeadEmail, headGender: setHeadGender, headDateOfBirth: setHeadDateOfBirth, headMaritalStatus: setHeadMaritalStatus, headEmployment: setHeadEmployment, headOccupation: setHeadOccupation, headEducation: setHeadEducation, latitude: setLatitude, longitude: setLongitude, accuracy: setAccuracy, locationCapturedAt: setLocationCapturedAt, gpsAddress: setGpsAddress, state: setState, lga: setLga, ward: setWard, pollingUnit: setPollingUnit, address: setAddress, houseNumber: setHouseNumber, houseType: setHouseType, customHouseType: setCustomHouseType, wivesCount: setWivesCount, childrenCount: setChildrenCount, otherDependentsCount: setOtherDependentsCount, hasLivestock: setHasLivestock, cattleCount: setCattleCount, horsesCount: setHorsesCount, sheepCount: setSheepCount, goatsCount: setGoatsCount, poultryCount: setPoultryCount, donkeysCount: setDonkeysCount, otherAnimalsCount: setOtherAnimalsCount, livestockNotes: setLivestockNotes, telcoProviders: setTelcoProviders, networkType: setNetworkType, commercialCustomers: setCommercialCustomers, hasPue: setHasPue, pueType: setPueType, pueEquipment: setPueEquipment, primaryEnergySource: setPrimaryEnergySource, waterSource: setWaterSource };
+    const setters: Record<string, (value: any) => void> = { farmingMembersCount:setFarmingMembersCount, ninInput: setNinInput, headFirstName: setHeadFirstName, headMiddleName: setHeadMiddleName, headLastName: setHeadLastName, headPhone: setHeadPhone, headEmail: setHeadEmail, headGender: setHeadGender, headDateOfBirth: setHeadDateOfBirth, headMaritalStatus: setHeadMaritalStatus, headEmployment: setHeadEmployment, headOccupation: setHeadOccupation, headEducation: setHeadEducation, latitude: setLatitude, longitude: setLongitude, accuracy: setAccuracy, locationCapturedAt: setLocationCapturedAt, gpsAddress: setGpsAddress, state: setState, lga: setLga, ward: setWard, pollingUnit: setPollingUnit, address: setAddress, houseNumber: setHouseNumber, houseType: setHouseType, customHouseType: setCustomHouseType, wivesCount: setWivesCount, childrenCount: setChildrenCount, otherDependentsCount: setOtherDependentsCount, hasLivestock: setHasLivestock, cattleCount: setCattleCount, horsesCount: setHorsesCount, sheepCount: setSheepCount, goatsCount: setGoatsCount, poultryCount: setPoultryCount, donkeysCount: setDonkeysCount, otherAnimalsCount: setOtherAnimalsCount, livestockNotes: setLivestockNotes, telcoProviders: setTelcoProviders, networkType: setNetworkType, commercialCustomers: setCommercialCustomers, hasPue: setHasPue, pueType: setPueType, pueEquipment: setPueEquipment, primaryEnergySource: setPrimaryEnergySource, waterSource: setWaterSource };
     Object.keys(setters).forEach(key => { if (Object.prototype.hasOwnProperty.call(values, key)) setters[key](values[key]); });
     setCurrentStep(1); setNinVerified(false); setNinData(null); setHeadPhoneVerified(false); setPhoneVerificationSkipped(false);
   });
@@ -1273,6 +1278,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
               </View>
 
               {[
+                { label: 'Members who are farmers (including head, if applicable) *', icon: 'leaf-outline', value: farmingMembersCount, set: setFarmingMembersCount },
                 { label: 'Number of Wives', icon: 'heart-outline', value: wivesCount, set: setWivesCount },
                 { label: 'Number of Children', icon: 'happy-outline', value: childrenCount, set: setChildrenCount },
                 {
@@ -1298,6 +1304,7 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                 </View>
               ))}
 
+<Text style={{color:brand.colors.darkGray,marginTop:12}}>After saving and syncing the household, open its details → Farmers in this household to register each farming member and capture their farms.</Text>
               {/* Livestock & Domestic Animals */}
               <View style={{ marginTop: 20, paddingTop: 16, borderTopWidth: 1, borderTopColor: brand.colors.lightGray }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>

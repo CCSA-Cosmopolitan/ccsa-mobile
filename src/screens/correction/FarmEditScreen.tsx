@@ -77,7 +77,7 @@ function SectionHeader({ title }: { title: string }) {
 }
 
 function EditField({
-  label, value, onChange, keyboardType = 'default', placeholder, hint,
+  label, value, onChange, keyboardType = 'default', placeholder, hint, editable=true,
 }: {
   label: string;
   value: string;
@@ -85,6 +85,7 @@ function EditField({
   keyboardType?: 'default' | 'numeric' | 'decimal-pad' | 'number-pad';
   placeholder?: string;
   hint?: string;
+  editable?: boolean;
 }) {
   return (
     <View style={{ marginBottom: 14 }}>
@@ -422,8 +423,8 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
 
         <SectionHeader title="Farm Details" />
         <CardSection>
-          <EditField label="Farm Size (ha)"      value={str(form.farmSize)}           onChange={setNum('farmSize')}           keyboardType="decimal-pad" hint="Hectares" />
-          <EditField label="Farm Area"           value={str(form.farmArea)}           onChange={setNum('farmArea')}           keyboardType="decimal-pad" />
+          <EditField editable={false} label="Farm Size (GPS ha)"      value={str(form.farmSize)}           onChange={setNum('farmSize')}           keyboardType="decimal-pad" hint="Hectares" />
+          <EditField editable={false} label="Farm Area (GPS ha)"           value={str(form.farmArea)}           onChange={setNum('farmArea')}           keyboardType="decimal-pad" />
           <EditField label="Farm Elevation (m)"  value={str(form.farmElevation)}      onChange={setNum('farmElevation')}      keyboardType="decimal-pad" />
           <View style={{ marginBottom: 14 }}>
             <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Farm Ownership</Text>
