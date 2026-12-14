@@ -1,5 +1,7 @@
 # CCSA Mobile — field operations update
 
+Farm previews now offer satellite imagery with numbered recorded vertices, pan/zoom, fit, expansion, road view and boundary-only view. This covers capture/correction previews, farmer/household farm details and the certificate screen. Previewing does not request GPS, change a capture or alter the FIMS API transport. Imagery errors offer retry and alternate views. A new signed mobile build is required to distribute this change; a web Git push alone does not update installed apps.
+
 - **Attendance** now loads server-confirmed status and active posting geofences. Check-in → lunch start → lunch end → check-out uses fresh GPS and server time. Retrying an unconfirmed request is idempotent. A connection and configured fence are required; old device-only attendance is not presented as confirmed server attendance.
 - Household **Family Members** records how many members are farmers. After saving, **Capture household farmers** opens the household detail, where agents register/link individual farmer records and capture each member’s farms. Identity linking requires the household to be synced; member forms retain local drafts.
 - Household member farms retain both farmer and household ownership, while the existing farm queue keeps parent-first sync and stable retry IDs.

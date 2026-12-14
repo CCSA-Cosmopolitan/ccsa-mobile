@@ -14,7 +14,7 @@ import { useFarmerStore } from '../store/farmerStore';
 import { farmService } from '../services/farmService';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
-import PolygonMapMobile from '../components/PolygonMapMobile';
+import PolygonMapMobile from '../components/FarmSatellitePreview';
 
 const FarmerDetailsScreen = ({ route, navigation }) => {
   const { farmerId, farmer } = route.params;
@@ -217,12 +217,12 @@ const FarmerDetailsScreen = ({ route, navigation }) => {
                   </Text>
                 )}
                 {/* Polygon Preview */}
-                {farm.farmPolygon && farm.farmPolygon.length >= 3 && (
+                {(farm.farmPolygon || farm.farmCoordinates) && (
                   <View style={styles.polygonSection}>
                     <Text style={styles.polygonLabel}>Farm Boundary Map:</Text>
                     <View style={styles.polygonMapContainer}>
                       <PolygonMapMobile 
-                        polygonData={farm.farmPolygon}
+                        polygonData={farm.farmPolygon} fallbackGeometry={farm.farmCoordinates}
                         width={350}
                         height={250}
                         showCoordinates={true}

@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert, Modal, ScrollView, Ani
 import { SafeAreaView } from '../ui/SafeArea';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
-import PolygonMapMobile from '../PolygonMapMobile';
+import PolygonMapMobile from '../FarmSatellitePreview';
 import { calculatePolygonArea } from '../../utils/farmCalculations';
 
 /** @param {{onPolygonUpdate:(points:any[])=>void,initialPolygon?:any[]}} props */

@@ -10,7 +10,7 @@ import * as Sharing from 'expo-sharing';
 import * as Print from 'expo-print';
 import { useFarmerStore } from '../store/farmerStore';
 import LoadingScreen from './LoadingScreen';
-import PolygonMapMobile from '../components/PolygonMapMobile';
+import PolygonMapMobile from '../components/FarmSatellitePreview';
 import API_CONFIG from '../config/api';
 
 export default function CertificateScreen({ navigation, route }) {
