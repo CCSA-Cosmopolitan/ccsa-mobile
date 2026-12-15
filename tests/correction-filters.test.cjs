@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
+const file=path.join(__dirname,'../src/utils/correctionPresentation.ts'),m={exports:{}};new Function('require','exports','module',ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(require,m.exports,m);
+const p=m.exports;
+assert.deepEqual(p.correctionTypes.map(t=>t.key),['','household','farmer','farm']);
+for(const entity of ['','household','farmer','farm'])for(const status of ['NEEDS_CORRECTION','RESUBMITTED','APPROVED'])assert.deepEqual(p.correctionParams(entity,status,2),{entity,status,page:'2'});
+assert.equal(p.correctionStatus('NEEDS_CORRECTION').label,'To correct');assert.equal(p.correctionStatus('RESUBMITTED').label,'Under review');
+assert.equal(p.correctionDate('2026-12-14T23:30:00Z'),'15 Dec 2026');assert.equal(p.correctionDate('bad'),'');
+for(const status of [400,401,403,404,409])assert.equal(p.canUseCorrectionCache({status}),false);
+assert.equal(p.canUseCorrectionCache({status:503}),true);assert.equal(p.canUseCorrectionCache(Error('Network unavailable')),true);
+assert.equal(p.correctionValue(0,'childrenCount'),'0');assert.equal(p.correctionValue(false,'hasPUE'),'No');assert.equal(p.correctionValue(['MTN','AIRTEL'],'telcoProviders'),'MTN, AIRTEL');
+console.log('PASS correction record/status filters, Lagos dates, zero values and denial of offline fallback after authorization errors');

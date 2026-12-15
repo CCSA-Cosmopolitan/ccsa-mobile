@@ -6,7 +6,7 @@ const origin = process.env.FIMS_CHECK_ORIGIN || 'https://fims.cosmopolitan.edu.n
 const server = path.resolve(__dirname, '../../fims-v2');
 const output = process.env.FIMS_CHECK_OUTPUT;
 const contracts = [
-  ['mobile/auth/me','GET'], ['mobile/farmers','GET,POST'], ['mobile/farmers/[id]','GET,PUT'],
+  ['mobile/enrollment-reviews','GET,POST'], ['mobile/auth/me','GET'], ['mobile/farmers','GET,POST'], ['mobile/farmers/[id]','GET,PUT'],
   ['mobile/farms','POST'], ['mobile/farms/[id]','GET,PUT,DELETE'], ['mobile/farms/farmer/[farmerId]','GET'],
   ['mobile/households','GET,POST'], ['mobile/households/[id]','GET'], ['mobile/analytics','GET'],
   ['mobile/agents/profile','GET,PATCH'], ['mobile/attendance','GET,POST'],
@@ -19,7 +19,7 @@ const contracts = [
   ['agents/apply','POST'], ['public/agribusiness/apply','POST'], ['farmers/check-duplicate','POST'],
   ['nin/lookup','GET'], ['temp-nin/lookup','GET'], ['sms/send-verification','POST'], ['sms/verify-code','POST'], ['email/send-verification','POST'], ['email/verify-code','POST'], ['health','GET'],
 ];
-const protectedPaths = ['/api/mobile/auth/me','/api/mobile/farmers?limit=1','/api/mobile/farmers/ui-check-no-such-record','/api/mobile/farms/ui-check-no-such-record','/api/mobile/farms/farmer/ui-check-no-such-record','/api/mobile/households?limit=1','/api/mobile/households/ui-check-no-such-record','/api/mobile/analytics','/api/mobile/agents/profile','/api/mobile/attendance','/api/mobile/agribusiness','/api/mobile/correction/farmers?limit=1','/api/mobile/correction/farmers/ui-check-no-such-record','/api/mobile/correction/farmers/ui-check-no-such-record/farms','/api/mobile/correction/farms/ui-check-no-such-record','/api/mobile/surveys','/api/mobile/surveys/ui-check-no-such-survey','/api/mobile/surveys/ui-check-no-such-survey/responses?farmerId=ui-check-no-such-record','/api/mobile/surveys/farmers?query=ui-check-no-such-record'];
+const protectedPaths = ['/api/mobile/enrollment-reviews?status=NEEDS_CORRECTION','/api/mobile/auth/me','/api/mobile/farmers?limit=1','/api/mobile/farmers/ui-check-no-such-record','/api/mobile/farms/ui-check-no-such-record','/api/mobile/farms/farmer/ui-check-no-such-record','/api/mobile/households?limit=1','/api/mobile/households/ui-check-no-such-record','/api/mobile/analytics','/api/mobile/agents/profile','/api/mobile/attendance','/api/mobile/agribusiness','/api/mobile/correction/farmers?limit=1','/api/mobile/correction/farmers/ui-check-no-such-record','/api/mobile/correction/farmers/ui-check-no-such-record/farms','/api/mobile/correction/farms/ui-check-no-such-record','/api/mobile/surveys','/api/mobile/surveys/ui-check-no-such-survey','/api/mobile/surveys/ui-check-no-such-survey/responses?farmerId=ui-check-no-such-record','/api/mobile/surveys/farmers?query=ui-check-no-such-record'];
 async function read(route) {
   const response = await fetch(new URL(route, origin), { redirect: 'manual', signal: AbortSignal.timeout(30000), headers: { Accept: 'application/json' } });
   const json = await response.json().catch(() => null);

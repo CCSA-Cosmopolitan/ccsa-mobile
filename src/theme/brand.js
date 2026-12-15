@@ -27,6 +27,9 @@ const brand = {
     errorSoft: '#FEF2F2',
     info: '#0284C7',
     infoSoft: '#F0F9FF',
+    accent: '#0F766E',
+    accentSoft: '#EFF8F5',
+    accentBorder: '#CDE7DF',
   },
   spacing: {
     xs: 4,

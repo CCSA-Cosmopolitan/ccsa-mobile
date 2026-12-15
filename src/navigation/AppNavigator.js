@@ -202,7 +202,7 @@ function DrawerNavigator() {
       })}
     >
       <Drawer.Screen name="Workspace" component={WorkspaceTabs} options={{ title: 'Workspace', headerShown: false, drawerIcon: ({ color }) => <Ionicons name="home-outline" size={22} color={color} /> }} />
-      <Drawer.Screen name="SyncCentre" component={SyncCentreScreen} options={{ title: 'Device sync status' }} />
+      <Drawer.Screen name="SyncCentre" component={SyncCentreScreen} options={{ title: 'Device sync status' }} /><Drawer.Screen name="EnrollmentReviews" component={EnrollmentReviewsScreen} options={{title:"My corrections",drawerIcon:({color})=><Ionicons name="create-outline" size={22} color={color}/>}}/>
       {canAccessFarmers && (
         <Drawer.Screen 
           name="MainTabs" 
