@@ -4,7 +4,9 @@ import {Ionicons} from '@expo/vector-icons';
 import {useFocusEffect} from '@react-navigation/native';
 import {SafeAreaView} from '../../components/ui/SafeArea';
 import {useAuth} from '../../store/AuthContext';
+import * as Location from 'expo-location';
 import FarmPolygonMapper from '../../components/common/FarmPolygonMapper';
+import SoilScannerCard from '../../components/common/SoilScannerCard';
 import {calculateFarmSizeFromPolygon} from '../../utils/farmCalculations';
 import ReviewLocationPicker from '../../components/ReviewLocationPicker';
 import ReviewPhotoCapture from '../../components/ReviewPhotoCapture';
@@ -18,6 +20,18 @@ function Badge({status}:{status:string}){const meta=correctionStatus(status);ret
 export default function EnrollmentReviewsScreen({navigation,route}:any){
  const {user}=useAuth() as any,owner=user?.id||user?.uid||user?.email;
  const [data,setData]=useState<any>(null),[selected,setSelected]=useState<any>(null),[detail,setDetail]=useState<any>(null),[changes,setChanges]=useState<Record<string,any>>({}),[explanation,setExplanation]=useState(''),[showAll,setShowAll]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false),[offline,setOffline]=useState(false),[page,setPage]=useState(1),[entity,setEntity]=useState<CorrectionEntity>(''),[status,setStatus]=useState<CorrectionStatus>('NEEDS_CORRECTION');
+ const [gpsBusy,setGpsBusy]=useState(false);
+ const captureGps=async(latField:string,lngField:string)=>{
+   setGpsBusy(true);
+   try{
+     const {status:perm}=await Location.requestForegroundPermissionsAsync();
+     if(perm!=='granted'){Alert.alert('Permission Required','Location permission is needed to capture GPS coordinates.');return;}
+     const loc=await Location.getCurrentPositionAsync({accuracy:Location.Accuracy.BestForNavigation});
+     setChanges(old=>({...old,[latField]:Number(loc.coords.latitude.toFixed(6)),[lngField]:Number(loc.coords.longitude.toFixed(6)),...(latField==='latitude'&&loc.coords.accuracy!=null?{accuracy:Number(loc.coords.accuracy.toFixed(1))}:{})}));
+     Alert.alert('GPS Captured',`${loc.coords.latitude.toFixed(6)}, ${loc.coords.longitude.toFixed(6)}${loc.coords.accuracy!=null?` (±${loc.coords.accuracy.toFixed(1)}m)`:''}`);
+   }catch(e:any){Alert.alert('GPS Error',e?.message||'Could not capture GPS location. Move outdoors and try again.');}
+   finally{setGpsBusy(false);}
+ };
  const request=useRef(0),detailRequest=useRef(0),scroll=useRef<ScrollView>(null),currentOwner=useRef(owner);currentOwner.current=owner;
  useEffect(()=>{request.current++;detailRequest.current++;setData(null);setSelected(null);setDetail(null);setChanges({});setExplanation('');setOffline(false);setError('');setPage(1);},[owner]);
  const load=useCallback(async()=>{const key=++request.current,account=owner;setBusy(true);setError('');setData(null);const params=correctionParams(entity,status,page);try{let value,local=false;try{value=await reviewRequest(params);if(!value.ready)throw Error('Corrections are not available on this FIMS server yet.');}catch(e){if(!canUseCorrectionCache(e))throw e;value=await cachedReviews(params).catch(()=>null);if(!value?.ready)throw e;local=true;}if(key===request.current&&account===currentOwner.current){setData(value);setOffline(local);}}catch(e:any){if(key===request.current&&account===currentOwner.current)setError(e.message||'Could not load corrections.');}finally{if(key===request.current&&account===currentOwner.current)setBusy(false);}},[entity,status,page,owner]);
@@ -32,8 +46,63 @@ export default function EnrollmentReviewsScreen({navigation,route}:any){
  const submit=async()=>{if(!selected||!detail?.review)return;const account=owner;setBusy(true);setError('');let saved=false;try{try{await saveReviewDraft(selected.entityType,selected.recordId,{changes,explanation,revision:detail.review.revision});saved=true;}catch{}await reviewRequest({},{entity:selected.entityType,recordId:selected.recordId,action:'resubmit',revision:detail.review.revision,changes,explanation});if(account!==currentOwner.current)return;Alert.alert('Sent for review','Your corrections are with management. The original record is retained until approval.');setSelected(null);setDetail(null);setChanges({});setExplanation('');await load();}catch(e:any){if(account===currentOwner.current){setError(e.message);Alert.alert(saved?'Draft retained':'Not submitted',saved?e.message:e.message+' Keep this screen open to retain your changes.');}}finally{if(account===currentOwner.current)setBusy(false);}};
  const captureFarm=async()=>{try{await saveReviewDraft(selected.entityType,selected.recordId,{changes,explanation,revision:detail.review.revision});navigation.navigate('AddFarm',{farmerId:selected.recordId,farmer:detail.farmer,correctionReviewId:detail.review.id});}catch(e:any){setError(e.message);}};
  const values={...detail?.values,...changes},requested:string[]=detail?.review?.rejectedFields||[],geo=selected?.entityType==='farm'?['farmState','farmLocalGovernment','farmWard','farmPollingUnit']:['state','lga','ward','pollingUnit'],editable=detail?.review?.status==='NEEDS_CORRECTION'&&detail?.assigned,pages=data?.pages||Math.max(1,Math.ceil((data?.total||0)/50));
- function fieldInput(field:string){const value=values[field],numeric=typeof detail.values[field]==='number'||/Count$|Latitude$|Longitude$|^latitude$|^longitude$|farmSize|farmArea|soilPH|farmingExperience|farmElevation|^year$|^quantity$|pueDailyHours/.test(field),calculated=['farmSize','farmArea'].includes(field),choices=field==='telcoProviders'?['MTN','AIRTEL','GLO','9MOBILE']:field==='networkType'?['2G','3G','4G','5G']:['gender','headGender'].includes(field)?['Male','Female']:null;
- return <View key={field} style={s.field}><View style={s.row}><Text style={s.label}>{label(field)}</Text>{requested.includes(field)&&<Text style={s.requested}>Requested</Text>}</View>{field==='farmPolygon'?<FarmPolygonMapper initialPolygon={Array.isArray(value)?value:[]} onPolygonUpdate={(points:any[])=>{if(!busy&&points.length>=3){const area=calculateFarmSizeFromPolygon(points);setChanges(old=>({...old,farmPolygon:points,farmSize:area,farmArea:area}));}}}/>:isReviewPhoto(field)?<ReviewPhotoCapture label={label(field)} value={value} recorded={detail.media?.[field]?.present||false} onChange={next=>setChanges(old=>({...old,[field]:next}))}/>:typeof value==='boolean'?<View style={s.row}><Text style={s.body}>{value?'Yes':'No'}</Text><Switch disabled={busy} value={value} onValueChange={next=>setChanges(old=>({...old,[field]:next}))} trackColor={{false:c.lightGray,true:c.accentBorder}} thumbColor={value?c.accent:c.white}/></View>:choices?<View style={s.chips}>{choices.map(choice=>{const active=Array.isArray(value)?value.includes(choice):String(value||'').toLowerCase()===choice.toLowerCase();return <TouchableOpacity key={choice} accessibilityRole="button" accessibilityState={{selected:active}} disabled={busy} style={[s.choice,active&&s.choiceActive]} onPress={()=>setChanges(old=>({...old,[field]:field==='telcoProviders'?(active?value.filter((v:string)=>v!==choice):[...(value||[]),choice]):choice}))}><Text style={[s.choiceText,active&&{color:c.accent,fontWeight:'600'}]}>{choice}</Text></TouchableOpacity>;})}</View>:<TextInput accessibilityLabel={label(field)} editable={!busy&&!calculated} style={[s.input,calculated&&s.readOnly]} autoCapitalize="none" keyboardType={numeric?'decimal-pad':/phone|number/i.test(field)?'phone-pad':/email/i.test(field)?'email-address':'default'} placeholderTextColor={c.gray} value={Array.isArray(value)?value.join(', '):String(value??'')} onChangeText={text=>{let next:any=text;if(numeric)next=text===''?null:Number(text);else if(Array.isArray(detail.values[field])||['secondaryCrop','pueEquipment'].includes(field))next=text.split(',').map(v=>v.trim()).filter(Boolean);setChanges(old=>({...old,[field]:next}));}}/>}{calculated&&<Text style={s.caption}>Calculated from the GPS boundary, in hectares.</Text>}{Array.isArray(value)&&!choices&&field!=='farmPolygon'&&<Text style={s.caption}>Separate entries with commas.</Text>}</View>;}
+ const CHOICE_MAP:Record<string,string[]>={
+  telcoProviders:['MTN','AIRTEL','GLO','9MOBILE'],
+  networkType:['2G','3G','4G','5G'],
+  gender:['MALE','FEMALE'],
+  headGender:['MALE','FEMALE'],
+  maritalStatus:['SINGLE','MARRIED','DIVORCED','WIDOWED'],
+  headMaritalStatus:['SINGLE','MARRIED','DIVORCED','WIDOWED'],
+  employmentStatus:['FARMER','SELF_EMPLOYED','EMPLOYED','UNEMPLOYED','STUDENT','RETIRED'],
+  headEmploymentStatus:['FARMER','SELF_EMPLOYED','EMPLOYED','UNEMPLOYED','STUDENT','RETIRED'],
+  headEducationLevel:['None','Primary','Secondary','Tertiary','Quranic','Vocational'],
+  houseType:['Bungalow','Compound','Traditional Mud','Single Room','Two Bedroom Flat','Duplex','Terrace'],
+  primaryEnergySource:['Solar Mini-Grid','Grid','Standalone Solar','Generator','None'],
+  waterSource:['Borehole','Hand Pump','Well','Public Tap','Water Vendor','Surface Water','None'],
+  soilType:['CLAY','SANDY','LOAMY','SILTY','PEATY','ROCKY'],
+  soilFertility:['VERY_HIGH','HIGH','MEDIUM','LOW','VERY_LOW'],
+  farmOwnership:['OWNED','RENTED','FAMILY','COMMUNAL','LEASED'],
+  farmingSeason:['WET','DRY','YEAR_ROUND'],
+ };
+ function fieldInput(field:string){
+  const value=values[field],numeric=typeof detail.values[field]==='number'||/Count$|Latitude$|Longitude$|^latitude$|^longitude$|farmSize|farmArea|soilPH|farmingExperience|farmElevation|^year$|^quantity$|pueDailyHours/.test(field),calculated=['farmSize','farmArea'].includes(field),choices=CHOICE_MAP[field]||null;
+  const isCoordLat=field==='latitude'||field==='farmLatitude';
+  const isCoordLng=field==='longitude'||field==='farmLongitude';
+  if(isCoordLat){
+    const lngField=field==='farmLatitude'?'farmLongitude':'longitude';
+    const latVal=values[field],lngVal=values[lngField];
+    return <View key={field} style={s.field}>
+      <View style={s.row}><Text style={s.label}>GPS Coordinates</Text>{(requested.includes(field)||requested.includes(lngField))&&<Text style={s.requested}>Requested</Text>}</View>
+      <View style={{backgroundColor:'#f8fafc',borderRadius:12,padding:14,borderWidth:1,borderColor:'#e2e8f0',gap:10}}>
+        <View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}>
+          <View>
+            <Text style={s.caption}>Latitude</Text>
+            <Text style={{fontSize:15,fontWeight:'700',color:c.text}}>{latVal!=null&&latVal!==''?Number(latVal).toFixed(6):'Not captured'}</Text>
+          </View>
+          <View>
+            <Text style={s.caption}>Longitude</Text>
+            <Text style={{fontSize:15,fontWeight:'700',color:c.text}}>{lngVal!=null&&lngVal!==''?Number(lngVal).toFixed(6):'Not captured'}</Text>
+          </View>
+        </View>
+        <TouchableOpacity accessibilityRole="button" disabled={busy||gpsBusy} onPress={()=>void captureGps(field,lngField)} style={[s.button,{flexDirection:'row',gap:8},(busy||gpsBusy)&&s.disabled]}>
+          {gpsBusy?<ActivityIndicator size="small" color={c.white}/>:<Ionicons name="locate" size={18} color={c.white}/>}
+          <Text style={s.buttonText}>{gpsBusy?'Capturing accurate GPS...':'Capture Current GPS Location'}</Text>
+        </TouchableOpacity>
+      </View>
+    </View>;
+  }
+  if(isCoordLng){
+    const latField=field==='farmLongitude'?'farmLatitude':'latitude';
+    if((detail.fields||[]).includes(latField)&&(showAll||requested.includes(latField)))return null;
+  }
+  return <View key={field} style={s.field}>
+    {field==='soilType'&&<SoilScannerCard onResult={res=>setChanges(old=>({...old,soilType:res.soilType,soilPH:res.soilPH?Number(res.soilPH):old.soilPH,soilFertility:res.soilFertility}))}/>}
+    <View style={s.row}><Text style={s.label}>{label(field)}</Text>{requested.includes(field)&&<Text style={s.requested}>Requested</Text>}</View>
+    {field==='farmPolygon'?<FarmPolygonMapper initialPolygon={Array.isArray(value)?value:[]} onPolygonUpdate={(points:any[])=>{if(!busy&&points.length>=3){const area=calculateFarmSizeFromPolygon(points);setChanges(old=>({...old,farmPolygon:points,farmSize:area,farmArea:area}));}}}/>:isReviewPhoto(field)?<ReviewPhotoCapture label={label(field)} value={value} recorded={detail.media?.[field]?.present||false} onChange={next=>setChanges(old=>({...old,[field]:next}))}/>:typeof value==='boolean'?<View style={s.row}><Text style={s.body}>{value?'Yes':'No'}</Text><Switch disabled={busy} value={value} onValueChange={next=>setChanges(old=>({...old,[field]:next}))} trackColor={{false:c.lightGray,true:c.accentBorder}} thumbColor={value?c.accent:c.white}/></View>:choices?<View style={s.chips}>{choices.map(choice=>{const active=Array.isArray(value)?value.includes(choice):String(value||'').toLowerCase()===choice.toLowerCase();return <TouchableOpacity key={choice} accessibilityRole="button" accessibilityState={{selected:active}} disabled={busy} style={[s.choice,active&&s.choiceActive]} onPress={()=>setChanges(old=>({...old,[field]:field==='telcoProviders'?(active?value.filter((v:string)=>v!==choice):[...(value||[]),choice]):choice}))}><Text style={[s.choiceText,active&&{color:c.accent,fontWeight:'600'}]}>{choice.replace(/_/g,' ')}</Text></TouchableOpacity>;})}</View>:<TextInput accessibilityLabel={label(field)} editable={!busy&&!calculated} style={[s.input,calculated&&s.readOnly]} autoCapitalize="none" keyboardType={numeric?'decimal-pad':/phone|number/i.test(field)?'phone-pad':/email/i.test(field)?'email-address':'default'} placeholderTextColor={c.gray} value={Array.isArray(value)?value.join(', '):String(value??'')} onChangeText={text=>{let next:any=text;if(numeric)next=text===''?null:Number(text);else if(Array.isArray(detail.values[field])||['secondaryCrop','pueEquipment'].includes(field))next=text.split(',').map(v=>v.trim()).filter(Boolean);setChanges(old=>({...old,[field]:next}));}}/>}
+    {calculated&&<Text style={s.caption}>Calculated from the GPS boundary, in hectares.</Text>}
+    {Array.isArray(value)&&!choices&&field!=='farmPolygon'&&<Text style={s.caption}>Separate entries with commas.</Text>}
+  </View>;
+ }
  return <SafeAreaView style={s.screen}><ScrollView ref={scroll} contentContainerStyle={s.container} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={busy} onRefresh={()=>void(selected?refreshSelected():load())} tintColor={c.accent}/>}>
  <View style={[s.row,{alignItems:'flex-start'}]}><View style={{flex:1,gap:6}}><Text style={s.eyebrow}>FIELD WORKSPACE</Text><Text accessibilityRole="header" style={s.title}>{selected?'Correct record':'My corrections'}</Text><Text style={s.subtitle}>{selected?'Review the request and send your verified corrections back.':'Returned records, clear instructions and your review progress.'}</Text></View><TouchableOpacity accessibilityRole="button" accessibilityLabel="Refresh corrections" disabled={busy} style={s.iconButton} onPress={()=>void(selected?refreshSelected():load())}>{busy?<ActivityIndicator size="small" color={c.accent}/>:<Ionicons name="refresh-outline" size={22} color={c.accent}/>}</TouchableOpacity></View>
  {offline&&<View style={s.offline}><Text style={s.caption}>Saved offline copy. Reconnect and refresh before submitting.</Text></View>}{error&&<View accessibilityRole="alert" style={s.error}><Text style={[s.body,{color:c.error}]}>{error}</Text></View>}

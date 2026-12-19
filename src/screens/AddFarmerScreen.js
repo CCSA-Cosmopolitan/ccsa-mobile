@@ -437,7 +437,8 @@ export default function AddFarmerScreen({ navigation, route }) {
       setValue('personalInfo.middleName', ninData.middleName || '');
       setValue('personalInfo.lastName', ninData.lastName || '');
       setValue('personalInfo.dateOfBirth', ninData.dateOfBirth || '');
-      setValue('personalInfo.gender', ninData.gender?.toUpperCase() || '');
+      const rawG = String(ninData.gender || '').trim().toUpperCase();
+      setValue('personalInfo.gender', rawG === 'M' || rawG === 'MALE' ? 'MALE' : rawG === 'F' || rawG === 'FEMALE' ? 'FEMALE' : '');
       setValue('personalInfo.maritalStatus', ninData.maritalStatus || '');
       setValue('personalInfo.employmentStatus', ninData.employmentStatus || '');
       setValue('personalInfo.photoUrl', ninData.photoUrl || ''); // Set photoUrl from NIN data

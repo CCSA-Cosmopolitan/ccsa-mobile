@@ -5,6 +5,8 @@ import brand from '../theme/brand';
 
 function loadImageManipulator(): any | null {
   try {
+    const expoModules = (globalThis as any)?.expo?.modules;
+    if (!expoModules?.ExpoImageManipulator) return null;
     return require('expo-image-manipulator');
   } catch {
     return null;

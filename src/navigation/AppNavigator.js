@@ -249,6 +249,7 @@ function DrawerNavigator() {
           component={CorrectionNavigator} 
           options={{ 
             title: 'Data Correction',
+            headerShown: false,
             drawerIcon: ({ color }) => <Ionicons name="pencil-outline" size={22} color={color} />
           }}
         />

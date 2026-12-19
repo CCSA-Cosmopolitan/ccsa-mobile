@@ -19,6 +19,33 @@ import StateSelect from '../../components/common/StateSelect';
 import LGASelect from '../../components/common/LGASelect';
 import WardSelect from '../../components/common/WardSelect';
 import PollingUnitSelect from '../../components/common/PollingUnitSelect';
+import EnhancedCustomSelect from '../../components/common/EnhancedCustomSelect';
+
+const GENDER_OPTIONS = [
+  { label: 'Male', value: 'MALE' },
+  { label: 'Female', value: 'FEMALE' },
+];
+const MARITAL_OPTIONS = [
+  { label: 'Single', value: 'SINGLE' },
+  { label: 'Married', value: 'MARRIED' },
+  { label: 'Divorced', value: 'DIVORCED' },
+  { label: 'Widowed', value: 'WIDOWED' },
+];
+const EMPLOYMENT_OPTIONS = [
+  { label: 'Farmer', value: 'FARMER' },
+  { label: 'Self-Employed', value: 'SELF_EMPLOYED' },
+  { label: 'Employed', value: 'EMPLOYED' },
+  { label: 'Unemployed', value: 'UNEMPLOYED' },
+  { label: 'Student', value: 'STUDENT' },
+  { label: 'Retired', value: 'RETIRED' },
+];
+
+function normGender(g?: string | null) {
+  const s = (g || '').trim().toUpperCase();
+  if (s === 'M' || s === 'MALE') return 'MALE';
+  if (s === 'F' || s === 'FEMALE') return 'FEMALE';
+  return g || '';
+}
 import type { EditableFields } from '../../types/correction';
 
 const PRIMARY = brand.colors.primary;
@@ -107,7 +134,7 @@ export default function FarmerEditScreen({
     middleName:       f?.middleName       ?? '',
     lastName:         f?.lastName         ?? '',
     dateOfBirth:      f?.dateOfBirth?.split('T')[0] ?? '',
-    gender:           f?.gender           ?? '',
+    gender:           normGender(f?.gender),
     maritalStatus:    f?.maritalStatus    ?? '',
     employmentStatus: f?.employmentStatus ?? '',
     phone:            f?.phone            ?? '',
@@ -136,7 +163,7 @@ export default function FarmerEditScreen({
         Alert.alert('Permission Required', 'Location permission is needed to capture GPS coordinates.');
         return;
       }
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.BestForNavigation });
       setForm((p) => ({
         ...p,
         latitude: loc.coords.latitude,
@@ -215,25 +242,32 @@ export default function FarmerEditScreen({
     >
       <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
 
-      {/* Header */}
+      {/* Clean White Header */}
       <View
         style={{
-          backgroundColor: PRIMARY,
-          paddingTop: 16,
-          paddingBottom: 16,
-          paddingHorizontal: 20,
+          backgroundColor: '#ffffff',
+          paddingTop: 44,
+          paddingBottom: 14,
+          paddingHorizontal: 16,
+          borderBottomWidth: 1,
+          borderBottomColor: '#e2e8f0',
           flexDirection: 'row',
           alignItems: 'center',
+          gap: 12,
         }}
       >
-        <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
-          <Ionicons name="arrow-back" size={22} color={brand.colors.white} />
+        <TouchableOpacity
+          accessibilityRole="button" hitSlop={12} accessibilityLabel="Back"
+          onPress={() => navigation.goBack()}
+          style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: '#f1f5f9', alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Ionicons name="arrow-back" size={20} color={PRIMARY} />
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: brand.colors.white, fontSize: 17, fontWeight: '700' }}>
+          <Text style={{ color: PRIMARY, fontSize: 17, fontWeight: '800' }}>
             Edit Farmer Record
           </Text>
-          <Text style={{ color: brand.colors.primaryLight, fontSize: 13, marginTop: 1 }} numberOfLines={1}>
+          <Text style={{ color: '#64748b', fontSize: 12, fontWeight: '600', marginTop: 1 }} numberOfLines={1}>
             NIN: {f.nin}
           </Text>
         </View>
@@ -275,9 +309,39 @@ export default function FarmerEditScreen({
           autoCapitalize="none"
           keyboardType="numbers-and-punctuation"
         />
-        <EditField label="Gender"            value={form.gender           ?? ''} onChange={set('gender')} placeholder="Male / Female" />
-        <EditField label="Marital Status"    value={form.maritalStatus    ?? ''} onChange={set('maritalStatus')} />
-        <EditField label="Employment Status" value={form.employmentStatus ?? ''} onChange={set('employmentStatus')} />
+        <View style={{ marginBottom: 14 }}>
+          <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Gender</Text>
+          <EnhancedCustomSelect
+            options={GENDER_OPTIONS}
+            selectedValue={form.gender ?? ''}
+            onValueChange={set('gender')}
+            placeholder="Select Gender"
+            title="Select Gender"
+            icon="person-outline"
+          />
+        </View>
+        <View style={{ marginBottom: 14 }}>
+          <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Marital Status</Text>
+          <EnhancedCustomSelect
+            options={MARITAL_OPTIONS}
+            selectedValue={form.maritalStatus ?? ''}
+            onValueChange={set('maritalStatus')}
+            placeholder="Select Marital Status"
+            title="Select Marital Status"
+            icon="heart-outline"
+          />
+        </View>
+        <View style={{ marginBottom: 14 }}>
+          <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Employment Status</Text>
+          <EnhancedCustomSelect
+            options={EMPLOYMENT_OPTIONS}
+            selectedValue={form.employmentStatus ?? ''}
+            onValueChange={set('employmentStatus')}
+            placeholder="Select Employment Status"
+            title="Select Employment Status"
+            icon="briefcase-outline"
+          />
+        </View>
 
         {/* ── Contact ── */}
         <SectionHeader title="Contact Information" />

@@ -21,6 +21,7 @@ import LGASelect from '../common/LGASelect';
 import WardSelect from '../common/WardSelect';
 import PollingUnitSelect from '../common/PollingUnitSelect';
 import FarmPolygonMapper from '../common/FarmPolygonMapper';
+import SoilScannerCard from '../common/SoilScannerCard';
 import optimizedLocationService from '../../services/optimizedLocationServiceV2';
 
 const FARM_CATEGORIES = [
@@ -215,7 +216,7 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
 
       // Get current location
       const location = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High,
+        accuracy: Location.Accuracy.BestForNavigation,
       });
 
       const coords = {
@@ -745,6 +746,15 @@ export default function FarmInfoStep({ control, errors, setValue, watch, showTit
             <Text style={styles.errorText}>{errors.farmInfo.farmingExperience.message}</Text>
           )}
         </View>
+
+        {/* AI Camera Soil Scanner */}
+        <SoilScannerCard
+          onResult={(res) => {
+            if (res.soilType) setValue('soilType', res.soilType, { shouldValidate: true });
+            if (res.soilPH) setValue('soilPH', String(res.soilPH), { shouldValidate: true });
+            if (res.soilFertility) setValue('soilFertility', res.soilFertility, { shouldValidate: true });
+          }}
+        />
 
         {/* Soil Type */}
         <View style={styles.inputGroup}>

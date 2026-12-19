@@ -233,6 +233,10 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
   const [pueEquipment, setPueEquipment] = useState('');
   const [primaryEnergySource, setPrimaryEnergySource] = useState('Solar Mini-Grid');
   const [waterSource, setWaterSource] = useState('Borehole');
+  const [meterNumber, setMeterNumber] = useState('');
+  const [meterModel, setMeterModel] = useState('');
+  const [meterManufacturer, setMeterManufacturer] = useState('');
+  const [meterName, setMeterName] = useState('');
 
   const [saving, setSaving] = useState(false);
 
@@ -456,21 +460,12 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
       }
       if (!headPhoneVerified && !phoneVerificationSkipped) {
         Alert.alert(
-          'Phone Verification',
-          'This phone number has not been validated via OTP. Would you like to verify via OTP now or skip for this record?',
+          'Phone Verification Required',
+          'Please verify this phone number via OTP before continuing. If the OTP is not delivered after 3 attempts, you will be able to skip.',
           [
             {
               text: 'Verify via OTP',
               onPress: handleVerifyPhone,
-            },
-            {
-              text: 'Skip & Continue',
-              style: 'destructive',
-              onPress: () => {
-                setPhoneVerificationSkipped(true);
-                setHeadPhoneVerified(false);
-                setCurrentStep(3);
-              },
             },
             { text: 'Cancel', style: 'cancel' },
           ]
@@ -592,7 +587,12 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
     setDonkeysCount('0');
     setOtherAnimalsCount('0');
     setLivestockNotes('');
+    setPrimaryEnergySource('Solar Mini-Grid');
     setWaterSource('Borehole');
+    setMeterNumber('');
+    setMeterModel('');
+    setMeterManufacturer('');
+    setMeterName('');
     setHasPue(false);
     setPueEquipment('');
     setCurrentStep(1);
@@ -675,6 +675,10 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
         pueEquipment: pueEquipment.trim() ? pueEquipment.split(',').map((s) => s.trim()) : [],
         primaryEnergySource,
         waterSource,
+        meterNumber: meterNumber.trim() || null,
+        meterModel: meterModel.trim() || null,
+        meterManufacturer: meterManufacturer.trim() || null,
+        meterName: meterName.trim() || null,
         interventionStatus: 'Captured',
       });
 
@@ -713,9 +717,9 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
     }
   };
 
-  const draftValues = { farmingMembersCount, ninInput, headFirstName, headMiddleName, headLastName, headPhone, headEmail, headGender, headDateOfBirth, headMaritalStatus, headEmployment, headOccupation, headEducation, latitude, longitude, accuracy, locationCapturedAt, gpsAddress, state, lga, ward, pollingUnit, address, houseNumber, houseType, customHouseType, wivesCount, childrenCount, otherDependentsCount, hasLivestock, cattleCount, horsesCount, sheepCount, goatsCount, poultryCount, donkeysCount, otherAnimalsCount, livestockNotes, telcoProviders, networkType, commercialCustomers, hasPue, pueType, pueEquipment, primaryEnergySource, waterSource };
+  const draftValues = { farmingMembersCount, ninInput, headFirstName, headMiddleName, headLastName, headPhone, headEmail, headGender, headDateOfBirth, headMaritalStatus, headEmployment, headOccupation, headEducation, latitude, longitude, accuracy, locationCapturedAt, gpsAddress, state, lga, ward, pollingUnit, address, houseNumber, houseType, customHouseType, wivesCount, childrenCount, otherDependentsCount, hasLivestock, cattleCount, horsesCount, sheepCount, goatsCount, poultryCount, donkeysCount, otherAnimalsCount, livestockNotes, telcoProviders, networkType, commercialCustomers, hasPue, pueType, pueEquipment, primaryEnergySource, waterSource, meterNumber, meterModel, meterManufacturer, meterName };
   const draft = useFormDraft('household-capture', draftValues, (values: any) => {
-    const setters: Record<string, (value: any) => void> = { farmingMembersCount:setFarmingMembersCount, ninInput: setNinInput, headFirstName: setHeadFirstName, headMiddleName: setHeadMiddleName, headLastName: setHeadLastName, headPhone: setHeadPhone, headEmail: setHeadEmail, headGender: setHeadGender, headDateOfBirth: setHeadDateOfBirth, headMaritalStatus: setHeadMaritalStatus, headEmployment: setHeadEmployment, headOccupation: setHeadOccupation, headEducation: setHeadEducation, latitude: setLatitude, longitude: setLongitude, accuracy: setAccuracy, locationCapturedAt: setLocationCapturedAt, gpsAddress: setGpsAddress, state: setState, lga: setLga, ward: setWard, pollingUnit: setPollingUnit, address: setAddress, houseNumber: setHouseNumber, houseType: setHouseType, customHouseType: setCustomHouseType, wivesCount: setWivesCount, childrenCount: setChildrenCount, otherDependentsCount: setOtherDependentsCount, hasLivestock: setHasLivestock, cattleCount: setCattleCount, horsesCount: setHorsesCount, sheepCount: setSheepCount, goatsCount: setGoatsCount, poultryCount: setPoultryCount, donkeysCount: setDonkeysCount, otherAnimalsCount: setOtherAnimalsCount, livestockNotes: setLivestockNotes, telcoProviders: setTelcoProviders, networkType: setNetworkType, commercialCustomers: setCommercialCustomers, hasPue: setHasPue, pueType: setPueType, pueEquipment: setPueEquipment, primaryEnergySource: setPrimaryEnergySource, waterSource: setWaterSource };
+    const setters: Record<string, (value: any) => void> = { farmingMembersCount:setFarmingMembersCount, ninInput: setNinInput, headFirstName: setHeadFirstName, headMiddleName: setHeadMiddleName, headLastName: setHeadLastName, headPhone: setHeadPhone, headEmail: setHeadEmail, headGender: setHeadGender, headDateOfBirth: setHeadDateOfBirth, headMaritalStatus: setHeadMaritalStatus, headEmployment: setHeadEmployment, headOccupation: setHeadOccupation, headEducation: setHeadEducation, latitude: setLatitude, longitude: setLongitude, accuracy: setAccuracy, locationCapturedAt: setLocationCapturedAt, gpsAddress: setGpsAddress, state: setState, lga: setLga, ward: setWard, pollingUnit: setPollingUnit, address: setAddress, houseNumber: setHouseNumber, houseType: setHouseType, customHouseType: setCustomHouseType, wivesCount: setWivesCount, childrenCount: setChildrenCount, otherDependentsCount: setOtherDependentsCount, hasLivestock: setHasLivestock, cattleCount: setCattleCount, horsesCount: setHorsesCount, sheepCount: setSheepCount, goatsCount: setGoatsCount, poultryCount: setPoultryCount, donkeysCount: setDonkeysCount, otherAnimalsCount: setOtherAnimalsCount, livestockNotes: setLivestockNotes, telcoProviders: setTelcoProviders, networkType: setNetworkType, commercialCustomers: setCommercialCustomers, hasPue: setHasPue, pueType: setPueType, pueEquipment: setPueEquipment, primaryEnergySource: setPrimaryEnergySource, waterSource: setWaterSource, meterNumber: setMeterNumber, meterModel: setMeterModel, meterManufacturer: setMeterManufacturer, meterName: setMeterName };
     Object.keys(setters).forEach(key => { if (Object.prototype.hasOwnProperty.call(values, key)) setters[key](values[key]); });
     setCurrentStep(1); setNinVerified(false); setNinData(null); setHeadPhoneVerified(false); setPhoneVerificationSkipped(false);
   });
@@ -1476,6 +1480,65 @@ export default function HouseholdCaptureScreen({ navigation, route }: { navigati
                   onValueChange={setWaterSource}
                   placeholder="Select source of water"
                 />
+              </View>
+
+              <View
+                style={{
+                  marginTop: 4,
+                  marginBottom: 14,
+                  padding: 14,
+                  borderRadius: 12,
+                  backgroundColor: '#f8fafc',
+                  borderWidth: 1,
+                  borderColor: '#e2e8f0',
+                }}
+              >
+                <Text style={[styles.label, { marginBottom: 2, color: brand.colors.primary }]}>
+                  Meter Records (Optional)
+                </Text>
+                <Text style={[styles.fieldHint, { marginBottom: 10 }]}>
+                  Capture electricity or mini-grid meter details if installed.
+                </Text>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>Meter Number</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={meterNumber}
+                    onChangeText={setMeterNumber}
+                    placeholder="e.g. 04218890123"
+                    placeholderTextColor="#94a3b8"
+                  />
+                </View>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>Meter Model Number</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={meterModel}
+                    onChangeText={setMeterModel}
+                    placeholder="e.g. DDSY23S"
+                    placeholderTextColor="#94a3b8"
+                  />
+                </View>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>Meter Manufacturer</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={meterManufacturer}
+                    onChangeText={setMeterManufacturer}
+                    placeholder="e.g. Hexing, Conlog, MOJEC"
+                    placeholderTextColor="#94a3b8"
+                  />
+                </View>
+                <View style={[styles.inputGroup, { marginBottom: 0 }]}>
+                  <Text style={styles.label}>Meter Name</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={meterName}
+                    onChangeText={setMeterName}
+                    placeholder="e.g. Prepaid Smart Meter"
+                    placeholderTextColor="#94a3b8"
+                  />
+                </View>
               </View>
 
               <View style={[styles.inputGroup, styles.toggleRow]}>

@@ -146,9 +146,9 @@ const EnhancedCustomSelect = ({
               <TextInput
                 style={styles.searchInput}
                 placeholder={`Search ${title.toLowerCase()}...`}
+                placeholderTextColor="#64748b"
                 value={searchQuery}
                 onChangeText={setSearchQuery}
-                autoFocus
               />
             </View>
           )}
@@ -158,7 +158,8 @@ const EnhancedCustomSelect = ({
             renderItem={renderOptionItem}
             keyExtractor={(item, index) => item.value ? String(item.value) : `option-${index}`}
             style={styles.optionsList}
-            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={true}
             ListEmptyComponent={
               <View style={styles.emptyList}>
                 <Text style={styles.emptyText}>

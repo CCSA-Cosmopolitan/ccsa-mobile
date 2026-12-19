@@ -1,5 +1,5 @@
 import brand from '../../theme/brand';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   View,
   Text,
@@ -12,7 +12,18 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
+const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+function normalizeOptions(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((o) => o !== null && o !== undefined)
+    .map((o) =>
+      typeof o === 'string' || typeof o === 'number'
+        ? { label: String(o), value: o }
+        : { label: String(o.label ?? o.name ?? o.value ?? ''), value: o.value ?? o.name ?? o.label ?? '' }
+    );
+}
 
 export default function SearchableSelect({
   options = [],
@@ -28,78 +39,85 @@ export default function SearchableSelect({
 }) {
   const [isVisible, setIsVisible] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filteredOptions, setFilteredOptions] = useState(options);
+
+  const normalizedOptions = useMemo(() => normalizeOptions(options), [options]);
+
+  const filteredOptions = useMemo(() => {
+    if (!searchQuery.trim()) return normalizedOptions;
+    const q = searchQuery.toLowerCase();
+    return normalizedOptions.filter((option) =>
+      String(option.label || '').toLowerCase().includes(q)
+    );
+  }, [searchQuery, normalizedOptions]);
 
   useEffect(() => {
-    setFilteredOptions(options);
-  }, [options]);
-
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setFilteredOptions(options);
-    } else {
-      const filtered = options.filter(option =>
-        String(option.label || '').toLowerCase().includes(searchQuery.toLowerCase())
-      );
-      setFilteredOptions(filtered);
-    }
-  }, [searchQuery, options]);
+    if (!isVisible) setSearchQuery('');
+  }, [isVisible]);
 
   const handleSelect = (option) => {
-    onValueChange(option.value);
+    if (onValueChange) onValueChange(option.value);
     setIsVisible(false);
     setSearchQuery('');
   };
 
   const getSelectedLabel = () => {
     if (loading) return 'Loading...';
-    const selected = options.find(option => String(option.value) === String(selectedValue));
-    return selected ? selected.label : placeholder;
+    if (selectedValue === null || selectedValue === undefined || selectedValue === '') {
+      return placeholder;
+    }
+    const selected = normalizedOptions.find(
+      (option) => String(option.value).toLowerCase() === String(selectedValue).toLowerCase()
+    );
+    return selected ? selected.label : String(selectedValue);
   };
 
-  const renderOption = ({ item }) => (
-    <TouchableOpacity accessibilityRole="button" hitSlop={12}
-      style={[
-        styles.option,
-        String(item.value) === String(selectedValue) && styles.selectedOption
-      ]}
-      onPress={() => handleSelect(item)}
-    >
-      <Text style={[
-        styles.optionText,
-        String(item.value) === String(selectedValue) && styles.selectedOptionText
-      ]}>
-        {item.label}
-      </Text>
-      {String(item.value) === String(selectedValue) && (
-        <Ionicons name="checkmark" size={20} color={brand.colors.primary} />
-      )}
-    </TouchableOpacity>
-  );
+  const hasValue = selectedValue !== null && selectedValue !== undefined && selectedValue !== '';
+
+  const renderOption = ({ item }) => {
+    const isSelected =
+      hasValue && String(item.value).toLowerCase() === String(selectedValue).toLowerCase();
+    return (
+      <TouchableOpacity
+        accessibilityRole="button"
+        style={[styles.option, isSelected && styles.selectedOption]}
+        onPress={() => handleSelect(item)}
+      >
+        <Text style={[styles.optionText, isSelected && styles.selectedOptionText]}>
+          {item.label}
+        </Text>
+        {isSelected && <Ionicons name="checkmark" size={20} color={brand.colors.primary} />}
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <View>
-      <TouchableOpacity accessibilityRole="button" hitSlop={12}
+      <TouchableOpacity
+        accessibilityRole="button"
+        hitSlop={8}
         style={[
           styles.selectButton,
           style,
           error && styles.selectButtonError,
-          (disabled || loading) && styles.selectButtonDisabled
+          (disabled || loading) && styles.selectButtonDisabled,
         ]}
         onPress={() => !disabled && !loading && setIsVisible(true)}
         disabled={disabled || loading}
       >
-        <Text style={[
-          styles.selectButtonText,
-          !selectedValue && styles.placeholderText,
-          (disabled || loading) && styles.disabledText
-        ]}>
+        <Text
+          numberOfLines={1}
+          style={[
+            styles.selectButtonText,
+            !hasValue && styles.placeholderText,
+            (disabled || loading) && styles.disabledText,
+          ]}
+        >
           {getSelectedLabel()}
         </Text>
         <Ionicons
-          name={disabled ? "lock-closed" : loading ? "sync" : "chevron-down"}
+          name={disabled ? 'lock-closed' : loading ? 'sync' : 'chevron-down'}
           size={20}
-          color={(disabled || loading) ? brand.colors.lightGray : brand.colors.darkGray}
+          color={disabled || loading ? brand.colors.lightGray : brand.colors.darkGray}
         />
       </TouchableOpacity>
 
@@ -110,11 +128,21 @@ export default function SearchableSelect({
         onRequestClose={() => setIsVisible(false)}
       >
         <View style={styles.modalOverlay}>
+          <TouchableOpacity
+            style={styles.backdropDismiss}
+            activeOpacity={1}
+            onPress={() => setIsVisible(false)}
+          />
           <View accessibilityViewIsModal style={styles.modalContent}>
             {/* Header */}
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>{placeholder}</Text>
-              <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Close"
+              <Text style={styles.modalTitle} numberOfLines={1}>
+                {placeholder}
+              </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                hitSlop={12}
+                accessibilityLabel="Close"
                 style={styles.closeButton}
                 onPress={() => setIsVisible(false)}
               >
@@ -123,22 +151,25 @@ export default function SearchableSelect({
             </View>
 
             {/* Search */}
-            {options.length > 5 && (
+            {normalizedOptions.length > 5 && (
               <View style={styles.searchContainer}>
-                <Ionicons name="search" size={20} color={brand.colors.gray} style={styles.searchIcon} />
+                <Ionicons name="search" size={18} color="#64748b" style={styles.searchIcon} />
                 <TextInput
                   style={styles.searchInput}
                   placeholder={searchPlaceholder}
+                  placeholderTextColor="#64748b"
                   value={searchQuery}
                   onChangeText={setSearchQuery}
-                  autoFocus
                 />
                 {searchQuery.length > 0 && (
-                  <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Clear search"
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    hitSlop={12}
+                    accessibilityLabel="Clear search"
                     style={styles.clearSearchButton}
                     onPress={() => setSearchQuery('')}
                   >
-                    <Ionicons name="close-circle" size={20} color={brand.colors.gray} />
+                    <Ionicons name="close-circle" size={18} color="#64748b" />
                   </TouchableOpacity>
                 )}
               </View>
@@ -149,24 +180,23 @@ export default function SearchableSelect({
               {filteredOptions.length > 0 ? (
                 <FlatList
                   data={filteredOptions}
-                  keyExtractor={(item) => item.value || item.label}
+                  keyExtractor={(item, idx) => `${String(item.value)}-${idx}`}
                   renderItem={renderOption}
-                  showsVerticalScrollIndicator={false}
+                  keyboardShouldPersistTaps="handled"
+                  showsVerticalScrollIndicator={true}
                   style={styles.optionsList}
-                  maxToRenderPerBatch={20}
-                  windowSize={10}
-                  initialNumToRender={15}
-                  removeClippedSubviews={true}
+                  contentContainerStyle={{ paddingBottom: 16 }}
+                  removeClippedSubviews={false}
                 />
               ) : (
                 <View style={styles.emptyContainer}>
-                  <Ionicons name="search" size={48} color={brand.colors.lightGray} />
+                  <Ionicons name="search" size={40} color={brand.colors.lightGray} />
                   <Text style={styles.emptyText}>{emptyMessage}</Text>
-                  {searchQuery && (
+                  {searchQuery ? (
                     <Text style={styles.emptySubText}>
                       No results found for "{searchQuery}"
                     </Text>
-                  )}
+                  ) : null}
                 </View>
               )}
             </View>
@@ -201,6 +231,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: brand.colors.text,
     flex: 1,
+    marginRight: 8,
   },
   placeholderText: {
     color: brand.colors.gray,
@@ -213,12 +244,15 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'flex-end',
   },
+  backdropDismiss: {
+    flex: 1,
+  },
   modalContent: {
     backgroundColor: brand.colors.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
-    maxHeight: '80%',
-    paddingBottom: 20,
+    maxHeight: SCREEN_HEIGHT * 0.78,
+    paddingBottom: 24,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -227,12 +261,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: brand.colors.lightGray,
+    borderBottomColor: '#e2e8f0',
   },
   modalTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 17,
+    fontWeight: '700',
     color: brand.colors.text,
+    flex: 1,
+    marginRight: 12,
   },
   closeButton: {
     padding: 4,
@@ -240,9 +276,11 @@ const styles = StyleSheet.create({
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    margin: 16,
-    backgroundColor: brand.colors.offWhite,
-    borderRadius: 8,
+    marginHorizontal: 16,
+    marginTop: 12,
+    marginBottom: 4,
+    backgroundColor: '#f1f5f9',
+    borderRadius: 10,
     paddingHorizontal: 12,
   },
   searchIcon: {
@@ -250,15 +288,16 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    fontSize: 16,
-    paddingVertical: 12,
+    fontSize: 15,
+    paddingVertical: 11,
     color: brand.colors.text,
   },
   clearSearchButton: {
     padding: 4,
   },
   optionsContainer: {
-    flex: 1,
+    maxHeight: SCREEN_HEIGHT * 0.55,
+    minHeight: 160,
   },
   optionsList: {
     paddingHorizontal: 16,
@@ -267,13 +306,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: 16,
-    paddingHorizontal: 4,
+    paddingVertical: 15,
+    paddingHorizontal: 8,
     borderBottomWidth: 1,
-    borderBottomColor: '#f3f4f6',
+    borderBottomColor: '#f1f5f9',
   },
   selectedOption: {
-    backgroundColor: brand.colors.infoSoft,
+    backgroundColor: '#eff6ff',
     borderRadius: 8,
     paddingHorizontal: 12,
     borderBottomColor: 'transparent',
@@ -285,21 +324,21 @@ const styles = StyleSheet.create({
   },
   selectedOptionText: {
     color: brand.colors.primary,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 40,
+    padding: 36,
   },
   emptyText: {
-    fontSize: 16,
+    fontSize: 15,
     color: brand.colors.darkGray,
-    marginTop: 12,
+    marginTop: 10,
     textAlign: 'center',
   },
   emptySubText: {
-    fontSize: 14,
+    fontSize: 13,
     color: brand.colors.gray,
     marginTop: 4,
     textAlign: 'center',

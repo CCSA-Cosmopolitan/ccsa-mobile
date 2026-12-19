@@ -28,6 +28,8 @@ export default function PhoneVerificationModal({
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
   const [verificationId, setVerificationId] = useState(null);
+  const [otpAttempts, setOtpAttempts] = useState(0);
+  const canSkip = Boolean(onSkip) && otpAttempts >= 3;
   
   const codeInputs = useRef([]);
   const countdownInterval = useRef(null);
@@ -47,6 +49,10 @@ export default function PhoneVerificationModal({
       }
     };
   }, [countdown]);
+
+  useEffect(() => {
+    setOtpAttempts(0);
+  }, [phoneNumber]);
 
   useEffect(() => {
     // Reset state when modal opens
@@ -73,6 +79,8 @@ export default function PhoneVerificationModal({
       return;
     }
 
+    const nextAttempts = otpAttempts + 1;
+    setOtpAttempts(nextAttempts);
     try {
       setLoading(true);
       
@@ -87,10 +95,10 @@ export default function PhoneVerificationModal({
       );
     } catch (error) {
       console.error('Send code error:', error);
-      if (onSkip) {
+      if (onSkip && nextAttempts >= 3) {
         Alert.alert(
           'Failed to Send Code',
-          (error.message || 'Failed to send verification code') + '\n\nWould you like to skip phone verification for now?',
+          (error.message || 'Failed to send verification code') + '\n\n3 OTP attempts reached. You may now skip phone verification for this record.',
           [
             { text: 'Retry', onPress: handleSendCode },
             { 
@@ -104,7 +112,14 @@ export default function PhoneVerificationModal({
           ]
         );
       } else {
-        Alert.alert('Error', error.message || 'Failed to send verification code');
+        Alert.alert(
+          'Failed to Send Code',
+          (error.message || 'Failed to send verification code') + `\n\nAttempt ${nextAttempts} of 3. Please retry.`,
+          [
+            { text: 'Retry', onPress: handleSendCode },
+            { text: 'Cancel', style: 'cancel' }
+          ]
+        );
       }
     } finally {
       setLoading(false);
@@ -139,10 +154,10 @@ export default function PhoneVerificationModal({
       }
     } catch (error) {
       console.error('Verify code error:', error);
-      if (onSkip) {
+      if (canSkip) {
         Alert.alert(
           'Verification Failed',
-          (error.message || 'Invalid verification code') + '\n\nWould you like to skip phone verification for now?',
+          (error.message || 'Invalid verification code') + '\n\nYou can try again or skip phone verification.',
           [
             { text: 'Try Again', style: 'cancel' },
             { 
@@ -230,7 +245,7 @@ export default function PhoneVerificationModal({
           <Text style={styles.secondaryButtonText}>Cancel</Text>
         </TouchableOpacity>
 
-        {onSkip && (
+        {canSkip ? (
           <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.skipButton}
             onPress={() => {
@@ -240,7 +255,11 @@ export default function PhoneVerificationModal({
           >
             <Text style={styles.skipButtonText}>Skip Verification for Now</Text>
           </TouchableOpacity>
-        )}
+        ) : onSkip ? (
+          <Text style={{ textAlign: 'center', fontSize: 12, color: brand.colors.gray, marginTop: 8 }}>
+            OTP attempts: {otpAttempts}/3 (Skip unlocks after 3 attempts without OTP)
+          </Text>
+        ) : null}
       </View>
     </View>
   );
@@ -311,7 +330,7 @@ export default function PhoneVerificationModal({
           <Text style={styles.secondaryButtonText}>Change Number</Text>
         </TouchableOpacity>
 
-        {onSkip && (
+        {canSkip ? (
           <TouchableOpacity accessibilityRole="button" hitSlop={12}
             style={styles.skipButton}
             onPress={() => {
@@ -321,7 +340,11 @@ export default function PhoneVerificationModal({
           >
             <Text style={styles.skipButtonText}>Skip Verification</Text>
           </TouchableOpacity>
-        )}
+        ) : onSkip ? (
+          <Text style={{ textAlign: 'center', fontSize: 12, color: brand.colors.gray, marginTop: 8 }}>
+            OTP attempts: {otpAttempts}/3 (Resend up to 3 times if code is not received)
+          </Text>
+        ) : null}
       </View>
     </View>
   );

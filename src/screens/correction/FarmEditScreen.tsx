@@ -13,6 +13,7 @@ import WardSelect from '../../components/common/WardSelect';
 import PollingUnitSelect from '../../components/common/PollingUnitSelect';
 import EnhancedCustomSelect from '../../components/common/EnhancedCustomSelect';
 import FarmPolygonMapper from '../../components/common/FarmPolygonMapper';
+import SoilScannerCard from '../../components/common/SoilScannerCard';
 import { calculateFarmSizeFromPolygon } from '../../utils/farmCalculations';
 import type { FarmEditableFields } from '../../types/correction';
 
@@ -164,7 +165,7 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
         Alert.alert('Permission Required', 'Location permission is needed to capture GPS coordinates.');
         return;
       }
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
+      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.BestForNavigation });
       setForm((p) => ({
         ...p,
         farmLatitude: loc.coords.latitude,
@@ -453,6 +454,16 @@ export default function FarmEditScreen({ route, navigation }: { route: any; navi
 
         <SectionHeader title="Soil Information" />
         <CardSection>
+          <SoilScannerCard
+            onResult={(res) =>
+              setForm((p) => ({
+                ...p,
+                soilType: res.soilType || p.soilType,
+                soilPH: res.soilPH ? parseFloat(res.soilPH) : p.soilPH,
+                soilFertility: res.soilFertility || p.soilFertility,
+              }))
+            }
+          />
           <View style={{ marginBottom: 14 }}>
             <Text style={{ fontSize: 13, color: brand.colors.darkGray, fontWeight: '500', marginBottom: 5 }}>Soil Type</Text>
             <EnhancedCustomSelect

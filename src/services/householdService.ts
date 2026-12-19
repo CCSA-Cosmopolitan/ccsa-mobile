@@ -83,6 +83,10 @@ export interface HouseholdRecord {
   pueDailyHours?: number | null;
   primaryEnergySource?: string | null;
   waterSource?: string | null;
+  meterNumber?: string | null;
+  meterModel?: string | null;
+  meterManufacturer?: string | null;
+  meterName?: string | null;
 
   interventionStatus: string;
   interventionType?: string | null;
@@ -700,9 +704,25 @@ export const householdService = {
           body: JSON.stringify([preparedRecord]),
         });
 
+        const respData = await res.json().catch(() => ({}));
+
+        if (res.status === 409 || res.status === 400 || res.status === 422) {
+          const msg =
+            respData?.error ||
+            respData?.errors?.[0]?.error ||
+            'A household with this NIN or phone number is already registered.';
+          const err: any = new Error(msg);
+          err.isValidationOrConflict = true;
+          throw err;
+        }
+
         if (res.ok) {
-          const respData = await res.json();
           const serverHousehold = respData.households?.[0];
+          if (!serverHousehold && respData.errors?.length > 0) {
+            const err: any = new Error(respData.errors[0].error || 'Validation failed');
+            err.isValidationOrConflict = true;
+            throw err;
+          }
           const syncedRecord: HouseholdRecord = {
             ...preparedRecord,
             id: serverHousehold?.id || preparedRecord.id,
@@ -725,7 +745,10 @@ export const householdService = {
 
           return { success: true, household: syncedRecord, mode: 'online' };
         }
-      } catch (onlineErr) {
+      } catch (onlineErr: any) {
+        if (onlineErr?.isValidationOrConflict) {
+          throw onlineErr;
+        }
         console.warn('Online direct submission failed, falling back to offline queue:', onlineErr);
       }
     }

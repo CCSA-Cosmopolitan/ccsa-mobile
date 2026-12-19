@@ -22,6 +22,12 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
   }, [polygonPoints]);
 
   useEffect(() => {
+    return () => {
+      if (locationWatcher) locationWatcher.remove();
+    };
+  }, [locationWatcher]);
+
+  useEffect(() => {
     // Start pulse animation when mapping
     if (isMapping) {
       const pulse = () => {
@@ -67,12 +73,16 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
 
   const watchLocation = async () => {
     try {
-      // Start continuous location tracking
+      if (locationWatcher) {
+        locationWatcher.remove();
+        setLocationWatcher(null);
+      }
+      // Start continuous high-precision GPS tracking
       const watcher = await Location.watchPositionAsync(
         {
-          accuracy: Location.Accuracy.High,
-          timeInterval: 1000, // Update every second
-          distanceInterval: 1, // Update every meter
+          accuracy: Location.Accuracy.BestForNavigation,
+          timeInterval: 800,
+          distanceInterval: 0,
         },
         (location) => {
           setCurrentLocation({
@@ -97,22 +107,34 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
     }
   };
 
+  const commitPoint = (loc) => {
+    const newPoint = {
+      latitude: loc.latitude,
+      longitude: loc.longitude,
+      timestamp: new Date().toISOString(),
+      accuracy: loc.accuracy,
+    };
+    setPolygonPoints(prev => [...prev, newPoint]);
+    setPointFeedback(`Point ${polygonPoints.length + 1} added. GPS accuracy: ${Number.isFinite(loc.accuracy) ? loc.accuracy.toFixed(1) + ' m' : 'not available'}.`);
+  };
+
   const addPoint = async () => {
     if (!currentLocation) {
       Alert.alert('Location not available', 'Please wait for GPS to get your location');
       return;
     }
-
-    const newPoint = {
-      latitude: currentLocation.latitude,
-      longitude: currentLocation.longitude,
-      timestamp: new Date().toISOString(),
-      accuracy: currentLocation.accuracy,
-    };
-
-    setPolygonPoints(prev => [...prev, newPoint]);
-    
-    setPointFeedback(`Point ${polygonPoints.length + 1} added. GPS accuracy: ${Number.isFinite(currentLocation.accuracy) ? currentLocation.accuracy.toFixed(1) + ' m' : 'not available'}.`);
+    if (Number.isFinite(currentLocation.accuracy) && currentLocation.accuracy > 25) {
+      Alert.alert(
+        'Low GPS Accuracy',
+        `Current GPS accuracy is ±${currentLocation.accuracy.toFixed(1)}m. Wait a few seconds outdoors for ≤ 15m accuracy, or record this point anyway?`,
+        [
+          { text: 'Wait for Better Fix', style: 'cancel' },
+          { text: 'Record Anyway', onPress: () => commitPoint(currentLocation) },
+        ]
+      );
+      return;
+    }
+    commitPoint(currentLocation);
   };
 
   const removeLastPoint = () => {
@@ -220,8 +242,7 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
           <View style={styles.polygonMapContainer}>
             <PolygonMapMobile 
               polygonData={polygonPoints}
-              width={350}
-              height={250}
+              height={260}
               showCoordinates={false}
             />
           </View>
@@ -322,6 +343,13 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
               </TouchableOpacity>
             </View>
 
+            {polygonPoints.length >= 3 && (
+              <View style={{ width: '100%', marginBottom: 16 }}>
+                <Text style={styles.pointsListTitle}>Live Boundary Preview:</Text>
+                <PolygonMapMobile polygonData={polygonPoints} height={240} showCoordinates={false} />
+              </View>
+            )}
+
             {polygonPoints.length > 0 && (
               <View style={styles.pointsListModal}>
                 <Text style={styles.pointsListTitle}>Marked Points:</Text>
@@ -353,6 +381,8 @@ export default function FarmPolygonMapper({ onPolygonUpdate, initialPolygon = []
 const styles = StyleSheet.create({
   container: {
     marginVertical: 8,
+    width: '100%',
+    alignSelf: 'stretch',
   },
   header: {
     marginBottom: 12,

@@ -335,6 +335,14 @@ export default function HouseholdDetailsScreen({ route, navigation }: { route: a
             <InfoRow label="Dominant Data Reception" value={currentRecord.networkType || 'N/A'} />
             <InfoRow label="Primary Electricity Source" value={currentRecord.primaryEnergySource} highlight />
             <InfoRow label="Primary Water Source" value={currentRecord.waterSource} highlight />
+            {(currentRecord.meterNumber || currentRecord.meterModel || currentRecord.meterManufacturer || currentRecord.meterName) && (
+              <>
+                <InfoRow label="Meter Number" value={currentRecord.meterNumber || 'N/A'} />
+                <InfoRow label="Meter Model" value={currentRecord.meterModel || 'N/A'} />
+                <InfoRow label="Meter Manufacturer" value={currentRecord.meterManufacturer || 'N/A'} />
+                <InfoRow label="Meter Name" value={currentRecord.meterName || 'N/A'} />
+              </>
+            )}
             <InfoRow
               label="Productive Use of Energy (PUE)"
               value={currentRecord.hasPUE ? `Yes • ${currentRecord.pueType || 'Commercial'}` : 'No'}

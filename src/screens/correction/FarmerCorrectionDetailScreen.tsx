@@ -1,11 +1,27 @@
 import brand from '../../theme/brand';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View, Text, ScrollView, TouchableOpacity,
-  ActivityIndicator, StatusBar,
+  ActivityIndicator, StatusBar, Modal, TextInput, Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useCorrectionStore } from '../../store/correctionStore';
+import { reviewRequest } from '../../services/enrollmentReviewService';
+
+const SEND_BACK_FIELDS = [
+  { key: 'firstName', label: 'First Name' },
+  { key: 'lastName', label: 'Last Name' },
+  { key: 'phone', label: 'Phone Number' },
+  { key: 'gender', label: 'Gender' },
+  { key: 'dateOfBirth', label: 'Date of Birth' },
+  { key: 'state', label: 'State' },
+  { key: 'lga', label: 'LGA' },
+  { key: 'ward', label: 'Ward' },
+  { key: 'pollingUnit', label: 'Polling Unit' },
+  { key: 'latitude', label: 'GPS Coordinates' },
+  { key: 'bankName', label: 'Bank Details' },
+  { key: 'farmCapture', label: 'Farm Capture / Boundary' },
+];
 
 const PRIMARY = brand.colors.primary;
 
@@ -75,6 +91,46 @@ export default function FarmerCorrectionDetailScreen({ route, navigation }: { ro
   }, [farmerId]);
 
   const farmer = selectedFarmer;
+  const [sendModalOpen, setSendModalOpen] = useState(false);
+  const [sendReason, setSendReason] = useState('');
+  const [sendFields, setSendFields] = useState<string[]>([]);
+  const [sendingBack, setSendingBack] = useState(false);
+
+  const toggleSendField = (k: string) =>
+    setSendFields((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
+
+  const handleSendBack = async () => {
+    if (!farmer) return;
+    if (sendReason.trim().length < 5) {
+      Alert.alert('Instruction Required', 'Enter a clear correction note (at least 5 characters) for the enrolling agent.');
+      return;
+    }
+    if (sendFields.length === 0) {
+      Alert.alert('Select Fields', 'Choose at least one field the enrolling agent needs to fix.');
+      return;
+    }
+    setSendingBack(true);
+    try {
+      const expandedFields = sendFields.includes('latitude')
+        ? [...new Set([...sendFields, 'longitude'])]
+        : sendFields;
+      await reviewRequest({}, {
+        entity: 'farmer',
+        recordId: farmer.id,
+        action: 'request',
+        reason: sendReason.trim(),
+        rejectedFields: expandedFields,
+      });
+      setSendModalOpen(false);
+      setSendReason('');
+      setSendFields([]);
+      Alert.alert('Sent to Enrolling Agent', 'This record has been returned to the enrolling agent for correction.');
+    } catch (e: any) {
+      Alert.alert('Could Not Send', e?.message || 'Failed to send correction request.');
+    } finally {
+      setSendingBack(false);
+    }
+  };
   const name = farmer
     ? [farmer.firstName, farmer.middleName, farmer.lastName].filter(Boolean).join(' ')
     : '';
@@ -107,31 +163,30 @@ export default function FarmerCorrectionDetailScreen({ route, navigation }: { ro
 
   return (
     <View style={{ flex: 1, backgroundColor: brand.colors.infoSoft }}>
-      <StatusBar barStyle="dark-content" backgroundColor={brand.colors.white} />
+      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
 
-      {/* Header */}
-      <View style={{ backgroundColor: PRIMARY, paddingTop: 16, paddingBottom: 20, paddingHorizontal: 20 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-          <TouchableOpacity accessibilityRole="button" hitSlop={12} accessibilityLabel="Back" onPress={() => navigation.goBack()} style={{ marginRight: 12 }}>
-            <Ionicons name="arrow-back" size={22} color={brand.colors.white} />
+      {/* Clean White Header */}
+      <View style={{
+        backgroundColor: '#ffffff',
+        paddingTop: 44, paddingBottom: 14, paddingHorizontal: 16,
+        borderBottomWidth: 1, borderBottomColor: '#e2e8f0',
+      }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <TouchableOpacity
+            accessibilityRole="button" hitSlop={12} accessibilityLabel="Back"
+            onPress={() => navigation.goBack()}
+            style={{ width: 36, height: 36, borderRadius: 10, backgroundColor: '#f1f5f9', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Ionicons name="arrow-back" size={20} color={PRIMARY} />
           </TouchableOpacity>
-          <Text style={{ color: brand.colors.white, fontSize: 18, fontWeight: '700', flex: 1 }} numberOfLines={1}>
-            {name}
-          </Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{
-            width: 52, height: 52, borderRadius: 26,
-            backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center',
-            marginRight: 14,
-          }}>
-            <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 20 }}>
-              {farmer.firstName?.[0] ?? '?'}
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: PRIMARY, fontSize: 17, fontWeight: '800' }} numberOfLines={1}>
+              {name}
             </Text>
-          </View>
-          <View>
-            <Text style={{ color: '#bfdbfe', fontSize: 13, marginBottom: 4 }}>NIN: {farmer.nin}</Text>
-            <StatusBadge status={farmer.status} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 3 }}>
+              <Text style={{ color: '#64748b', fontSize: 12, fontWeight: '600' }}>NIN: {farmer.nin}</Text>
+              <StatusBadge status={farmer.status} />
+            </View>
           </View>
         </View>
       </View>
@@ -245,21 +300,114 @@ export default function FarmerCorrectionDetailScreen({ route, navigation }: { ro
         </Section>
       </ScrollView>
 
-      {/* Edit Farmer FAB */}
-      <TouchableOpacity accessibilityRole="button" hitSlop={12}
-        onPress={() => navigation.navigate('CorrectionEdit', { farmerId: farmer.id })}
+      {/* Bottom Action Bar: Send to Agent OR Edit Directly */}
+      <View
         style={{
-          position: 'absolute', bottom: 32, right: 24, backgroundColor: PRIMARY,
-          borderRadius: 28, paddingHorizontal: 24, paddingVertical: 14,
-          flexDirection: 'row', alignItems: 'center',
-          shadowColor: '#000', shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.2, shadowRadius: 8, elevation: 6,
+          position: 'absolute', bottom: 24, left: 16, right: 16,
+          flexDirection: 'row', gap: 10,
         }}
-        activeOpacity={0.85}
       >
-        <Ionicons name="create-outline" size={18} color={brand.colors.white} style={{ marginRight: 6 }} />
-        <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 14 }}>Edit Farmer</Text>
-      </TouchableOpacity>
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => setSendModalOpen(true)}
+          style={{
+            flex: 1, backgroundColor: '#ffffff', borderWidth: 1.5, borderColor: PRIMARY,
+            borderRadius: 14, paddingVertical: 13, paddingHorizontal: 14,
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+            shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.1, shadowRadius: 6, elevation: 4,
+          }}
+          activeOpacity={0.85}
+        >
+          <Ionicons name="send-outline" size={17} color={PRIMARY} />
+          <Text style={{ color: PRIMARY, fontWeight: '700', fontSize: 14 }}>Send to Agent</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('CorrectionEdit', { farmerId: farmer.id })}
+          style={{
+            flex: 1, backgroundColor: PRIMARY,
+            borderRadius: 14, paddingVertical: 13, paddingHorizontal: 14,
+            flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
+            shadowColor: '#000', shadowOffset: { width: 0, height: 2 },
+            shadowOpacity: 0.2, shadowRadius: 6, elevation: 5,
+          }}
+          activeOpacity={0.85}
+        >
+          <Ionicons name="create-outline" size={17} color={brand.colors.white} />
+          <Text style={{ color: brand.colors.white, fontWeight: '700', fontSize: 14 }}>Edit Directly</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Send Back to Enrolling Agent Modal */}
+      <Modal visible={sendModalOpen} transparent animationType="slide" onRequestClose={() => setSendModalOpen(false)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(15,23,42,0.45)', justifyContent: 'flex-end' }}>
+          <View style={{ backgroundColor: '#ffffff', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: '85%' }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+              <Text style={{ fontSize: 17, fontWeight: '700', color: '#0f172a' }}>Send Correction to Agent</Text>
+              <TouchableOpacity onPress={() => setSendModalOpen(false)} hitSlop={12}>
+                <Ionicons name="close" size={24} color="#475569" />
+              </TouchableOpacity>
+            </View>
+            <Text style={{ fontSize: 13, color: '#475569', marginBottom: 12 }}>
+              Select the fields that have issues and describe what the enrolling agent should fix.
+            </Text>
+            <ScrollView style={{ maxHeight: 340 }} keyboardShouldPersistTaps="handled">
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+                {SEND_BACK_FIELDS.map((item) => {
+                  const active = sendFields.includes(item.key);
+                  return (
+                    <TouchableOpacity
+                      key={item.key}
+                      onPress={() => toggleSendField(item.key)}
+                      style={{
+                        paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999,
+                        borderWidth: 1,
+                        borderColor: active ? PRIMARY : '#cbd5e1',
+                        backgroundColor: active ? '#e0f2fe' : '#f8fafc',
+                      }}
+                    >
+                      <Text style={{ fontSize: 13, fontWeight: active ? '700' : '500', color: active ? PRIMARY : '#334155' }}>
+                        {item.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+              <Text style={{ fontSize: 13, fontWeight: '600', color: '#0f172a', marginBottom: 6 }}>
+                Correction Instructions *
+              </Text>
+              <TextInput
+                multiline
+                numberOfLines={4}
+                textAlignVertical="top"
+                value={sendReason}
+                onChangeText={setSendReason}
+                placeholder="Explain clearly what needs to be corrected..."
+                placeholderTextColor="#94a3b8"
+                style={{
+                  borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 10,
+                  padding: 12, minHeight: 96, fontSize: 14, color: '#0f172a',
+                  marginBottom: 16,
+                }}
+              />
+            </ScrollView>
+            <TouchableOpacity
+              disabled={sendingBack}
+              onPress={handleSendBack}
+              style={{
+                backgroundColor: sendingBack ? '#94a3b8' : PRIMARY,
+                borderRadius: 12, paddingVertical: 14, alignItems: 'center',
+              }}
+            >
+              <Text style={{ color: '#ffffff', fontWeight: '700', fontSize: 15 }}>
+                {sendingBack ? 'Sending...' : 'Send Correction Request'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
