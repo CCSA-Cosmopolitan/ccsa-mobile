@@ -4,7 +4,7 @@
   "main": "index.js",
   "scripts": {
     "typecheck": "tsc --noEmit --pretty false",
-    "test:mobile": "node tests/mobile-ui.test.cjs && node tests/api-transport.test.cjs && node tests/household-validation.test.cjs && node tests/household-farm-sync.test.cjs && node tests/review-fields.test.cjs && node tests/correction-inbox.test.cjs && node tests/correction-filters.test.cjs && node tests/farm-capture-policy.test.cjs && node tests/satellite-preview.test.cjs",
+    "test:mobile": "node tests/mobile-ui.test.cjs && node tests/api-transport.test.cjs && node tests/household-validation.test.cjs && node tests/household-farm-sync.test.cjs && node tests/review-fields.test.cjs && node tests/correction-inbox.test.cjs && node tests/correction-filters.test.cjs && node tests/farm-capture-policy.test.cjs && node tests/satellite-preview.test.cjs && node tests/attendance-location.test.cjs",
     "check:fims-api": "node scripts/check-fims-api.cjs",
     "start": "expo start",
     "android": "expo run:android",
